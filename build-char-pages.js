@@ -29,6 +29,13 @@ function esc(s) {
 
 const IMAGE_MAP = require('./image-map.json');
 
+function safeColor(c, fallback) {
+  if (!c) return fallback;
+  if (/^#[0-9A-Fa-f]{3,8}$/.test(c)) return c;
+  if (/^[a-zA-Z]+$/.test(c)) return c;
+  return fallback;
+}
+
 function imgPath(code) {
   return IMAGE_MAP[code] || '';
 }
@@ -168,7 +175,7 @@ function charPage(c, idx) {
           返回首页
         </a>
 
-        <div class="detail-hero" style="background:linear-gradient(145deg, ${c.color || '#FFD0A0'}, #FFF2DB)">
+        <div class="detail-hero" style="background:linear-gradient(145deg, ${safeColor(c.color, '#FFD0A0')}, #FFF2DB)">
           <div class="detail-hero-img">
             <img src="/${img}" alt="${esc(c.name)}" loading="eager"
               style="width:100%;height:100%;object-fit:contain"
@@ -330,7 +337,7 @@ function sharePage(c) {
   <div class="app-shell">
     <section class="screen active" style="display:grid">
       <div class="detail-shell" style="max-width:720px">
-        <div class="detail-hero" style="background:linear-gradient(145deg, ${c.color || '#FFD0A0'}, #FFF2DB)">
+        <div class="detail-hero" style="background:linear-gradient(145deg, ${safeColor(c.color, '#FFD0A0')}, #FFF2DB)">
           <div class="detail-hero-img">
             <img src="/${imgPath(c.code)}" alt="${esc(c.name)}" loading="eager" style="width:100%;height:100%;object-fit:contain">
           </div>

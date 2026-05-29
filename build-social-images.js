@@ -14,7 +14,9 @@ function ensureDir(dir) {
 }
 
 function hexToFfmpegColor(hex) {
-  return String(hex || '#FFF2DB').replace('#', '0x');
+  const s = String(hex || '#FFF2DB');
+  if (!/^#[0-9A-Fa-f]{3,8}$/.test(s)) return '0xFFF2DB';
+  return s.replace('#', '0x');
 }
 
 function buildCharacterCard(character) {

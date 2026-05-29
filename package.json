@@ -1,0 +1,17 @@
+{
+  "name": "chti",
+  "version": "1.0.0",
+  "description": "Chiikawa MBTI Quiz - 测你像哪个吉伊卡哇角色",
+  "private": true,
+  "scripts": {
+    "build:data": "node rebuild-quiz-data.js",
+    "build:pages": "node build-char-pages.js",
+    "build:social": "node build-social-images.js",
+    "build": "npm run build:data && npm run build:pages",
+    "validate": "node quiz-scoring.js && node quiz-validation.js",
+    "release": "node sync-release-meta.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
