@@ -159,18 +159,21 @@ async function main() {
     passes.push('quiz works when local storage is disabled');
 
     const migration = await context({ prepare: () => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
       localStorage.setItem('chti-state-v2', JSON.stringify({
         version: 2, answers: [0, 1], currentQuestion: 900, scores: { ei: 1000 }
       }));
+      localStorage.setItem('chti-state-v3', JSON.stringify({ version: 3, bank: '28:old', answers: [0, 1, 2] }));
     } });
     await startPage(migration.page);
-    await migration.page.locator('#heroResume').waitFor();
-    assert.equal((await migration.page.locator('#resumeCount').textContent()).trim(), '2');
-    await press(migration.page, 'resumeContinue');
-    await progress(migration.page, 3);
-    assert.equal(await migration.page.evaluate(() => localStorage.getItem('chti-state-v2')), null);
+    await migration.page.waitForFunction(() => localStorage.getItem('chti-state-v3') === null &&
+      localStorage.getItem('chti-state-v2') === null);
+    assert.equal(await migration.page.locator('#heroResume').isVisible(), false);
+    await press(migration.page, 'startButton');
+    await progress(migration.page, 1);
     assert.deepEqual(migration.errors, []);
-    passes.push('valid pre-release answers are migrated without old state counters or scores');
+    passes.push('saves from an older question bank are discarded instead of misapplied');
 
     const native = await context({ prepare: () => {
       Object.defineProperty(navigator, 'canShare', { value: () => true });

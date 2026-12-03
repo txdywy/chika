@@ -541,7 +541,7 @@ function computeAndShow() {
     const primary = ranked[0].character;
     const secondary = ranked[1].character;
     const matchRate = Math.round(SC.clamp01(ranked[0].score) * 100);
-    const mbtiGuess = SC.deriveMbti(state.scores);
+    const mbtiGuess = SC.deriveMbti(state.scores, primary.mbti);
     const styleTags = topStyleLabels(state.scores);
     const axes = axisValues(state.scores);
     const shareUrl = `${location.origin}/share/${encodeURIComponent(primary.code)}/`;

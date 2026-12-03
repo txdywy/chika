@@ -157,11 +157,17 @@
     return results;
   }
 
-  function deriveMbti(vector) {
-    return ((vector.ei || 0) >= 0 ? 'E' : 'I') +
-           ((vector.sn || 0) >= 0 ? 'N' : 'S') +
-           ((vector.tf || 0) >= 0 ? 'T' : 'F') +
-           ((vector.jp || 0) >= 0 ? 'J' : 'P');
+  // An exactly balanced axis borrows the letter of `fallback` (e.g. the matched character).
+  function deriveMbti(vector, fallback) {
+    var poles = [['E', 'I'], ['N', 'S'], ['T', 'F'], ['J', 'P']];
+    var out = '';
+    for (var i = 0; i < AXES.length; i++) {
+      var value = vector[AXES[i]] || 0;
+      if (value > 0) out += poles[i][0];
+      else if (value < 0) out += poles[i][1];
+      else out += (fallback && poles[i].indexOf(fallback[i]) !== -1) ? fallback[i] : poles[i][0];
+    }
+    return out;
   }
 
   function styleSnapshot(vector, styleMax) {
