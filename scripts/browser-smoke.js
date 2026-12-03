@@ -35,6 +35,20 @@ async function main() {
   try {
     browser = await chromium.launch({ executablePath: process.env.CHTI_CHROMIUM || undefined });
     const passes = [];
+    if (!live) {
+      const map = require('../image-map.json');
+      const aliases = require('../image-legacy-aliases.json');
+      const url = value => base + '/' + value.split('/').map(encodeURIComponent).join('/');
+      await Promise.all(Object.entries(aliases).map(async ([old, code]) => {
+        const [prior, canonical] = await Promise.all([fetch(url(old)), fetch(url(map[code]))]);
+        assert.equal(prior.status, 200, old);
+        assert.equal(canonical.status, 200, map[code]);
+        assert.match(canonical.headers.get('content-type'), /^image\/webp(?:;|$)/i);
+        assert.deepEqual(Buffer.from(await prior.arrayBuffer()), Buffer.from(await canonical.arrayBuffer()), old);
+      }));
+      passes.push('all legacy role image URLs match canonical WebP bytes and new MIME');
+    }
+
     async function context({ prepare, userAgent } = {}) {
       const page = await browser.newPage({
         viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
