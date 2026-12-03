@@ -251,11 +251,14 @@ function init() {
   backBtn.addEventListener("click", goBack);
   startButton.addEventListener("click", onStart);
   companionPicker.addEventListener("change", saveState);
-  quizCompanion.addEventListener("animationend", (event) => {
-    if (event.animationName === "companion-reaction" && event.target.matches(".companion-avatar")) {
-      quizCompanion.classList.remove("is-reacting");
-    }
-  });
+  // A switch to the result screen cancels the animation instead of ending it.
+  for (const type of ["animationend", "animationcancel"]) {
+    quizCompanion.addEventListener(type, (event) => {
+      if (event.animationName === "companion-reaction" && event.target.matches(".companion-avatar")) {
+        quizCompanion.classList.remove("is-reacting");
+      }
+    });
+  }
   restartTop.addEventListener("click", startFresh);
   restartButton.addEventListener("click", startFresh);
   copyButton.addEventListener("click", copyResult);
@@ -280,6 +283,7 @@ async function loadAndOpen() {
     renderRoster();
     ready = true;
     if (new URLSearchParams(location.search).get("quiz") === "new") {
+      restoreCompanionChoice();
       startFresh();
     } else {
       restoreState();
@@ -315,10 +319,23 @@ function loadStickerInventory() {
   const deadline = setTimeout(() => controller.abort(), 3500);
   stickerRequest = fetch("quiz-stickers-v1.json", {signal: controller.signal})
     .then(response => response.ok ? response.json() : null)
-    .then(manifest => { stickerInventory = window.QuizArt.normalizeStickerManifest(manifest); })
+    .then(manifest => {
+      stickerInventory = window.QuizArt.normalizeStickerManifest(manifest);
+      upgradeRoleOnlyPlan();
+    })
     .catch(() => {})
     .finally(() => { clearTimeout(deadline); stickerRequest = null; });
   return stickerRequest;
+}
+
+// An attempt that started before the manifest arrived (e.g. ?quiz=new) gets stickers
+// as long as nothing has been answered yet; answered attempts keep their art.
+function upgradeRoleOnlyPlan() {
+  if (!ready || pendingPick || !stickerInventory.length || !quizArtPlan || state.answers.length) return;
+  if (quizArtPlan.ids.some(id => id.startsWith("s:"))) return;
+  quizArtPlan = null;
+  if (screenQuiz.classList.contains("active")) renderQuestion();
+  saveState();
 }
 
 async function loadData() {
@@ -395,6 +412,7 @@ function showScreen(target, focus = true) {
 
 function onStart() {
   if (!ready) return;
+  if (!stickerInventory.length) void loadStickerInventory(); // Retry after a slow or failed first load.
   if (state.answers.length === totalQuestions) {
     showPersonalResult();
     return;
@@ -459,7 +477,7 @@ function renderQuestionArt(index, id) {
     image.addEventListener("error", fallback, {once: true});
     image.addEventListener("load", () => { clearTimeout(timeout); }, {once: true});
     questionArt.appendChild(image);
-    if (src === curated) timeout = setTimeout(fallback, 2500);
+    if (src === curated) timeout = setTimeout(fallback, 6000);
     image.src = src;
   }
   nextImage();
@@ -477,7 +495,8 @@ function renderIslandChapter(index, id) {
   islandChapterName.textContent = chapter?.name || "";
   islandSpeaker.textContent = postcard?.speaker || "";
   const tips = COMPANION_TIPS[companion];
-  islandChapterLine.textContent = postcard?.line || chapter?.line || tips[Math.floor(index / totalQuestions * tips.length)];
+  // Postcards carry the story; companion tips only fill a question without one.
+  islandChapterLine.textContent = postcard?.line || tips[Math.floor(index / totalQuestions * tips.length)] || chapter?.line || "";
   islandQuizProp.replaceChildren();
   const src = safeImagePath(postcard?.image);
   if (!src) return;
@@ -540,6 +559,8 @@ function tapAnswer(button) {
     return;
   }
   button.classList.add("is-picked");
+  quizCompanion.classList.remove("is-reacting");
+  void quizCompanion.offsetWidth; // Restart the reaction for quick consecutive answers.
   quizCompanion.classList.add("is-reacting");
   answersEl.classList.add("is-busy");
   vibrate();
@@ -1262,6 +1283,15 @@ function updateResume() {
 function validAnswers(answers) {
   return Array.isArray(answers) && answers.length <= totalQuestions &&
     answers.every((value, i) => Number.isInteger(value) && value >= 0 && value < questions[i].answers.length);
+}
+
+// The companion choice outlives an attempt, including one replaced by ?quiz=new.
+function restoreCompanionChoice() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    const choice = companionChoices.find(input => input.value === saved?.companion);
+    if (choice) choice.checked = true;
+  } catch {}
 }
 
 function restoreState() {
