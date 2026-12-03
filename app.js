@@ -57,6 +57,8 @@ let pendingPick = 0;
 let loading = false;
 let ready = false;
 let questionBank = "";
+let quizArtSeed = Math.floor(Math.random() * 4294967296);
+let quizArtSequence = [];
 let posterAsset = null;
 let posterEpoch = 0;
 let sharedCode = "";
@@ -89,10 +91,10 @@ const resumeRestartBtn  = $("#resumeRestart");
 const progressCount  = $("#progressCount");
 const progressTip    = $("#progressTip");
 const progressFill   = $("#progressFill");
-const qStage         = $("#qStage");
 const questionScene  = $("#questionScene");
 const questionIndex  = $("#questionIndex");
 const questionTitle  = $("#questionTitle");
+const questionArt    = $("#questionArt");
 const answersEl      = $("#answers");
 const backBtn        = $("#backBtn");
 const resultCard     = $("#resultCard");
@@ -347,7 +349,27 @@ function onStart() {
 }
 
 /* ===== quiz ===== */
-function renderQuestion(focus = false, direction = 0) {
+function renderQuestionArt(index) {
+  if (!questionArt || !window.QuizArt) return;
+  if (!quizArtSequence.length) {
+    quizArtSequence = window.QuizArt.createArtSequence(characters, totalQuestions, quizArtSeed);
+  }
+  const slot = quizArtSequence[index];
+  if (questionArt.dataset.code === slot?.code) return;
+  questionArt.replaceChildren();
+  questionArt.dataset.code = slot?.code || "";
+  if (!slot) return;
+  const image = document.createElement("img");
+  image.alt = "";
+  image.width = 64;
+  image.height = 64;
+  image.decoding = "async";
+  image.addEventListener("error", () => image.remove(), {once: true});
+  image.src = slot.image;
+  questionArt.appendChild(image);
+}
+
+function renderQuestion(focus = false) {
   cancelPendingPick();
   const idx = state.answers.length;
   const q = questions[idx];
@@ -364,6 +386,7 @@ function renderQuestion(focus = false, direction = 0) {
   questionScene.textContent = scene;
   questionIndex.textContent = `Q${String(idx + 1).padStart(2, "0")}`;
   questionTitle.textContent = q.title;
+  renderQuestionArt(idx);
   backBtn.hidden = idx === 0;
 
   answersEl.classList.remove("is-busy");
@@ -372,16 +395,11 @@ function renderQuestion(focus = false, direction = 0) {
     `<span class="answer-key" aria-hidden="true">${"ABCD"[i] || i + 1}</span><span>${esc(answer.text)}</span></button>`
   ).join("");
 
-  if (direction) {
-    qStage.classList.remove("enter", "enter-back");
-    void qStage.offsetWidth;
-    qStage.classList.add(direction > 0 ? "enter" : "enter-back");
-  }
   if (focus) {
+    // Real navigation is the only scroll on answer changes; do it before focus
+    // so older iOS versions cannot initiate a competing focus scroll.
+    if (window.scrollY > 12 || window.scrollX !== 0) window.scrollTo(0, 0);
     focusHeading(screenQuiz);
-    // After answering below the fold, always reveal the new question and progress.
-    // Do not depend on pre-layout element bounds while WebKit settles the new frame.
-    if (window.scrollY > 12) window.scrollTo(0, 0);
   }
 }
 
@@ -423,7 +441,7 @@ function pickAnswer(question, answer) {
     progressFill.style.transform = "scaleX(1)";
     showPersonalResult();
   } else {
-    renderQuestion(true, 1);
+    renderQuestion(true);
   }
 }
 
@@ -433,7 +451,7 @@ function goBack() {
   state.answers.pop();
   state.scores = scoreAnswers(state.answers);
   saveState();
-  renderQuestion(true, -1);
+  renderQuestion(true);
 }
 
 function onKey(e) {
@@ -689,11 +707,16 @@ function posterDataUrl(blob) {
   });
 }
 
+function revealPoster() {
+  // Align to the preview instead of centering a child taller than the iPhone viewport.
+  posterImage.scrollIntoView({block: "start", inline: "nearest", behavior: "auto"});
+  posterImage.focus({preventScroll: true});
+}
+
 async function exportPoster() {
   if (!latestResult) return;
   if (posterAsset) {
-    posterOutput.scrollIntoView({block: "center", behavior: reducedMotion() ? "auto" : "smooth"});
-    posterImage.focus({preventScroll: true});
+    revealPoster();
     return;
   }
   const result = latestResult;
@@ -715,8 +738,7 @@ async function exportPoster() {
     posterOutput.hidden = false;
     posterShare.hidden = isWeChat || !navigator.share || !navigator.canShare || typeof File !== "function";
     copyFeedback.textContent = isWeChat ? "海报已生成，长按图片即可保存或转发。" : "海报已生成，可下载 PNG 或长按图片保存。";
-    posterOutput.scrollIntoView({block: "center", behavior: reducedMotion() ? "auto" : "smooth"});
-    posterImage.focus({preventScroll: true});
+    revealPoster();
   } catch {
     if (generation === posterEpoch) copyFeedback.textContent = "海报生成失败，请重试。";
   } finally {
@@ -1074,7 +1096,7 @@ function forgetSaved() {
 
 function saveState() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({version: 3, bank: questionBank, answers: state.answers}));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({version: 3, bank: questionBank, answers: state.answers, artSeed: quizArtSeed}));
   } catch {}
 }
 
@@ -1101,6 +1123,9 @@ function restoreState() {
         throw new Error("Stale or invalid answers");
       }
       state.answers = saved.answers;
+      if (Number.isInteger(saved.artSeed) && saved.artSeed >= 0 && saved.artSeed <= 0xffffffff) {
+        quizArtSeed = saved.artSeed;
+      }
       state.scores = scoreAnswers(state.answers);
     } else if (questionBank === LEGACY_V2_BANK) {
       // v2 never persisted a bank fingerprint. Only this known release can adopt
@@ -1126,6 +1151,8 @@ function startFresh() {
   hashReturnScreen = null;
   forgetSaved();
   state.answers = [];
+  quizArtSeed = Math.floor(Math.random() * 4294967296);
+  quizArtSequence = [];
   state.scores = SC.emptyVector();
   clearPoster();
   latestResult = null;

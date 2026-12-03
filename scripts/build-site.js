@@ -13,7 +13,7 @@ const out = path.join(root, 'dist');
 const stage = fs.mkdtempSync(path.join(root, '.site-stage-'));
 const rootFiles = [
   'index.html', '404.html', 'CNAME', 'robots.txt', 'app.js', 'analytics.js',
-  'scoring-core.js', 'styles.css', 'quiz-questions.json', 'quiz-characters.json',
+  'scoring-core.js', 'styles.css', 'quiz-art.js', 'quiz-art.css', 'quiz-questions.json', 'quiz-characters.json',
   'image-map.json', 'og-cover.png', '094efadee5c4d5bc0d0b8a928ec436ff.txt'
 ];
 
@@ -103,7 +103,7 @@ try {
   const pinnedApp = pin(app, data);
   if (data.some(name => !pinnedApp.includes(name + '?v='))) throw new Error('Unpinned data fetch in app.js');
   fs.writeFileSync(appFile, pinnedApp);
-  const assets = [...data, 'app.js', 'scoring-core.js', 'analytics.js', 'styles.css'];
+  const assets = [...data, 'app.js', 'scoring-core.js', 'analytics.js', 'styles.css', 'quiz-art.js', 'quiz-art.css'];
 
   const files = list(stage);
   for (const f of files.filter(f => f.endsWith('.html'))) {

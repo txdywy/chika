@@ -110,6 +110,10 @@
 /* ===== reset ===== */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 16px; background: var(--paper); }
+/* A classic desktop scrollbar must not shift centered layouts between screens. */
+@media (hover: hover) and (pointer: fine) { html { scrollbar-gutter: stable; } }
+/* Remove double-tap delays on controls, but preserve user zoom gestures. */
+a, button, summary { touch-action: manipulation; }
 body {
   font-family: var(--font);
   font-size: var(--fs-15);
@@ -167,9 +171,12 @@ p, li, dd { text-wrap: pretty; }
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  animation: screen-in 0.45s var(--ease-out) both;
 }
-@keyframes screen-in { from { opacity: 0; transform: translateY(4px); } }
+/* No transform on a screen shell: its sticky children and text should stay put. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .screen.active:not(.quiz) { animation: screen-in 0.18s ease-out both; }
+}
+@keyframes screen-in { from { opacity: 0.85; } to { opacity: 1; } }
 
 /* ===== topbar ===== */
 .topbar {
@@ -391,7 +398,9 @@ p, li, dd { text-wrap: pretty; }
   background: var(--plate);
   box-shadow: 0 0 0 1px var(--plate-rule), 0 0 0 10px var(--paper), 0 0 0 11px var(--rule);
   margin-bottom: 30px;
-  animation: bob 6s ease-in-out infinite;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero .art { animation: bob 6s ease-in-out infinite; }
 }
 @keyframes bob { 50% { transform: translateY(-4px) rotate(-1deg); } }
 .hero h1 {
@@ -569,10 +578,6 @@ p, li, dd { text-wrap: pretty; }
 .progress-tip { font-size: var(--fs-13); line-height: 1.6; color: var(--ink-3); }
 
 .q-stage { display: grid; min-width: 0; gap: 22px; }
-.q-stage.enter { animation: q-in 0.42s var(--ease-out) both; }
-.q-stage.enter-back { animation: q-back 0.42s var(--ease-out) both; }
-@keyframes q-in { from { opacity: 0; transform: translateX(14px); } }
-@keyframes q-back { from { opacity: 0; transform: translateX(-14px); } }
 .q-card { padding: 6px 0 0; }
 .q-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 14px; }
 .q-meta #questionIndex {
@@ -645,10 +650,11 @@ p, li, dd { text-wrap: pretty; }
   .btn-soft:hover, .nav-link:hover, .icon-btn:hover, .btn-text:hover { background-color: var(--paper-2); }
   .btn-primary:hover { opacity: 0.92; }
 }
-.answer-btn:active { transform: scale(0.985); background: var(--paper-2); }
+.answer-btn:active { background: var(--paper-2); }
 .answer-btn.is-picked { background: var(--accent-wash); box-shadow: inset 0 0 0 2px var(--accent-ink); }
-.answer-btn.is-picked .answer-key { background: var(--accent-ink); color: var(--card); box-shadow: none; transform: scale(1.08); }
-.answers.is-busy .answer-btn:not(.is-picked) { opacity: 0.45; }
+.answer-btn.is-picked .answer-key { background: var(--accent-ink); color: var(--card); box-shadow: none; }
+.answer-btn > :last-child { min-width: 0; overflow-wrap: anywhere; }
+.answers.is-busy .answer-btn:not(.is-picked) { opacity: 0.7; }
 .kbd-hint { display: none; text-align: center; font-size: var(--fs-12); color: var(--ink-3); letter-spacing: 0.04em; }
 @media (hover: hover) and (pointer: fine) { .kbd-hint { display: block; } }
 
@@ -951,6 +957,15 @@ p, li, dd { text-wrap: pretty; }
   .dock .btn:last-child { grid-column: 1 / -1; }
   .r-hero-top { flex-direction: column; align-items: flex-start; }
   .r-hero-foot { flex-wrap: wrap; }
+}
+
+/* iOS/Android tap feedback should change color, not move the hit target. */
+@media (hover: none), (pointer: coarse) {
+  .nav-link:active, .btn:active:not(:disabled), .roster-item:active, .icon-btn:active { transform: none; }
+  .nav-link:active, .roster-item:active, .icon-btn:active { background-color: var(--paper-2); }
+  .btn-primary:active:not(:disabled) { opacity: 0.85; }
+  .btn-soft:active:not(:disabled), .btn-text:active:not(:disabled) { background-color: var(--paper-2); }
+  .axis-fill, .axis-knob { transition: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
