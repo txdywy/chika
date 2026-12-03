@@ -1,24 +1,55 @@
-/* Reserve the same small slot for every image, including pending/failed ones.
-   It shares the card's row instead of adding a second row on short phones. */
+/* Keep the art in the title row so the choices stay close on short screens. */
 .q-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--rule-2);
+}
+
+[data-scene="meadow"], .hero .art {
+  --scene-image: url("images/scenes/meadow.webp");
+  --scene-paper: #e6efd6;
+}
+
+[data-scene="night"] {
+  --scene-image: url("images/scenes/night.webp");
+  --scene-paper: #e2dcf4;
+}
+
+[data-scene="market"] {
+  --scene-image: url("images/scenes/market.webp");
+  --scene-paper: #f8dfd1;
+}
+
+[data-scene="morning"], #resultCard .art, #detailHero .art {
+  --scene-image: url("images/scenes/morning.webp");
+  --scene-paper: #f8e8cc;
+}
+
+.q-art, .field-guide-art, .hero .art, #resultCard .art, #detailHero .art {
+  background-color: var(--scene-paper);
+  background-image: radial-gradient(ellipse at center, #fff8ee 0 31%, #fff8eea6 49%, transparent 73%), var(--scene-image);
+  background-position: center;
+  background-size: cover;
 }
 
 .q-art {
   box-sizing: border-box;
   width: 56px;
+  width: clamp(52px, 16vw, 64px);
   height: 56px;
-  width: clamp(46px, 14vw, 64px);
-  height: clamp(46px, 14vw, 64px);
+  height: clamp(52px, 16vw, 64px);
   display: grid;
   place-items: center;
-  border-radius: 14px;
-  padding: 4px;
-  background: color-mix(in srgb, currentColor 6%, transparent);
+  padding: 5px;
   overflow: hidden;
+  border: 2px solid var(--card);
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--rule-2), 0 3px 8px -4px #48352280;
 }
 
 .q-art img {
@@ -30,10 +61,73 @@
   object-fit: contain;
 }
 
-.q-art:empty {
-  background: transparent;
+.question-source {
+  justify-self: start;
+  margin: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.question-source::after { content: "↗" / ""; margin-inline-start: 0.45em; }
+
+.question-photo {
+  padding: 0 12px;
+  border-radius: var(--r-md);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--rule-2);
+}
+
+.question-photo summary { padding: 12px 0; font-size: var(--fs-13); cursor: pointer; }
+.question-photo figure { margin: 0 0 12px; }
+.question-photo img { display: block; width: 100%; height: auto; border-radius: var(--r-sm); }
+.question-photo figcaption { margin-top: 6px; font-size: var(--fs-12); color: var(--ink-2); }
+.question-photo a { text-decoration: underline; text-underline-offset: 3px; }
+
+.field-guide { display: grid; gap: 12px; padding-block: 10px; }
+.field-guide-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+.field-guide-link {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  padding: 7px;
+  border-radius: var(--r-md);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--rule-2);
+  text-align: center;
+  text-decoration: none;
+}
+
+.field-guide-art { min-height: 46px; aspect-ratio: 2; border-radius: var(--r-sm); }
+.field-guide-art[data-scene="night"] { background-position: center 10%; }
+.field-guide-art[data-scene="market"] { background-position: center 85%; }
+.field-guide-link strong { font-size: var(--fs-13); line-height: 1.4; }
+.field-guide-link small { font-size: var(--fs-12); color: var(--ink-3); }
+.field-guide-extra { justify-self: start; margin: 0; }
+
+@media (hover: hover) {
+  .field-guide-link:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
+  .field-guide-link:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+@media (min-width: 600px) {
+  .q-card { padding: 15px 18px; gap: 18px; }
+  .field-guide-links { gap: 12px; }
+  .field-guide-link { padding: 10px; }
 }
 
 @media (max-width: 360px) {
-  .q-card { gap: 6px; }
+  .q-card { padding: 10px; gap: 7px; }
+  .field-guide-link { padding: 5px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .q-art img, #screenResult.active #resultCard .art { animation: sticker-in 300ms var(--ease-out) both; }
+  .answer-btn.is-picked .answer-key { transform: scale(1.12); }
+}
+
+@keyframes sticker-in {
+  from { opacity: 0.72; transform: translateY(4px) scale(0.92); }
+  to { opacity: 1; transform: none; }
 }

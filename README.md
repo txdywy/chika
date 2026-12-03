@@ -29,6 +29,8 @@ GitHub Pages 应选择 **GitHub Actions** 为发布来源。PR 运行构建和�
 
 ### 答题角色图与素材记录
 
-答题插画沿用本站角色图鉴已发布的同源图片；新测试会打乱顺序，先轮完可用角色，返回或续答时保留当前顺序。图片是装饰，加载失败不会阻断答题；没有引入外链图片、额外素材下载或新的评分输入。
+答题贴纸沿用本站角色图鉴里的同源图片。新测试会打乱顺序，先轮完可用角色，返回或续答时保留当前顺序。题卡背景按题号匹配，和角色轮换一样独立于评分。贴纸入场和选中反馈遵循系统的减少动态效果设置。
 
-角色名称和造型可参考[动画官网](https://www.anime-chiikawa.jp/)和[发行方角色介绍](https://www.chiikawaofficial.com/characters)。这两处供查阅，不作为网站图片来源；新素材应记录权利人和明确的刊登授权，不能把[官网的使用条款](https://www.chiikawaofficial.com/privacy-policy-1)当成转载许可。
+- `images/scenes/{meadow,night,market,morning}.webp` 是为本站生成的场景插画，使用内置 ImageGen。提示词为「2×2 无边框场景图，采用奶油色纸张上的彩铅与不透明水彩。四格分别为三叶草草地和野餐垫、紫色星空和新月、桃色黄昏市集和三角旗、暖黄色晨间山路。每格中心留给角色贴纸，无文字、人物与标志。」切分后各缩小为 392 × 392 WebP。
+- `images/scenes/hong-kong-light-rail.webp` 摄影为 km30192002，采用 CC BY 4.0。旅行题内署名。原图等比缩小并转为 WebP，保持完整构图。共享资源的许可页单独标明了车身角色插画的权利范围。[原图和署名](https://commons.wikimedia.org/wiki/File:MTR_Light_Rail_1133_CRRC_CHiiKAWA_DAYS_theme_tram.jpg) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- 漫画、动画与原作角色资料由用户点击前往原发布站点。新增转载素材应记录权利人和刊登许可。[讲谈社漫画试读](https://news.kodansha.co.jp/comics/9007) · [ナガノ的连载账号](https://x.com/ngnchiikawa) · [官方动画预告](https://www.youtube.com/watch?v=TET5lDDhetM) · [官方角色介绍](https://www.chiikawaofficial.com/characters) · [角色官网使用条款](https://www.chiikawaofficial.com/privacy-policy-1)

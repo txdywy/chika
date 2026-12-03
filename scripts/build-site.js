@@ -16,6 +16,8 @@ const rootFiles = [
   'scoring-core.js', 'styles.css', 'quiz-art.js', 'quiz-art.css', 'quiz-questions.json', 'quiz-characters.json',
   'image-map.json', 'og-cover.png', '094efadee5c4d5bc0d0b8a928ec436ff.txt'
 ];
+const sceneImages = ['meadow', 'night', 'market', 'morning'].map(name => `images/scenes/${name}.webp`);
+const quizPhoto = 'images/scenes/hong-kong-light-rail.webp';
 
 function git(args) {
   return execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
@@ -75,6 +77,7 @@ try {
   const map = require('../image-map.json');
   const canonical = new Set(Object.values(map));
   for (const name of canonical) copyImage(imagePath(root, name), imagePath(stage, name));
+  for (const name of [...sceneImages, quizPhoto]) copyImage(imagePath(root, name), imagePath(stage, name));
 
   // Previously published image URLs remain reachable for cached HTML and old embeds.
   // Copy the canonical bytes; only new URLs advertise the accurate type on Pages.
@@ -98,12 +101,14 @@ try {
     new RegExp('(["\'(/])' + name.replace(/[.]/g, '\\.') + '(?=["\')])', 'g'),
     '$1' + name + '?v=' + digest(name)), text);
   const data = ['quiz-questions.json', 'quiz-characters.json', 'image-map.json'];
+  const artCss = path.join(stage, 'quiz-art.css');
+  fs.writeFileSync(artCss, pin(fs.readFileSync(artCss, 'utf8'), sceneImages));
   const appFile = path.join(stage, 'app.js');
   const app = fs.readFileSync(appFile, 'utf8');
   const pinnedApp = pin(app, data);
   if (data.some(name => !pinnedApp.includes(name + '?v='))) throw new Error('Unpinned data fetch in app.js');
   fs.writeFileSync(appFile, pinnedApp);
-  const assets = [...data, 'app.js', 'scoring-core.js', 'analytics.js', 'styles.css', 'quiz-art.js', 'quiz-art.css'];
+  const assets = [...data, 'app.js', 'scoring-core.js', 'analytics.js', 'styles.css', 'quiz-art.js', 'quiz-art.css', quizPhoto];
 
   const files = list(stage);
   for (const f of files.filter(f => f.endsWith('.html'))) {

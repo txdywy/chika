@@ -4,6 +4,25 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.QuizArt = api;
 })(typeof globalThis === "object" ? globalThis : this, () => {
+  // These groups use the question IDs, so editing or moving a question won't change its setting.
+  const sceneQuestions = {
+    meadow: [5, 7, 10, 11, 17, 19, 22],
+    night: [2, 14, 15, 16, 24],
+    market: [1, 3, 8, 12, 13, 21, 23],
+    morning: [4, 6, 9, 18, 20],
+  };
+  const sceneByQuestion = new Map(Object.entries(sceneQuestions).flatMap(([scene, ids]) =>
+    ids.map(id => [id, scene])));
+  const sourceByQuestion = new Map([
+    [21, {label: "看看狮萨在动画里的初登场", url: "https://www.anime-chiikawa.jp/info.html?k=entry%2F231204"}],
+    [22, {label: "认识原作里负责讨伐的角色", url: "https://www.chiikawaofficial.com/characters"}],
+    [24, {label: "看看动画里的睡衣派对组", url: "https://www.anime-chiikawa.jp/info.html?k=entry%2F240223"}],
+  ]);
+
+  function getQuestionScene(id) {
+    return { scene: sceneByQuestion.get(id) || "morning", source: sourceByQuestion.get(id) };
+  }
+
   function createArtSequence(characters, count, seed) {
     const seen = new Set();
     const source = characters.filter(character => {
@@ -35,5 +54,5 @@
     }
     return sequence.slice(0, count);
   }
-  return {createArtSequence};
+  return {createArtSequence, getQuestionScene};
 });

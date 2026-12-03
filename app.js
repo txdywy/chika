@@ -95,6 +95,8 @@ const questionScene  = $("#questionScene");
 const questionIndex  = $("#questionIndex");
 const questionTitle  = $("#questionTitle");
 const questionArt    = $("#questionArt");
+const questionSource = $("#questionSource");
+const questionPhoto   = $("#questionPhoto");
 const answersEl      = $("#answers");
 const backBtn        = $("#backBtn");
 const resultCard     = $("#resultCard");
@@ -349,8 +351,20 @@ function onStart() {
 }
 
 /* ===== quiz ===== */
-function renderQuestionArt(index) {
+function renderQuestionArt(index, id) {
   if (!questionArt || !window.QuizArt) return;
+  const { scene, source } = window.QuizArt.getQuestionScene(id);
+  questionArt.dataset.scene = scene;
+  questionPhoto.hidden = id !== 19;
+  if (questionPhoto.hidden) questionPhoto.open = false;
+  questionSource.hidden = !source;
+  if (source) {
+    questionSource.href = source.url;
+    questionSource.textContent = source.label;
+  } else {
+    questionSource.removeAttribute("href");
+    questionSource.textContent = "";
+  }
   if (!quizArtSequence.length) {
     quizArtSequence = window.QuizArt.createArtSequence(characters, totalQuestions, quizArtSeed);
   }
@@ -386,7 +400,7 @@ function renderQuestion(focus = false) {
   questionScene.textContent = scene;
   questionIndex.textContent = `Q${String(idx + 1).padStart(2, "0")}`;
   questionTitle.textContent = q.title;
-  renderQuestionArt(idx);
+  renderQuestionArt(idx, q.id);
   backBtn.hidden = idx === 0;
 
   answersEl.classList.remove("is-busy");

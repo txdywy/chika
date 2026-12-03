@@ -120,7 +120,40 @@ async function main() {
     await progress(p, 2);
     const total = Number(/\/\s*(\d+)/.exec(await p.locator('#progressCount').textContent())[1]);
     assert.ok(total >= 8, 'question count ' + total);
-    await answer(p, 2, total);
+    if (!live) {
+      await answer(p, 2, 18);
+      await progress(p, 19);
+      const photo = p.locator('#questionPhoto');
+      await photo.locator('summary').click();
+      assert.equal(await photo.locator('img').evaluate(async el => {
+        await el.decode();
+        return el.naturalWidth;
+      }), 720);
+      assert.match(await photo.locator('figcaption').textContent(), /km30192002.*CC BY 4\.0/);
+      await answer(p, 19, 20);
+      await progress(p, 21);
+      assert.equal(await photo.isVisible(), false);
+      const art = p.locator('#questionArt');
+      assert.equal(await art.getAttribute('data-scene'), 'market');
+      await p.waitForFunction(() => getComputedStyle(document.querySelector('#questionArt')).backgroundImage.includes('/market.webp'));
+      const background = await art.evaluate(el => getComputedStyle(el).backgroundImage);
+      const sceneUrl = /url\("([^"]+)"\)/.exec(background)?.[1];
+      assert.match(sceneUrl, /\/images\/scenes\/market\.webp\?v=[0-9a-f]{10}$/);
+      assert.match((await fetch(sceneUrl)).headers.get('content-type'), /^image\/webp/);
+      await p.evaluate(async url => {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+      }, sceneUrl);
+      assert.equal(await art.locator('img').evaluate(el => getComputedStyle(el).animationName), 'none');
+      assert.match(await p.locator('#questionSource:visible').getAttribute('href'), /231204$/);
+      await press(p, 'backBtn');
+      await progress(p, 20);
+      assert.equal(await p.locator('#questionSource').isVisible(), false);
+      await answer(p, 20, 20);
+      passes.push('local scene art and credited photo decode, source links follow the question and reduced motion disables sticker animation');
+    }
+    await answer(p, live ? 2 : 21, total);
     await p.locator('#screenResult.active .result-name').waitFor();
     const own = (await p.locator('.result-name').first().textContent()).trim();
     assert.match(own, /^你是 \S/);
