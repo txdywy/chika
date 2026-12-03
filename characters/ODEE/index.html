@@ -5,6 +5,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com https://hm.baidu.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com https://hm.baidu.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://hm.baidu.com; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF6F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16120F" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <title>欧德 MBTI 是什么 | 欧德性格分析 | WACK ENTP | CHTI</title>
   <meta name="description" content="欧德（ENFP / WACK）：大块头配怪脑回路，创意拉满逻辑随缘的搞笑角色。查看完整性格分析、名场面和角色搭配。">
   <meta property="og:title" content="欧德 MBTI 是什么 | 欧德性格分析">
@@ -30,131 +33,138 @@
   <script defer src="/analytics.js" data-providers="google,baidu"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <nav class="topbar">
-      <a class="brand" href="/" style="text-decoration:none">CHTI</a>
-      <a class="ghost-btn" href="/characters/">角色</a>
+  <div class="shell">
+    <nav class="topbar" aria-label="主导航">
+      <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>CHTI</a>
+      <a class="nav-link" href="/characters/">角色图鉴</a>
     </nav>
-    <section class="screen active" style="display:grid">
-      <div class="detail-shell">
-        <a class="detail-back" href="/">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-          返回首页
-        </a>
+    <main class="screen active">
+      <div class="quiz-row">
+        <a class="icon-btn" href="/characters/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>全部角色</a>
+      </div>
 
-        <div class="detail-hero" style="background:linear-gradient(145deg, #FFD0B8, #FFF2DB)">
-          <div class="detail-hero-img">
-            <img src="/images/04-Miscellaneous/%E6%AC%A7%E5%BE%B7_odee.jpg" alt="欧德" loading="eager"
-              style="width:100%;height:100%;object-fit:contain">
-          </div>
-          <div class="detail-hero-content">
-            <div class="detail-hero-badges">
-              <span class="detail-hero-badge">WACK</span>
-              <span class="detail-hero-badge">ENTP</span>
-              <span class="detail-hero-badge">WACK · Wacky-Big-Brain · 大块脑洞型</span>
-            </div>
-            <h1 class="detail-hero-name">欧德</h1>
-            <p class="detail-hero-title">脑洞大开的直球怪人</p>
-            <p class="detail-hero-oneliner">"体积很大，脑回路也不走寻常路。"</p>
+      <div class="r-hero" style="--tint:#FFD0B8">
+        <div class="r-hero-top">
+          <span class="art" style="--size:112px;--tint:#FFD0B8"><img src="/images/04-Miscellaneous/%E6%AC%A7%E5%BE%B7_odee.jpg" alt="欧德" width="112" height="112" fetchpriority="high" decoding="async"></span>
+          <div class="r-hero-text">
+            <p class="result-eyebrow">WACK · Wacky-Big-Brain · 大块脑洞型</p>
+            <h1 class="result-name">欧德</h1>
+            <p class="result-title">脑洞大开的直球怪人</p>
           </div>
         </div>
+        <p class="result-oneliner">体积很大，脑回路也不走寻常路。</p>
+        <div class="chip-row">
+          <span class="chip">WACK</span>
+          <span class="chip">ENTP</span>
+          <span class="chip">脑洞直球型角色</span>
+        </div>
+      </div>
 
-        <article>
-          <div class="info-card detail-sbti-card">
-            <h3 class="info-title">WACK · Wacky-Big-Brain · 大块脑洞型</h3>
-            <p class="info-body">WACK = Wacky-Big-Brain 大块脑洞型。ENTP巨大化+直球版本。兔兔是灵活疯，欧德是重型疯。WACK = Wildly-Absurd-Creative-Kinetic。人生信条：想不出为什么就先做了再说。</p>
+      <article class="detail-list">
+        <section class="card">
+          <h2 class="card-label">欧德 的四维画像</h2>
+          <div class="axes">
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">E 外向 <span class="axis-pct">83%</span></span>
+              <span class="">内向 I</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.660"></span></div>
           </div>
-
-          <div class="info-card">
-            <h3 class="info-title">性格</h3>
-            <p class="info-body">大块头 + 怪脑回路 = 欧德。是 Chiikawa 世界里那种「体积和脑回路成正比」的角色。想法很多、逻辑随缘、但创意拉满。</p>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">N 直觉 <span class="axis-pct">94%</span></span>
+              <span class="">实感 S</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.880"></span></div>
           </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">T 思考 <span class="axis-pct">55%</span></span>
+              <span class="">情感 F</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.100"></span></div>
+          </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="">J 判断</span>
+              <span class="on"><span class="axis-pct">94%</span> 知觉 P</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill" style="--v:0.880"></span></div>
+          </div>
+          </div>
+        </section>
 
-          <div class="info-card">
-            <h3 class="info-title">名场面</h3>
-            <ol class="evidence-list"><li>用独特的方式给 Chiikawa 宇宙增加了很多不确定因素</li>
+        <section class="card">
+          <h2 class="card-label">WACK 是什么</h2>
+          <p class="card-text">WACK = Wacky-Big-Brain 大块脑洞型。ENTP巨大化+直球版本。兔兔是灵活疯，欧德是重型疯。WACK = Wildly-Absurd-Creative-Kinetic。人生信条：想不出为什么就先做了再说。</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">性格</h2>
+          <p class="card-text">大块头 + 怪脑回路 = 欧德。是 Chiikawa 世界里那种「体积和脑回路成正比」的角色。想法很多、逻辑随缘、但创意拉满。</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">名场面</h2>
+          <ol class="num-list"><li>用独特的方式给 Chiikawa 宇宙增加了很多不确定因素</li>
         <li>和兔兔的化学反应：两个 ENTP 的脑洞对决</li>
         <li>经常让劳动铠甲人崩溃因为完全不按流程</li>
         <li>体积大但行为有时候比体型更引人注目</li>
-            </ol>
-          </div>
+          </ol>
+        </section>
 
-          <div class="info-card detail-funny">
-            <h3 class="info-title">搞笑分析</h3>
-            <p class="info-body">ENTP 的巨大化 + 直球版本。如果说兔兔是「灵活疯」，那欧德就是「重型疯」。WACK = Wildly-Absurd-Creative-Kinetic。他的人生信条大概是「想不出为什么就先做了再说」。</p>
-          </div>
+        <section class="card">
+          <h2 class="card-label">搞笑分析</h2>
+          <p class="card-text">ENTP 的巨大化 + 直球版本。如果说兔兔是「灵活疯」，那欧德就是「重型疯」。WACK = Wildly-Absurd-Creative-Kinetic。他的人生信条大概是「想不出为什么就先做了再说」。</p>
+        </section>
 
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">喜欢</h3>
-              <p class="info-body">搞事、和兔兔比谁更疯、不按常理出牌</p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">讨厌</h3>
-              <p class="info-body">劳动铠甲人、规矩、被别人说是笨蛋（虽然看起来像）</p>
-            </div>
-          </div>
-
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">压力反应</h3>
-              <p class="info-body">更直球了。想不通就直接上。</p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">电量</h3>
-              <p class="info-body">随机模式。有时候 200%，有时候看起来在待机。</p>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">口头禅</h3>
-            <p class="info-body detail-signature">……（巨大的身影 + 巨大的脑洞 = 巨大的不确定性）</p>
-          </div>
-
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">最搭</h3>
-              <p class="info-body"><a href="/characters/USAG/" style="color:var(--accent-dark);text-decoration:underline;text-underline-offset:2px">兔兔</a></p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">最怕遇到</h3>
-              <p class="info-body"><a href="/characters/LABO/" style="color:var(--accent-dark);text-decoration:underline;text-underline-offset:2px">劳动铠甲人</a></p>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">为什么像</h3>
-            <ol class="evidence-list"><li>你经常靠脑洞先到压过解释。</li>
-        <li>你不是最精细的，但一定很有想法。</li>
-        <li>你的怪异和创意经常绑定出现。</li>
-            </ol>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">角色总结</h3>
-            <p class="info-body">你脑洞大、自由奔放，同时大体积直来直往。你常给人一种想法先到、逻辑后补的感觉，但你的创意往往很独特。</p>
-          </div>
-        </article>
-
-        <div style="margin-top:20px;text-align:center">
-          <a class="btn-primary" href="/" style="width:100%;max-width:400px">
-            开始测试，看看你像哪个角色
-          </a>
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">喜欢</h2><p class="card-text">搞事、和兔兔比谁更疯、不按常理出牌</p></section>
+          <section class="card"><h2 class="card-label">讨厌</h2><p class="card-text">劳动铠甲人、规矩、被别人说是笨蛋（虽然看起来像）</p></section>
         </div>
 
-        <nav aria-label="角色导航" style="display:flex;justify-content:space-between;margin-top:16px;padding:12px 0;font-size:14px">
-          <a href="/characters/DEKA/" style="color:var(--accent-dark);text-decoration:none">&larr; 大强</a>
-          <a href="/characters/" style="color:var(--muted);text-decoration:none">角色列表</a>
-          <a href="/characters/GOBL/" style="color:var(--accent-dark);text-decoration:none">哥布林 &rarr;</a>
-        </nav>
-      </div>
-    </section>
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">压力反应</h2><p class="card-text">更直球了。想不通就直接上。</p></section>
+          <section class="card"><h2 class="card-label">电量</h2><p class="card-text">随机模式。有时候 200%，有时候看起来在待机。</p></section>
+        </div>
 
-    <nav aria-label="breadcrumb" style="font-size:13px;color:var(--muted);text-align:center;padding:16px 0 0">
-      <a href="/">CHTI</a> ›
-      <a href="/characters/">角色列表</a> ›
-      <span>欧德</span>
-    </nav>
+        <section class="card">
+          <h2 class="card-label">口头禅</h2>
+          <p class="quote">……（巨大的身影 + 巨大的脑洞 = 巨大的不确定性）</p>
+        </section>
+
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">最搭</h2><span class="match-name"><a href="/characters/USAG/">兔兔 →</a></span><p class="match-reason">两个ENTP的脑洞对决——兔兔灵活疯，欧德重型疯。不是谁理解谁，是两个疯子找到了同类。</p></section>
+          <section class="card"><h2 class="card-label">最怕遇到</h2><span class="match-name"><a href="/characters/LABO/">劳动铠甲人 →</a></span><p class="match-reason">劳动铠甲人的流程世界容不下欧德的随机模式。ENTP+ISTJ=永远在&#x27;你为什么不能按流程来&#x27;和&#x27;我为什么要按流程来&#x27;的死循环里。</p></section>
+        </div>
+
+        <section class="card">
+          <h2 class="card-label">为什么像</h2>
+          <ol class="num-list"><li>你经常靠脑洞先到压过解释。</li>
+        <li>你不是最精细的，但一定很有想法。</li>
+        <li>你的怪异和创意经常绑定出现。</li>
+          </ol>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">角色总结</h2>
+          <p class="card-text">你脑洞大、自由奔放，同时大体积直来直往。你常给人一种想法先到、逻辑后补的感觉，但你的创意往往很独特。</p>
+        </section>
+      </article>
+
+      <a class="btn btn-primary btn-block" href="/">测测你更像哪个角色</a>
+
+      <nav class="pager" aria-label="角色导航">
+        <a class="prev" href="/characters/DEKA/">← 大强</a>
+        <a href="/characters/">角色列表</a>
+        <a class="next" href="/characters/GOBL/">哥布林 →</a>
+      </nav>
+
+      <nav class="crumbs" aria-label="breadcrumb">
+        <a href="/">CHTI</a><span>›</span><a href="/characters/">角色列表</a><span>›</span><span>欧德</span>
+      </nav>
+    </main>
   </div>
 </body>
 </html>

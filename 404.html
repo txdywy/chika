@@ -4,60 +4,29 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com https://hm.baidu.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com https://hm.baidu.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://hm.baidu.com; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
   <title>页面未找到 | CHTI</title>
   <meta name="description" content="该页面不存在。回到 CHTI 首页继续 Chiikawa 性格测试。">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
-      background: #FFF6E5;
-      color: #3A2510;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 24px;
-    }
-    .box {
-      text-align: center;
-      max-width: 400px;
-    }
-    .emoji { font-size: 64px; margin-bottom: 16px; }
-    h1 { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
-    p { font-size: 14px; color: #8B6D4E; line-height: 1.6; margin-bottom: 24px; }
-    .links { display: flex; flex-direction: column; gap: 10px; }
-    .links a {
-      display: inline-block;
-      padding: 12px 24px;
-      border-radius: 14px;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 15px;
-      transition: transform 0.15s ease;
-    }
-    .links a:active { transform: scale(0.97); }
-    .links .primary {
-      background: linear-gradient(135deg, #FFB731, #E8960C);
-      color: #fff;
-    }
-    .links .secondary {
-      border: 1.5px solid rgba(140,100,50,0.15);
-      color: #8B6D4E;
-      background: rgba(255,255,255,0.7);
-    }
-  </style>
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div class="box">
-    <div class="emoji">🐹</div>
-    <h1>页面走丢了</h1>
-    <p>这个页面不存在。可能是链接过期了，或者你输入了错误的地址。</p>
-    <div class="links">
-      <a class="primary" href="/">回到首页</a>
-      <a class="secondary" href="/characters/">查看所有角色</a>
-      <a class="secondary" href="/">开始性格测试</a>
-    </div>
+  <div class="shell">
+    <nav class="topbar" aria-label="主导航">
+      <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>CHTI</a>
+      <a class="nav-link" href="/characters/">角色图鉴</a>
+    </nav>
+    <main class="screen active">
+      <div class="error-shell">
+        <div class="error-icon" aria-hidden="true">?</div>
+        <h1 style="font-size:24px">页面走丢了</h1>
+        <p>这个页面不存在，可能是链接过期了，或者地址输错了。</p>
+        <div class="stack" style="width:min(100%,320px);margin-top:8px">
+          <a class="btn btn-primary btn-block" href="/">回到首页开始测试</a>
+          <a class="btn btn-soft btn-block" href="/characters/">查看所有角色</a>
+        </div>
+      </div>
+    </main>
   </div>
 </body>
 </html>

@@ -1,12 +1,10 @@
 /**
  * CHTI — Chiikawa MBTI Quiz App
- * Mobile-first, WeChat-friendly
- * Depends on: scoring-core.js (loaded before this script)
+ * Mobile-first, WeChat-friendly. Depends on scoring-core.js (loaded first).
  */
 ;(function () {
 "use strict";
 
-/* ===== scoring core (loaded via <script src="scoring-core.js">) ===== */
 const SC = window.ScoringCore;
 if (!SC) {
   document.querySelector("#errorRetry").addEventListener("click", () => location.reload());
@@ -15,13 +13,15 @@ if (!SC) {
   document.querySelector("#errorRetry").focus();
   return;
 }
-const { STYLES, SCORE_KEYS } = SC;
+const { AXES, STYLES, SCORE_KEYS } = SC;
 
 /* ===== constants ===== */
 const STORAGE_KEY = "chti-state-v3";
 const LEGACY_STORAGE_KEYS = ["chti-state-v1", "chti-state-v2"];
 const LEGACY_V2_BANK = "28:cbcb9348";
 const HOME_PATH = "/";
+const HOME_TITLE = "Chiikawa MBTI 测试 | 测你像哪个吉伊卡哇角色";
+const PICK_DELAY = 190;
 const STYLE_LABELS = {
   warmth: "接住别人",
   weirdness: "脑洞感",
@@ -30,12 +30,19 @@ const STYLE_LABELS = {
   edge: "锋利度",
   softness: "敏感度"
 };
+const AXIS_LABELS = {
+  ei: [["E", "外向"], ["I", "内向"]],
+  sn: [["N", "直觉"], ["S", "实感"]],
+  tf: [["T", "思考"], ["F", "情感"]],
+  jp: [["J", "判断"], ["P", "知觉"]]
+};
 const PROGRESS_TIPS = [
-  "前 6 题，先按直觉答。",
-  "做到一半了，四维偏好开始成形。",
-  "快到最后了，风格差异会拉开。",
+  "先凭第一反应答，别想太久。",
+  "进度过半，你的四维轮廓开始成形。",
+  "快到终点了，风格差异正在拉开。",
   "最后几题，别回头修人设。"
 ];
+const FONT = "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif";
 
 /* ===== mutable state ===== */
 let questions = [];
@@ -44,7 +51,7 @@ let totalQuestions = 0;
 let axisMax = {};
 let styleMax = {};
 let latestResult = null;
-let isAnswering = false;
+let pendingPick = 0;
 let loading = false;
 let ready = false;
 let questionBank = "";
@@ -53,10 +60,7 @@ let posterEpoch = 0;
 let sharedCode = "";
 let hashReturnScreen = null;
 
-const state = {
-  answers: [],
-  scores: SC.emptyVector()
-};
+const state = { answers: [], scores: SC.emptyVector() };
 
 /* ===== DOM refs ===== */
 const $ = (sel) => document.querySelector(sel);
@@ -65,24 +69,35 @@ const screenQuiz   = $("#screenQuiz");
 const screenDetail = $("#screenDetail");
 const screenResult = $("#screenResult");
 const screenError  = $("#screenError");
+const screens = [screenHome, screenQuiz, screenDetail, screenResult, screenError];
 const errorRetry   = $("#errorRetry");
 const rosterGrid   = $("#rosterGrid");
 const detailBack   = $("#detailBack");
+const detailHero   = $("#detailHero");
+const detailBody   = $("#detailBody");
 const detailStartQuiz = $("#detailStartQuiz");
 const restartTop   = $("#restartTop");
 const startButton  = $("#startButton");
+const heroLength   = $("#heroLength");
 const heroResume   = $("#heroResume");
 const resumeCount  = $("#resumeCount");
+const resumeFill   = $("#resumeFill");
 const resumeContinueBtn = $("#resumeContinue");
 const resumeRestartBtn  = $("#resumeRestart");
 const progressCount  = $("#progressCount");
 const progressTip    = $("#progressTip");
 const progressFill   = $("#progressFill");
+const qStage         = $("#qStage");
+const questionScene  = $("#questionScene");
 const questionIndex  = $("#questionIndex");
 const questionTitle  = $("#questionTitle");
 const answersEl      = $("#answers");
 const backBtn        = $("#backBtn");
 const resultCard     = $("#resultCard");
+const axesCard       = $("#axesCard");
+const axesTitle      = $("#axesTitle");
+const axesList       = $("#axesList");
+const styleTagsEl    = $("#styleTags");
 const evidenceList   = $("#evidenceList");
 const evidenceTitle  = $("#evidenceTitle");
 const sbtIHeading    = $("#sbtIHeading");
@@ -109,10 +124,12 @@ const posterDownload = $("#posterDownload");
 const posterShare    = $("#posterShare");
 
 const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+const reducedMotion = () => !!(motionQuery && motionQuery.matches);
 
 /* ===== helpers ===== */
 function esc(s) {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
 }
 
 /** Sanitize a CSS color value — only allow hex, rgb(), named colors */
@@ -133,11 +150,16 @@ function safeImagePath(path) {
   return "/" + parts.map(encodeURIComponent).join("/");
 }
 
-function imgEl(c, size) {
+function imgEl(c, size, eager = false) {
   const text = esc(String(c.name).slice(0, 2));
   const style = `--character-fallback-size:${Math.round(size * 0.3)}px`;
   if (!c.image) return `<span class="character-fallback" style="${style}">${text}</span>`;
-  return `<img class="character-art" src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" referrerpolicy="no-referrer" style="${style}" data-fallback="${text}">`;
+  return `<img class="character-art" src="${esc(c.image)}" alt="${esc(c.name)}" width="${size}" height="${size}" ` +
+    `${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" style="${style}" data-fallback="${text}">`;
+}
+
+function artEl(c, size, eager = false) {
+  return `<span class="art" style="--size:${size}px;--tint:${safeColor(c.color, "#FFD0A0")}">${imgEl(c, size, eager)}</span>`;
 }
 
 function replaceFailedImage(event) {
@@ -150,29 +172,37 @@ function replaceFailedImage(event) {
   image.replaceWith(fallback);
 }
 
-function emptyScores() {
-  return SC.emptyVector();
+function styleRanking(values) {
+  return STYLES.map(style => [style, values(style)]).sort((a, b) => b[1] - a[1]);
 }
 
-/* ===== scoring wrappers (delegate to scoring-core) ===== */
-function normalizeStyleScore(style, scores) {
-  return SC.normalizeStyleScore(style, scores, styleMax);
+function topStyleLabels(scores, count = 3) {
+  return styleRanking(style => SC.normalizeStyleScore(style, scores, styleMax))
+    .slice(0, count).map(([style]) => STYLE_LABELS[style]);
 }
 
-function topStyleLabels(scores, count = 2) {
-  return STYLES
-    .map(style => [style, normalizeStyleScore(style, scores)])
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, count)
-    .map(([style]) => STYLE_LABELS[style]);
+function axisValues(scores) {
+  return AXES.map(axis => SC.normalizeAxisScore(axis, scores, axisMax));
 }
 
-function deriveMbti(scores) {
-  return SC.deriveMbti(scores);
+function profileAxes(character) {
+  const p = character.profile;
+  if (!p || AXES.some(axis => !Number.isFinite(p[axis]))) return null;
+  return AXES.map(axis => Math.max(-1, Math.min(1, p[axis])));
+}
+
+function profileStyles(character) {
+  const p = character.styleProfile;
+  if (!p) return [];
+  return styleRanking(style => Number(p[style]) || 0).slice(0, 3).map(([style]) => STYLE_LABELS[style]);
 }
 
 function rank(scores) {
   return SC.rankCharacters(characters, scores, axisMax, styleMax);
+}
+
+function vibrate() {
+  try { if (navigator.vibrate) navigator.vibrate(8); } catch {}
 }
 
 /* ===== init ===== */
@@ -189,6 +219,9 @@ function init() {
   copyButton.addEventListener("click", copyResult);
   downloadButton.addEventListener("click", exportPoster);
   posterShare.addEventListener("click", sharePoster);
+  answersEl.addEventListener("click", onAnswerClick);
+  rosterGrid.addEventListener("click", onRosterClick);
+  document.addEventListener("keydown", onKey);
   document.addEventListener("error", replaceFailedImage, true);
   window.addEventListener("hashchange", onHashChange);
   if (isWeChat) wechatTip.hidden = false;
@@ -216,7 +249,6 @@ async function loadAndOpen() {
     console.error("Failed to load quiz data", error);
     ready = false;
     showScreen(screenError);
-    // Retry is enabled below, after this request has settled.
   } finally {
     startButton.disabled = !ready;
     errorRetry.disabled = false;
@@ -259,6 +291,7 @@ async function loadData() {
     questionBank = bankSignature(questions);
     ({axisMax, styleMax} = SC.getQuestionMaxima(questions));
     characters = cData.characters.map(c => ({...c, typeCode: c.typeCode || c.sbtI, image: safeImagePath(imageMap[c.code])}));
+    heroLength.textContent = `${totalQuestions} 题 · 约 ${Math.max(2, Math.round(totalQuestions * 8 / 60))} 分钟`;
   } finally {
     clearTimeout(timeout);
     controller.abort();
@@ -269,20 +302,19 @@ async function loadData() {
 function renderRoster() {
   rosterGrid.innerHTML = characters.map(c => `
     <a class="roster-item" href="/characters/${encodeURIComponent(c.code)}/" data-code="${esc(c.code)}" aria-label="查看${esc(c.name)}详情">
-      <div class="roster-avatar">${imgEl(c, 52)}</div>
+      ${artEl(c, 56)}
       <span class="roster-name">${esc(c.name)}</span>
       <span class="roster-mbti">${esc(c.mbti || "")}</span>
-    </a>
-  `).join("");
+    </a>`).join("");
+}
 
-  rosterGrid.querySelectorAll(".roster-item").forEach(el => {
-    el.addEventListener("click", (e) => {
-      e.preventDefault();
-      const code = el.dataset.code;
-      const char = characters.find(c => c.code === code);
-      if (char) renderDetail(char);
-    });
-  });
+function onRosterClick(e) {
+  const link = e.target.closest(".roster-item[data-code]");
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+  const char = characters.find(c => c.code === link.dataset.code);
+  if (!char) return;
+  e.preventDefault();
+  renderDetail(char);
 }
 
 /* ===== screens ===== */
@@ -294,9 +326,7 @@ function focusHeading(target) {
 }
 
 function showScreen(target, focus = true) {
-  [screenHome, screenQuiz, screenDetail, screenResult, screenError].forEach(s =>
-    s.classList.toggle("active", s === target)
-  );
+  screens.forEach(s => s.classList.toggle("active", s === target));
   window.scrollTo({ top: 0, behavior: "auto" });
   if (focus) focusHeading(target);
 }
@@ -312,56 +342,108 @@ function onStart() {
   showScreen(screenQuiz);
 }
 
-function renderQuestion(focus = false) {
+/* ===== quiz ===== */
+function renderQuestion(focus = false, direction = 0) {
+  cancelPendingPick();
   const idx = state.answers.length;
   const q = questions[idx];
-  const pct = (idx / totalQuestions) * 100;
   const track = progressFill.parentElement;
   progressCount.textContent = `第 ${idx + 1} / ${totalQuestions} 题`;
-  progressFill.style.width = `${pct}%`;
+  progressFill.style.transform = `scaleX(${idx / totalQuestions})`;
   track.setAttribute("aria-valuemax", totalQuestions);
   track.setAttribute("aria-valuenow", idx);
   track.setAttribute("aria-valuetext", `已答 ${idx} 题，共 ${totalQuestions} 题`);
-  const tipIdx = Math.min(PROGRESS_TIPS.length - 1, Math.floor(idx / 6));
+  const tipIdx = Math.min(PROGRESS_TIPS.length - 1, Math.floor(idx / totalQuestions * PROGRESS_TIPS.length));
   progressTip.textContent = PROGRESS_TIPS[tipIdx];
-  questionIndex.textContent = `问题 ${idx + 1}`;
+  const scene = typeof q.scene === "string" ? q.scene.trim() : "";
+  questionScene.hidden = !scene;
+  questionScene.textContent = scene;
+  questionIndex.textContent = `Q${idx + 1}`;
   questionTitle.textContent = q.title;
   backBtn.hidden = idx === 0;
 
+  answersEl.classList.remove("is-busy");
   answersEl.innerHTML = q.answers.map((answer, i) =>
-    `<button type="button" class="answer-btn" data-i="${i}">${esc(answer.text)}</button>`
+    `<button type="button" class="answer-btn" data-q="${idx}" data-i="${i}">` +
+    `<span class="answer-key" aria-hidden="true">${"ABCD"[i] || i + 1}</span><span>${esc(answer.text)}</span></button>`
   ).join("");
-  answersEl.querySelectorAll(".answer-btn").forEach(button => {
-    button.addEventListener("click", () => pickAnswer(idx, +button.dataset.i));
-  });
+
+  if (direction) {
+    qStage.classList.remove("enter", "enter-back");
+    void qStage.offsetWidth;
+    qStage.classList.add(direction > 0 ? "enter" : "enter-back");
+  }
   if (focus) focusHeading(screenQuiz);
 }
 
+function onAnswerClick(e) {
+  const button = e.target.closest(".answer-btn");
+  if (!button) return;
+  tapAnswer(button);
+}
+
+function tapAnswer(button) {
+  const question = +button.dataset.q;
+  const answer = +button.dataset.i;
+  if (!ready || pendingPick || question !== state.answers.length || !screenQuiz.classList.contains("active")) return;
+  if (reducedMotion()) {
+    pickAnswer(question, answer);
+    return;
+  }
+  button.classList.add("is-picked");
+  answersEl.classList.add("is-busy");
+  vibrate();
+  pendingPick = setTimeout(() => {
+    pendingPick = 0;
+    pickAnswer(question, answer);
+  }, PICK_DELAY);
+}
+
+function cancelPendingPick() {
+  if (pendingPick) clearTimeout(pendingPick);
+  pendingPick = 0;
+}
+
 function pickAnswer(question, answer) {
-  if (!ready || isAnswering || question !== state.answers.length ||
+  if (!ready || question !== state.answers.length ||
       !screenQuiz.classList.contains("active") || !questions[question]?.answers[answer]) return;
-  isAnswering = true;
-  try {
-    state.answers.push(answer);
-    state.scores = scoreAnswers(state.answers);
-    saveState();
-    if (state.answers.length === totalQuestions) showPersonalResult();
-    else renderQuestion(true);
-  } finally {
-    isAnswering = false;
+  state.answers.push(answer);
+  state.scores = scoreAnswers(state.answers);
+  saveState();
+  if (state.answers.length === totalQuestions) {
+    progressFill.style.transform = "scaleX(1)";
+    showPersonalResult();
+  } else {
+    renderQuestion(true, 1);
   }
 }
 
 function goBack() {
-  if (!ready || isAnswering || !screenQuiz.classList.contains("active") || !state.answers.length) return;
+  if (!ready || !screenQuiz.classList.contains("active") || !state.answers.length) return;
+  cancelPendingPick();
   state.answers.pop();
   state.scores = scoreAnswers(state.answers);
   saveState();
-  renderQuestion(true);
+  renderQuestion(true, -1);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (!screenQuiz.classList.contains("active")) return;
+  if (e.target instanceof HTMLElement && e.target.closest("input, textarea, select, [contenteditable]")) return;
+  const n = "1234".indexOf(e.key);
+  const letter = "abcd".indexOf(e.key.toLowerCase());
+  const index = n >= 0 ? n : letter;
+  if (index >= 0) {
+    const button = answersEl.querySelectorAll(".answer-btn")[index];
+    if (button) { e.preventDefault(); button.focus({preventScroll: true}); tapAnswer(button); }
+  } else if (e.key === "Backspace" || e.key === "ArrowLeft") {
+    if (!backBtn.hidden) { e.preventDefault(); goBack(); }
+  }
 }
 
 function scoreAnswers(answers) {
-  const scores = emptyScores();
+  const scores = SC.emptyVector();
   answers.forEach((answer, index) => {
     const values = questions[index].answers[answer].scores;
     for (const key of SCORE_KEYS) scores[key] += values[key] || 0;
@@ -369,7 +451,80 @@ function scoreAnswers(answers) {
   return scores;
 }
 
-/* ===== show result (all dynamic content escaped) ===== */
+/* ===== result rendering (all dynamic content escaped) ===== */
+function heroHtml(c, { eyebrow, name, pre = "", score, headingId }) {
+  return `
+    <div class="r-hero-top">
+      ${artEl(c, 112, true)}
+      <div class="r-hero-text">
+        ${pre ? "" : `<p class="result-eyebrow">${esc(eyebrow)}</p>`}
+        <h2 class="result-name" id="${headingId}">${pre ? `<span class="result-pre">${esc(pre)} </span>` : ""}${esc(name)}</h2>
+        <p class="result-title">${esc(c.title)}</p>
+      </div>
+    </div>
+    <p class="result-oneliner">${esc(c.oneLiner)}</p>
+    <div class="chip-row">
+      <span class="chip">${esc(c.typeCode)}</span>
+      <span class="chip">${esc(c.mbti)}</span>
+      ${Number.isFinite(score) ? `<span class="chip chip-accent score-pill">相似度 <b>${score}</b>%</span>` : ""}
+      ${c.groupRole ? `<span class="chip">${esc(c.groupRole)}</span>` : ""}
+    </div>`;
+}
+
+function setTint(el, c) {
+  el.style.setProperty("--tint", safeColor(c.color, "#FFD0A0"));
+}
+
+function axisLeanText(v, axis) {
+  const [[pl, pn], [nl, nn]] = AXIS_LABELS[axis];
+  const pct = Math.round(50 + Math.abs(v) * 50);
+  if (Math.abs(v) < 0.02) return { label: "均衡", pct: 50, letter: "" };
+  return v > 0 ? { label: pn, pct, letter: pl } : { label: nn, pct, letter: nl };
+}
+
+function renderAxes(values, title) {
+  axesCard.hidden = !values;
+  if (!values) return;
+  axesTitle.textContent = title;
+  axesList.innerHTML = axesMarkup(values);
+}
+
+function axesMarkup(values) {
+  return AXES.map((axis, i) => {
+    const v = values[i];
+    const [[pl, pn], [nl, nn]] = AXIS_LABELS[axis];
+    const lean = axisLeanText(v, axis);
+    const leftOn = v >= 0.02, rightOn = v <= -0.02;
+    return `
+      <div class="axis" role="img" aria-label="${esc(pn)}与${esc(nn)}：偏${esc(lean.label)} ${lean.pct}%">
+        <div class="axis-labels">
+          <span class="${leftOn ? "on" : ""}">${pl} ${pn}${leftOn ? ` <span class="axis-pct">${lean.pct}%</span>` : ""}</span>
+          ${!leftOn && !rightOn ? `<span class="mid">均衡</span>` : ""}
+          <span class="${rightOn ? "on" : ""}">${rightOn ? `<span class="axis-pct">${lean.pct}%</span> ` : ""}${nn} ${nl}</span>
+        </div>
+        <div class="axis-track"><span class="axis-fill${v > 0 ? " left" : ""}" style="--v:${Math.abs(v).toFixed(3)}"></span></div>
+      </div>`;
+  }).join("");
+}
+
+function renderStyleTags(tags) {
+  styleTagsEl.innerHTML = tags.map((t, i) => `<span class="chip ${i === 0 ? "chip-accent" : ""}">${esc(t)}</span>`).join("");
+  styleTagsEl.hidden = !tags.length;
+}
+
+function renderCommon(c) {
+  evidenceList.innerHTML = (c.evidence || []).map(e => `<li>${esc(e)}</li>`).join("");
+  sbtIHeading.textContent = `${c.sbtI} · ${c.sbtIFull}`;
+  groupRole.textContent = c.groupRole || "";
+  todayRemark.textContent = c.todayRemark || "";
+  bestMatch.textContent = c.bestMatch || "";
+  worstMatch.textContent = c.worstMatch || "";
+  const d = c.detail || {};
+  traitSignature.textContent = d.signature || "";
+  traitEnergy.textContent = d.energyLevel || "";
+  traitStress.textContent = d.stressBehavior || "";
+}
+
 function showPersonalResult() {
   computeAndShow();
   showScreen(screenResult);
@@ -386,53 +541,24 @@ function computeAndShow() {
     const primary = ranked[0].character;
     const secondary = ranked[1].character;
     const matchRate = Math.round(SC.clamp01(ranked[0].score) * 100);
-    const mbtiGuess = deriveMbti(state.scores);
+    const mbtiGuess = SC.deriveMbti(state.scores);
     const styleTags = topStyleLabels(state.scores);
+    const axes = axisValues(state.scores);
     const shareUrl = `${location.origin}/share/${encodeURIComponent(primary.code)}/`;
 
-    latestResult = { primary, secondary, matchRate, mbtiGuess, styleTags, shareUrl };
+    latestResult = { primary, secondary, matchRate, mbtiGuess, styleTags, shareUrl, axes };
     document.title = `我是 ${primary.name} | CHTI`;
 
-    const color = safeColor(primary.color, "#FFD0A0");
-    resultCard.style.background = `linear-gradient(160deg, ${color}, #FFF6E5 70%, #FFF)`;
-    resultCard.innerHTML = `
-      <div class="result-badges">
-        <span class="badge">${esc(primary.typeCode)}</span>
-        <span class="badge">${esc(mbtiGuess)}</span>
-        <span class="badge">趣味相似度 ${matchRate}/100</span>
-      </div>
-      <p class="result-eyebrow">角色卡抽出来了</p>
-      <h2 class="result-name">你是 ${esc(primary.name)}</h2>
-      <p class="result-title">${esc(primary.title)}</p>
-      <p class="result-oneliner">${esc(primary.oneLiner)}</p>
-      <div class="result-match">
-        <span>${esc(primary.groupRole || "")}</span>
-        <span>副卡：${esc(secondary.name)}</span>
-      </div>
-      <div class="result-image-wrap">
-        <div class="result-image">${imgEl(primary, 140)}</div>
-      </div>
-    `;
-
-    evidenceList.innerHTML = (primary.evidence || []).map(e => `<li>${esc(e)}</li>`).join("");
-
-    sbtIHeading.textContent = `${primary.sbtI} · ${primary.sbtIFull}`;
+    setTint(resultCard, primary);
+    resultCard.innerHTML = heroHtml(primary, { eyebrow: "你的角色卡", pre: "你是", name: primary.name, score: matchRate, headingId: "resultName" });
+    renderAxes(axes, `你的四维倾向 · ${mbtiGuess}`);
+    renderStyleTags(styleTags);
+    renderCommon(primary);
     sbtIReasonEl.textContent =
-      `你的四维偏好更接近 ${mbtiGuess}，再叠加 ${styleTags.join(" / ")} 这组风格信号，因此最像 ${primary.name}。${primary.sbtIReason || ""}`;
-
-    groupRole.textContent = primary.groupRole;
-    todayRemark.textContent = primary.todayRemark;
-    bestMatch.textContent = primary.bestMatch;
-    worstMatch.textContent = primary.worstMatch;
+      `你的四维偏好更接近 ${mbtiGuess}，再叠加「${styleTags.slice(0, 2).join(" / ")}」这组风格信号，因此最像 ${primary.name}。${primary.sbtIReason || ""}`;
     bestMatchReason.textContent = primary.bestMatchReason || "";
     worstMatchReason.textContent = primary.worstMatchReason || "";
-
-    const d = primary.detail || {};
-    traitSignature.textContent = d.signature || "";
-    traitEnergy.textContent = d.energyLevel || "";
-    traitStress.textContent = d.stressBehavior || "";
-
-    renderDeputy(secondary);
+    renderDeputy(secondary, Math.round(SC.clamp01(ranked[1].score) * 100));
 
     shareCopy.value =
       `测出来了，我这次抽到的是 ${primary.name}。\n` +
@@ -458,13 +584,13 @@ function createResultView() {
   evidenceTitle.textContent = "为什么像";
   copyButton.disabled = downloadButton.disabled = false;
   restartButton.textContent = "再测一次";
-  restartButton.setAttribute("aria-label", "重新测试");
   copyFeedback.textContent = "";
 }
 
 function fallbackResult() {
   latestResult = null;
-  resultCard.innerHTML = `<h2 class="result-name">暂未生成结果</h2><p>可以点「再测一次」重新作答。</p>`;
+  resultCard.innerHTML = `<h2 class="result-name" id="resultName">暂未生成结果</h2><p class="result-title">可以点「再测一次」重新作答。</p>`;
+  axesCard.hidden = true;
   deputyCard.replaceChildren();
   deputyCard.hidden = true;
   copyButton.disabled = downloadButton.disabled = true;
@@ -472,18 +598,17 @@ function fallbackResult() {
   restartTop.hidden = false;
 }
 
-/* ===== deputy (escaped) ===== */
-function renderDeputy(c) {
-  deputyCard.className = "info-card deputy-card";
+function renderDeputy(c, score) {
   deputyCard.innerHTML = `
-    <span class="deputy-label">副结果卡</span>
-    <div class="deputy-avatar">${imgEl(c, 64)}</div>
-    <div>
-      <div class="deputy-name"><b>${esc(c.typeCode)}</b> · <b>${esc(c.mbti)}</b> — ${esc(c.name)}</div>
-      <div class="deputy-sub">${esc(c.title)}</div>
-      <div class="deputy-one">${esc(c.oneLiner)}</div>
-    </div>
-  `;
+    <h3 class="card-label">副卡</h3>
+    <div class="deputy">
+      ${artEl(c, 64)}
+      <div>
+        <div class="deputy-name">${esc(c.name)} <span class="chip" style="height:22px;font-size:11px;vertical-align:2px">${esc(c.typeCode)} · ${esc(c.mbti)}</span></div>
+        <div class="deputy-sub">${esc(c.title)}${Number.isFinite(score) ? ` · 相似度 ${score}%` : ""}</div>
+        <div class="deputy-one">${esc(c.oneLiner)}</div>
+      </div>
+    </div>`;
 }
 
 /* ===== detail page ===== */
@@ -492,41 +617,26 @@ function updateDetailCTA() {
   detailStartQuiz.textContent = done ? "查看我的结果" : state.answers.length ? "继续作答" : "开始测试";
 }
 
+function detailCard(label, body, cls = "card-text") {
+  return body ? `<section class="card"><h3 class="card-label">${esc(label)}</h3><p class="${cls}">${esc(body)}</p></section>` : "";
+}
+
 function renderDetail(c) {
   const d = c.detail || {};
-  const color = safeColor(c.color, "#FFD0A0");
-
-  $("#detailHero").style.background = `linear-gradient(145deg, ${color}, #FFF2DB)`;
-  $("#detailHero").innerHTML = `
-    <div class="detail-hero-img">${imgEl(c, 100)}</div>
-    <div class="detail-hero-content">
-      <div class="detail-hero-badges">
-        <span class="detail-hero-badge">${esc(c.typeCode)}</span>
-        <span class="detail-hero-badge">${esc(c.mbti)}</span>
-        <span class="detail-hero-badge">${esc(c.sbtI)} · ${esc(c.sbtIFull)}</span>
-      </div>
-      <h2 class="detail-hero-name">${esc(c.name)}</h2>
-      <p class="detail-hero-title">${esc(c.title)}</p>
-      <p class="detail-hero-oneliner">"${esc(c.oneLiner)}"</p>
-    </div>
-  `;
-
-  $("#detailSbtITitle").textContent = `${c.sbtI} · ${c.sbtIFull}`;
-  $("#detailSbtIReason").textContent = c.sbtIReason || "";
-  $("#detailPersonality").textContent = d.personality || "";
-
-  $("#detailAchievements").innerHTML = (d.achievements || [])
-    .map(a => `<li>${esc(a)}</li>`).join("");
-
-  $("#detailFunny").textContent = d.funnyAnalysis || "";
-  $("#detailLikes").textContent = d.likes || "";
-  $("#detailDislikes").textContent = d.dislikes || "";
-  $("#detailStress").textContent = d.stressBehavior || "";
-  $("#detailEnergy").textContent = d.energyLevel || "";
-  $("#detailSignature").textContent = d.signature || "";
-  $("#detailBest").textContent = c.bestMatch || "";
-  $("#detailWorst").textContent = c.worstMatch || "";
-
+  setTint(detailHero, c);
+  detailHero.innerHTML = heroHtml(c, { eyebrow: `${c.sbtI} · ${c.sbtIFull}`, name: c.name, score: NaN, headingId: "detailName" });
+  const achievements = (d.achievements || []).map(a => `<li>${esc(a)}</li>`).join("");
+  const axes = profileAxes(c);
+  detailBody.innerHTML =
+    (axes ? `<section class="card"><h3 class="card-label">${esc(c.name)} 的四维画像</h3><div class="axes">${axesMarkup(axes)}</div></section>` : "") +
+    detailCard(`${c.sbtI} 是什么`, c.sbtIReason) +
+    detailCard("性格", d.personality) +
+    (achievements ? `<section class="card"><h3 class="card-label">名场面</h3><ol class="num-list">${achievements}</ol></section>` : "") +
+    detailCard("搞笑分析", d.funnyAnalysis) +
+    `<div class="grid-2">${detailCard("喜欢", d.likes)}${detailCard("讨厌", d.dislikes)}</div>` +
+    `<div class="grid-2">${detailCard("压力反应", d.stressBehavior)}${detailCard("电量", d.energyLevel)}</div>` +
+    detailCard("口头禅", d.signature, "quote") +
+    `<div class="grid-2">${detailCard("最搭", c.bestMatch, "card-strong")}${detailCard("最怕遇到", c.worstMatch, "card-strong")}</div>`;
   updateDetailCTA();
   showScreen(screenDetail);
 }
@@ -566,7 +676,7 @@ function posterDataUrl(blob) {
 async function exportPoster() {
   if (!latestResult) return;
   if (posterAsset) {
-    posterOutput.scrollIntoView({block: "nearest"});
+    posterOutput.scrollIntoView({block: "center", behavior: reducedMotion() ? "auto" : "smooth"});
     posterImage.focus({preventScroll: true});
     return;
   }
@@ -588,8 +698,8 @@ async function exportPoster() {
     posterDownload.download = name;
     posterOutput.hidden = false;
     posterShare.hidden = isWeChat || !navigator.share || !navigator.canShare || typeof File !== "function";
-    copyFeedback.textContent = isWeChat ? "海报已生成；长按下方图片可保存，也可尝试下载。" : "海报已生成，可下载 PNG 或长按图片。";
-    posterOutput.scrollIntoView({block: "nearest"});
+    copyFeedback.textContent = isWeChat ? "海报已生成，长按图片即可保存或转发。" : "海报已生成，可下载 PNG 或长按图片保存。";
+    posterOutput.scrollIntoView({block: "center", behavior: reducedMotion() ? "auto" : "smooth"});
     posterImage.focus({preventScroll: true});
   } catch {
     if (generation === posterEpoch) copyFeedback.textContent = "海报生成失败，请重试。";
@@ -617,99 +727,210 @@ async function sharePoster() {
   }
 }
 
-/* ===== canvas poster ===== */
-async function makePosterCanvas({ primary, secondary, matchRate, mbtiGuess }) {
+/* ===== canvas poster (always light theme) ===== */
+function hexRgb(hex) {
+  let h = String(hex || "").replace("#", "");
+  if (h.length === 3) h = h.split("").map(x => x + x).join("");
+  if (!/^[0-9a-f]{6}/i.test(h)) return [255, 208, 160];
+  return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+}
+
+function mixRgb(hex, base, t) {
+  const a = hexRgb(hex), b = hexRgb(base);
+  return `rgb(${a.map((v, i) => Math.round(v * t + b[i] * (1 - t))).join(",")})`;
+}
+
+function fitFont(ctx, text, weight, size, maxW, min = 36) {
+  let s = size;
+  ctx.font = `${weight} ${s}px ${FONT}`;
+  while (s > min && ctx.measureText(text).width > maxW) {
+    s -= 2;
+    ctx.font = `${weight} ${s}px ${FONT}`;
+  }
+  return s;
+}
+
+async function makePosterCanvas({ primary, secondary, matchRate, mbtiGuess, axes, styleTags }) {
+  const W = 1080, X = 72, CW = W - X * 2;
+  let H = 1900;
   const canvas = document.createElement("canvas");
-  canvas.width = 1080;
-  canvas.height = 1740;
+  canvas.width = W;
+  canvas.height = H;
   const ctx = canvas.getContext("2d");
+  const tint = safeColor(primary.color, "#FFD0A0");
+  const ink = "#2B2119", ink2 = "#66564A", ink3 = "#8C7B6D", accent = "#E8607F";
 
-  const color = safeColor(primary.color, "#FFD0A0");
-  ctx.fillStyle = color;
-  ctx.fillRect(0, 0, 1080, 1740);
-  const grad = ctx.createLinearGradient(0, 0, 1080, 1740);
-  grad.addColorStop(0, "rgba(255,255,255,0.88)");
-  grad.addColorStop(1, "rgba(255,244,226,0.55)");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 1080, 1740);
+  // background
+  ctx.fillStyle = "#FBF6F0";
+  ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W * 0.85, 0, 40, W * 0.85, 0, 900);
+  glow.addColorStop(0, mixRgb(tint, "#FBF6F0", 0.55));
+  glow.addColorStop(1, "rgba(251,246,240,0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = "rgba(255,255,255,0.82)";
-  roundRect(ctx, 54, 54, 972, 1632, 46);
+  // brand
+  ctx.fillStyle = accent;
+  ctx.beginPath();
+  ctx.arc(X + 16, 92, 16, 0, Math.PI * 2);
   ctx.fill();
+  ctx.fillStyle = ink;
+  ctx.font = `800 34px ${FONT}`;
+  ctx.fillText("CHTI", X + 44, 104);
+  ctx.fillStyle = ink3;
+  ctx.font = `600 26px ${FONT}`;
+  ctx.textAlign = "right";
+  ctx.fillText(secondary ? "我的 Chiikawa 角色卡" : "好友分享的角色卡", W - X, 102);
+  ctx.textAlign = "start";
 
-  ctx.fillStyle = "rgba(255,255,255,0.94)";
-  roundRect(ctx, 108, 172, 864, 420, 54);
+  // hero panel
+  let y = 150;
+  ctx.fillStyle = mixRgb(tint, "#FFFFFF", 0.32);
+  roundRect(ctx, X, y, CW, 420, 48);
   ctx.fill();
-
-  ctx.fillStyle = "rgba(255,255,255,0.78)";
-  roundRect(ctx, 208, 224, 300, 300, 64);
+  const cx = X + 190, cy = y + 210, r = 150;
+  ctx.fillStyle = "#FFFBF6";
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fill();
-
+  const box = 216;
   if (primary.image) {
     try {
       const img = await loadImage(primary.image);
-      const fit = Math.min(252 / img.naturalWidth, 252 / img.naturalHeight);
-      const w = img.naturalWidth * fit;
-      const h = img.naturalHeight * fit;
-      ctx.drawImage(img, 232 + (252 - w) / 2, 248 + (252 - h) / 2, w, h);
+      const fit = Math.min(box / img.naturalWidth, box / img.naturalHeight);
+      const w = img.naturalWidth * fit, h = img.naturalHeight * fit;
+      ctx.globalCompositeOperation = "multiply";
+      ctx.drawImage(img, cx - w / 2, cy - h / 2, w, h);
+      ctx.globalCompositeOperation = "source-over";
     } catch {
-      drawInitialsFallback(ctx, primary.name, 232, 248, 252);
+      drawInitialsFallback(ctx, primary.name, cx - box / 2, cy - box / 2, box);
     }
   } else {
-    drawInitialsFallback(ctx, primary.name, 232, 248, 252);
+    drawInitialsFallback(ctx, primary.name, cx - box / 2, cy - box / 2, box);
+  }
+  const tx = X + 380, tw = CW - 380 - 40;
+  ctx.fillStyle = ink2;
+  ctx.font = `700 28px ${FONT}`;
+  ctx.fillText(secondary ? "我抽到的是" : "TA 抽到的是", tx, y + 118);
+  ctx.fillStyle = ink;
+  fitFont(ctx, primary.name, 850, 76, tw);
+  ctx.fillText(primary.name, tx, y + 200);
+  ctx.fillStyle = ink2;
+  ctx.font = `700 32px ${FONT}`;
+  wrapText(ctx, primary.title, tx, y + 256, tw, 42, 2);
+  let px = tx;
+  const chips = [primary.typeCode, mbtiGuess || primary.mbti];
+  if (Number.isFinite(matchRate)) chips.push(`相似度 ${matchRate}%`);
+  chips.forEach((t, i) => { px += drawPill(ctx, px, y + 322, t, i === 2 ? "#FDE7EC" : "rgba(255,255,255,0.8)", i === 2 ? "#B83A5A" : ink) + 10; });
+
+  // one-liner
+  y += 470;
+  ctx.fillStyle = ink;
+  ctx.font = `700 40px ${FONT}`;
+  const quoteEnd = wrapText(ctx, `“${primary.oneLiner}”`, X, y + 20, CW, 56, 2);
+  y = quoteEnd + 70;
+
+  // axes
+  if (axes) {
+    ctx.fillStyle = ink3;
+    ctx.font = `700 26px ${FONT}`;
+    ctx.fillText(secondary ? "四维倾向" : "四维画像", X, y);
+    y += 30;
+    const colW = (CW - 40) / 2;
+    AXES.forEach((axis, i) => {
+      const v = axes[i];
+      const col = i % 2, row = Math.floor(i / 2);
+      const ax = X + col * (colW + 40), ay = y + row * 92;
+      const [[pl, pn], [nl, nn]] = AXIS_LABELS[axis];
+      const lean = axisLeanText(v, axis);
+      ctx.font = `700 26px ${FONT}`;
+      ctx.fillStyle = v > 0.02 ? ink : ink3;
+      ctx.fillText(`${pn}${v > 0.02 ? " " + lean.pct + "%" : ""}`, ax, ay + 32);
+      ctx.textAlign = "right";
+      ctx.fillStyle = v < -0.02 ? ink : ink3;
+      ctx.fillText(`${v < -0.02 ? lean.pct + "% " : ""}${nn}`, ax + colW, ay + 32);
+      ctx.textAlign = "start";
+      ctx.fillStyle = "#EFE5DA";
+      roundRect(ctx, ax, ay + 48, colW, 14, 7);
+      ctx.fill();
+      const half = colW / 2, len = Math.max(6, Math.abs(v) * half);
+      ctx.fillStyle = accent;
+      roundRect(ctx, v > 0 ? ax + half - len : ax + half, ay + 48, len, 14, 7);
+      ctx.fill();
+      ctx.fillStyle = "#FBF6F0";
+      ctx.fillRect(ax + half - 1.5, ay + 46, 3, 18);
+    });
+    y += 2 * 92 + 40;
   }
 
-  drawPill(ctx, 548, 232, primary.typeCode, "#FFF4CE", "#4A3113");
-  drawPill(ctx, 548, 316, mbtiGuess || primary.mbti, "#E3F4EC", "#4A3113");
-  if (Number.isFinite(matchRate)) drawPill(ctx, 548, 400, `趣味相似度 ${matchRate}/100`, "#FFE2D4", "#4A3113");
-
-  ctx.fillStyle = "#3F280F";
-  ctx.font = "700 36px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText("CHTI", 112, 116);
-
-  ctx.fillStyle = "#4A3113";
-  ctx.font = "800 66px -apple-system, 'PingFang SC', sans-serif";
-  wrapText(ctx, secondary ? `你是 ${primary.name}` : primary.name, 112, 712, 856, 82);
-  ctx.font = "700 48px -apple-system, 'PingFang SC', sans-serif";
-  wrapText(ctx, primary.title, 112, 806, 856, 60);
-
-  ctx.fillStyle = "#6D5536";
-  ctx.font = "500 36px -apple-system, 'PingFang SC', sans-serif";
-  wrapText(ctx, primary.oneLiner, 112, 926, 856, 52);
-
-  ctx.fillStyle = "#FFF7ED";
-  roundRect(ctx, 108, 1012, 864, 294, 42);
+  // evidence card
+  const ev = (primary.evidence || []).slice(0, 3);
+  const evH = 96 + ev.length * 54;
+  ctx.fillStyle = "#FFFFFF";
+  roundRect(ctx, X, y, CW, evH, 36);
   ctx.fill();
-  ctx.fillStyle = "#4A3113";
-  ctx.font = "700 34px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText(secondary ? "为什么像" : "角色特点", 148, 1076);
-  ctx.font = "500 30px -apple-system, 'PingFang SC', sans-serif";
-  let evidenceY = 1134;
-  (primary.evidence || []).slice(0, 3).forEach((item, i) => {
-    if (evidenceY > 1290) return;
-    const lines = evidenceY + 40 <= 1290 ? 2 : 1;
-    evidenceY = wrapText(ctx, `${i + 1}. ${item}`, 148, evidenceY, 780, 40, lines) + 50;
+  ctx.fillStyle = ink3;
+  ctx.font = `700 26px ${FONT}`;
+  ctx.fillText(secondary ? "为什么像" : "角色特点", X + 40, y + 58);
+  ctx.font = `500 30px ${FONT}`;
+  ev.forEach((item, i) => {
+    const iy = y + 112 + i * 54;
+    ctx.fillStyle = "#FDE7EC";
+    ctx.beginPath();
+    ctx.arc(X + 56, iy - 10, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#B83A5A";
+    ctx.font = `800 20px ${FONT}`;
+    ctx.textAlign = "center";
+    ctx.fillText(String(i + 1), X + 56, iy - 3);
+    ctx.textAlign = "start";
+    ctx.fillStyle = ink2;
+    ctx.font = `500 30px ${FONT}`;
+    wrapText(ctx, item, X + 90, iy, CW - 130, 40, 1);
+  });
+  y += evH + 24;
+
+  // bottom tiles
+  const tiles = [["群聊职位", primary.groupRole || ""]];
+  if (secondary) tiles.push(["副卡", `${secondary.name} · ${secondary.typeCode}`]);
+  else if (styleTags && styleTags.length) tiles.push(["风格", styleTags.join(" / ")]);
+  const tW = (CW - 24 * (tiles.length - 1)) / tiles.length;
+  tiles.forEach(([label, value], i) => {
+    const bx = X + i * (tW + 24);
+    ctx.fillStyle = "#FFFFFF";
+    roundRect(ctx, bx, y, tW, 130, 32);
+    ctx.fill();
+    ctx.fillStyle = ink3;
+    ctx.font = `700 24px ${FONT}`;
+    ctx.fillText(label, bx + 32, y + 50);
+    ctx.fillStyle = ink;
+    ctx.font = `800 32px ${FONT}`;
+    wrapText(ctx, value, bx + 32, y + 100, tW - 64, 40, 1);
   });
 
-  ctx.fillStyle = "#FFF7ED";
-  roundRect(ctx, 108, 1348, secondary ? 414 : 864, 192, 36);
-  if (secondary) roundRect(ctx, 558, 1348, 414, 192, 36);
-  ctx.fill();
-  ctx.fillStyle = "#7E6143";
-  ctx.font = "600 24px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText("群聊职位", 144, 1406);
-  if (secondary) ctx.fillText("副结果卡", 594, 1406);
-  ctx.fillStyle = "#40280F";
-  ctx.font = "700 32px -apple-system, 'PingFang SC', sans-serif";
-  wrapText(ctx, primary.groupRole, 144, 1460, 342, 40);
-  if (secondary) wrapText(ctx, `${secondary.name} · ${secondary.typeCode}`, 594, 1460, 342, 40);
+  // crop to content, then footer
+  H = Math.round(y + 130 + 150);
+  const out = document.createElement("canvas");
+  out.width = W;
+  out.height = H;
+  const octx = out.getContext("2d");
+  octx.drawImage(canvas, 0, 0);
+  octx.fillStyle = "#FBF6F0";
+  octx.fillRect(0, y + 130, W, H - y - 130);
+  return finishPoster(out, octx, W, H, X, ink3, accent);
+}
 
-  ctx.fillStyle = "#7E6143";
-  ctx.font = "500 28px -apple-system, 'PingFang SC', sans-serif";
-  wrapText(ctx, secondary ? `测出来了，我这次抽到的是 ${primary.name}。` : `好友分享的角色卡 · ${primary.name}`, 112, 1596, 856, 40, 1);
-  ctx.fillStyle = "#B0896A";
-  ctx.font = "600 24px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText(`你也来测：${location.host}`, 112, 1640);
+function finishPoster(canvas, ctx, W, H, X, ink3, accent) {
+  ctx.fillStyle = "rgba(64,42,24,0.08)";
+  ctx.fillRect(X, H - 122, W - X * 2, 2);
+  ctx.fillStyle = ink3;
+  ctx.font = `600 26px ${FONT}`;
+  ctx.fillText(`你也来测测 → ${location.host}`, X, H - 64);
+  ctx.textAlign = "right";
+  ctx.fillStyle = accent;
+  ctx.font = `800 26px ${FONT}`;
+  ctx.fillText("CHTI · Chiikawa 性格测试", W - X, H - 64);
+  ctx.textAlign = "start";
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(b => b ? resolve(b) : reject(new Error("canvas toBlob failed")), "image/png");
@@ -730,7 +951,7 @@ function loadImage(src) {
 
 function drawInitialsFallback(ctx, name, x, y, size) {
   ctx.fillStyle = "#8B6D4E";
-  ctx.font = `700 ${size * 0.36}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.font = `700 ${size * 0.36}px ${FONT}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(name.slice(0, 2), x + size / 2, y + size / 2);
@@ -739,13 +960,14 @@ function drawInitialsFallback(ctx, name, x, y, size) {
 }
 
 function drawPill(ctx, x, y, text, bg, color) {
-  ctx.font = "700 28px -apple-system, 'PingFang SC', sans-serif";
-  const w = ctx.measureText(text).width + 42;
+  ctx.font = `700 26px ${FONT}`;
+  const w = ctx.measureText(text).width + 40;
   ctx.fillStyle = bg;
-  roundRect(ctx, x, y, w, 54, 27);
+  roundRect(ctx, x, y, w, 52, 26);
   ctx.fill();
   ctx.fillStyle = color;
-  ctx.fillText(text, x + 21, y + 35);
+  ctx.fillText(text, x + 20, y + 35);
+  return w;
 }
 
 function wrapText(ctx, text, x, y, maxW, lineH, maxLines = Infinity) {
@@ -772,6 +994,7 @@ function wrapText(ctx, text, x, y, maxW, lineH, maxLines = Infinity) {
 }
 
 function roundRect(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -798,6 +1021,7 @@ function updateResume() {
   const count = state.answers.length;
   heroResume.hidden = !count || count === totalQuestions;
   resumeCount.textContent = String(count);
+  resumeFill.style.transform = `scaleX(${totalQuestions ? count / totalQuestions : 0})`;
   updateDetailCTA();
 }
 
@@ -835,21 +1059,23 @@ function restoreState() {
 
 function startFresh() {
   if (!ready) return;
+  cancelPendingPick();
   sharedCode = "";
   hashReturnScreen = null;
   forgetSaved();
   state.answers = [];
-  state.scores = emptyScores();
+  state.scores = SC.emptyVector();
   clearPoster();
   latestResult = null;
   copyFeedback.textContent = "";
-  document.title = "CHTI · 测你像哪个 Chiikawa 角色";
+  document.title = HOME_TITLE;
   try { history.replaceState(null, "", HOME_PATH); } catch {}
   restartTop.hidden = true;
   updateResume();
   onStart();
 }
 
+/* ===== shared-card preview via #share/CODE ===== */
 function handleHash() {
   const match = /^#share\/([A-Z0-9]{4})\/?$/.exec(location.hash);
   if (!match) return false;
@@ -872,7 +1098,7 @@ function onHashChange() {
   hashReturnScreen = null;
   clearPoster();
   latestResult = null;
-  document.title = "CHTI · 测你像哪个 Chiikawa 角色";
+  document.title = HOME_TITLE;
   restartTop.hidden = true;
   updateResume();
   if (target === screenDetail) showScreen(screenDetail);
@@ -885,51 +1111,27 @@ function showSharePreview(primary) {
   createResultView();
   evidenceTitle.textContent = "角色特点";
   const mbtiGuess = primary.mbti || "????";
-  const styleTags = [];
+  const styleTags = profileStyles(primary);
+  const axes = profileAxes(primary);
   const shareUrl = `${location.origin}/share/${encodeURIComponent(primary.code)}/`;
 
-  latestResult = {primary, secondary: null, matchRate: null, mbtiGuess, styleTags, shareUrl};
+  latestResult = {primary, secondary: null, matchRate: null, mbtiGuess, styleTags, shareUrl, axes};
   document.title = `${primary.name}的分享角色卡 | CHTI`;
   restartButton.textContent = "我也测测";
-  restartButton.setAttribute("aria-label", "我也测测");
 
-  const color = safeColor(primary.color, "#FFD0A0");
-  resultCard.style.background = `linear-gradient(160deg, ${color}, #FFF6E5 70%, #FFF)`;
-  resultCard.innerHTML = `
-    <div class="result-badges">
-      <span class="badge">${esc(primary.typeCode)}</span>
-      <span class="badge">${esc(mbtiGuess)}</span>
-    </div>
-    <p class="result-eyebrow">好友分享的结果卡</p>
-    <h2 class="result-name">${esc(primary.name)}</h2>
-    <p class="result-title">${esc(primary.title)}</p>
-    <p class="result-oneliner">${esc(primary.oneLiner)}</p>
-    <div class="result-match">
-      <span>${esc(primary.groupRole || "")}</span>
-    </div>
-    <div class="result-image-wrap">
-      <div class="result-image">${imgEl(primary, 140)}</div>
-    </div>
-  `;
-
-  evidenceList.innerHTML = (primary.evidence || []).map(e => `<li>${esc(e)}</li>`).join("");
-  sbtIHeading.textContent = `${primary.sbtI} · ${primary.sbtIFull}`;
+  setTint(resultCard, primary);
+  resultCard.innerHTML = heroHtml(primary, { eyebrow: "好友分享的角色卡", name: primary.name, score: NaN, headingId: "resultName" });
+  renderAxes(axes, `${primary.name} 的四维画像`);
+  renderStyleTags(styleTags);
+  renderCommon(primary);
   sbtIReasonEl.textContent = primary.sbtIReason || "";
-  groupRole.textContent = primary.groupRole || "";
-  todayRemark.textContent = primary.todayRemark || "";
-  bestMatch.textContent = primary.bestMatch || "";
-  worstMatch.textContent = primary.worstMatch || "";
   bestMatchReason.textContent = "";
   worstMatchReason.textContent = "";
-  const d = primary.detail || {};
-  traitSignature.textContent = d.signature || "";
-  traitEnergy.textContent = d.energyLevel || "";
-  traitStress.textContent = d.stressBehavior || "";
   deputyCard.replaceChildren();
   deputyCard.hidden = true;
 
   shareCopy.value =
-    `好友分享来了一个 ${primary.name} 的结果卡。\n` +
+    `好友分享来了一个 ${primary.name} 的角色卡。\n` +
     `你也去测测，看你会抽到谁：${shareUrl}`;
 
   restartTop.hidden = false;

@@ -5,6 +5,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com https://hm.baidu.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com https://hm.baidu.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://hm.baidu.com; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF6F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16120F" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <title>我测出来是 吉伊卡哇 | CHTI</title>
   <meta name="description" content="我测出来最像 吉伊卡哇。柔软是真的，敏感也是真的。 来测测你像哪个 Chiikawa 角色。">
   <meta property="og:title" content="我测出来是 吉伊卡哇 | CHTI">
@@ -28,43 +31,72 @@
   <script defer src="/analytics.js" data-providers="google,baidu"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <nav class="topbar">
-      <a class="brand" href="/" style="text-decoration:none">CHTI</a>
-      <a class="ghost-btn" href="/characters/">角色</a>
+  <div class="shell">
+    <nav class="topbar" aria-label="主导航">
+      <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>CHTI</a>
+      <a class="nav-link" href="/characters/">角色图鉴</a>
     </nav>
-    <section class="screen active" style="display:grid">
-      <div class="detail-shell" style="max-width:720px">
-        <div class="detail-hero" style="background:linear-gradient(145deg, #FFD0A0, #FFF2DB)">
-          <div class="detail-hero-img">
-            <img src="/images/01-Chiikawas/%E5%90%89%E4%BC%8A%E5%8D%A1%E5%93%87_chii.png" alt="吉伊卡哇" loading="eager" style="width:100%;height:100%;object-fit:contain">
-          </div>
-          <div class="detail-hero-content">
-            <div class="detail-hero-badges">
-              <span class="detail-hero-badge">CRYF</span>
-              <span class="detail-hero-badge">INFP</span>
-            </div>
-            <h1 class="detail-hero-name">我测出来是 吉伊卡哇</h1>
-            <p class="detail-hero-title">内向温柔小治愈</p>
-            <p class="detail-hero-oneliner">"柔软是真的，敏感也是真的。"</p>
+    <main class="screen active">
+      <div class="r-hero" style="--tint:#FFD0A0">
+        <div class="r-hero-top">
+          <span class="art" style="--size:112px;--tint:#FFD0A0"><img src="/images/01-Chiikawas/%E5%90%89%E4%BC%8A%E5%8D%A1%E5%93%87_chii.png" alt="吉伊卡哇" width="112" height="112" fetchpriority="high" decoding="async"></span>
+          <div class="r-hero-text">
+            <p class="result-eyebrow">好友的测试结果</p>
+            <h1 class="result-name">我测出来是 吉伊卡哇</h1>
+            <p class="result-title">内向温柔小治愈</p>
           </div>
         </div>
-
-        <div class="info-card" style="margin-top:16px">
-          <h3 class="info-title">结果总结</h3>
-          <p class="info-body">你内向又敏感，对世界充满温柔的感知力。容易被感动，也容易为别人多想，但你的善良本身就是一种力量。</p>
-        </div>
-
-        <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-          <a class="btn-primary" href="/?quiz=new" style="flex:1 1 220px">
-            我也测测
-          </a>
-          <a class="btn-secondary" href="/characters/CHII/" style="flex:1 1 220px">
-            查看角色详情
-          </a>
+        <p class="result-oneliner">柔软是真的，敏感也是真的。</p>
+        <div class="chip-row">
+          <span class="chip">CRYF</span>
+          <span class="chip">INFP</span>
         </div>
       </div>
-    </section>
+
+      <section class="card">
+        <h2 class="card-label">结果总结</h2>
+        <p class="card-text">你内向又敏感，对世界充满温柔的感知力。容易被感动，也容易为别人多想，但你的善良本身就是一种力量。</p>
+      </section>
+
+      <section class="card">
+          <h2 class="card-label">吉伊卡哇 的四维画像</h2>
+          <div class="axes">
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="">E 外向</span>
+              <span class="on"><span class="axis-pct">96%</span> 内向 I</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill" style="--v:0.920"></span></div>
+          </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">N 直觉 <span class="axis-pct">59%</span></span>
+              <span class="">实感 S</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.180"></span></div>
+          </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="">T 思考</span>
+              <span class="on"><span class="axis-pct">94%</span> 情感 F</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill" style="--v:0.880"></span></div>
+          </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="">J 判断</span>
+              <span class="on"><span class="axis-pct">56%</span> 知觉 P</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill" style="--v:0.120"></span></div>
+          </div>
+          </div>
+        </section>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/?quiz=new">我也测测</a>
+        <a class="btn btn-soft" href="/characters/CHII/">查看角色详情</a>
+      </div>
+    </main>
   </div>
 </body>
 </html>
