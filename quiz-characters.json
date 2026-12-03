@@ -105,7 +105,7 @@
         "mbtiArchetype": "INFP 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "吉伊卡哇 的角色风格重点在 softness / warmth。"
       },
-      "calibration": -0.146
+      "calibration": -0.148
     },
     {
       "code": "HACH",
@@ -164,7 +164,7 @@
         "mbtiArchetype": "ESFJ 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "小八 的角色风格重点在 warmth / discipline。"
       },
-      "calibration": -0.287
+      "calibration": -0.298
     },
     {
       "code": "USAG",
@@ -223,7 +223,7 @@
         "mbtiArchetype": "ENTP 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "兔兔 的角色风格重点在 weirdness / showmanship。"
       },
-      "calibration": 1.162
+      "calibration": 1.007
     },
     {
       "code": "MOMO",
@@ -282,7 +282,7 @@
         "mbtiArchetype": "ESTP 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "飞鼠 的角色风格重点在 showmanship / edge。"
       },
-      "calibration": -0.412
+      "calibration": -0.471
     },
     {
       "code": "KURI",
@@ -341,7 +341,7 @@
         "mbtiArchetype": "ISTP 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "栗子馒头 的角色风格重点在 discipline / warmth。"
       },
-      "calibration": -1.559
+      "calibration": -1.566
     },
     {
       "code": "RAKK",
@@ -400,7 +400,7 @@
         "mbtiArchetype": "ENFP 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "海獭 的角色风格重点在 showmanship / warmth。"
       },
-      "calibration": 0.85
+      "calibration": 0.803
     },
     {
       "code": "SHIS",
@@ -459,7 +459,7 @@
         "mbtiArchetype": "ISFJ 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "狮萨 的角色风格重点在 warmth / discipline。"
       },
-      "calibration": -0.085
+      "calibration": -0.08
     },
     {
       "code": "FURU",
@@ -518,7 +518,7 @@
         "mbtiArchetype": "INFJ 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "古本 的角色风格重点在 softness / warmth。"
       },
-      "calibration": -0.585
+      "calibration": -0.623
     },
     {
       "code": "LABO",
@@ -577,7 +577,7 @@
         "mbtiArchetype": "ISTJ 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "劳动铠甲人 的角色风格重点在 discipline / edge。"
       },
-      "calibration": -0.313
+      "calibration": -0.183
     },
     {
       "code": "POCH",
@@ -636,7 +636,7 @@
         "mbtiArchetype": "ISFP 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "口袋铠甲人 的角色风格重点在 discipline / warmth。"
       },
-      "calibration": -1.158
+      "calibration": -1.17
     },
     {
       "code": "RAMN",
@@ -695,7 +695,7 @@
         "mbtiArchetype": "ESTJ 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "拉面铠甲人 的角色风格重点在 discipline / edge。"
       },
-      "calibration": -0.283
+      "calibration": -0.236
     },
     {
       "code": "YATA",
@@ -754,7 +754,7 @@
         "mbtiArchetype": "ESFP 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "摊贩铠甲人 的角色风格重点在 warmth / showmanship。"
       },
-      "calibration": -0.466
+      "calibration": -0.493
     },
     {
       "code": "ANOK",
@@ -813,7 +813,7 @@
         "mbtiArchetype": "ESFP 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "那个孩子 的角色风格重点在 weirdness / showmanship。"
       },
-      "calibration": 1.198
+      "calibration": 1.122
     },
     {
       "code": "DEKA",
@@ -856,23 +856,23 @@
       "typeCode": "GIGA",
       "profile": {
         "ei": -0.54,
-        "sn": 0.62,
+        "sn": 0.34,
         "tf": 0.92,
-        "jp": 0.82
+        "jp": 0.86
       },
       "styleProfile": {
-        "warmth": 0.18,
-        "weirdness": 0.44,
+        "warmth": 0.22,
+        "weirdness": 0.18,
         "showmanship": 0.16,
-        "discipline": 0.74,
-        "edge": 0.7,
+        "discipline": 0.94,
+        "edge": 0.62,
         "softness": 0.08
       },
       "resultNotes": {
         "mbtiArchetype": "INTJ 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "大强 的角色风格重点在 discipline / edge。"
       },
-      "calibration": -0.166
+      "calibration": 0.094
     },
     {
       "code": "ODEE",
@@ -914,24 +914,24 @@
       "color": "#FFD0B8",
       "typeCode": "WACK",
       "profile": {
-        "ei": 0.66,
-        "sn": 0.88,
-        "tf": 0.1,
-        "jp": -0.88
+        "ei": 0.48,
+        "sn": 0.82,
+        "tf": 0.12,
+        "jp": -0.7
       },
       "styleProfile": {
-        "warmth": 0.28,
-        "weirdness": 0.74,
-        "showmanship": 0.44,
-        "discipline": 0.18,
-        "edge": 0.46,
-        "softness": 0.18
+        "warmth": 0.48,
+        "weirdness": 0.82,
+        "showmanship": 0.3,
+        "discipline": 0.12,
+        "edge": 0.52,
+        "softness": 0.16
       },
       "resultNotes": {
         "mbtiArchetype": "ENTP 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "欧德 的角色风格重点在 weirdness / edge。"
       },
-      "calibration": -0.222
+      "calibration": -0.162
     },
     {
       "code": "GOBL",
@@ -990,7 +990,7 @@
         "mbtiArchetype": "ENTP 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "哥布林 的角色风格重点在 edge / showmanship。"
       },
-      "calibration": 0.696
+      "calibration": 0.594
     },
     {
       "code": "BLAC",
@@ -1049,7 +1049,7 @@
         "mbtiArchetype": "INTP 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "黑星 的角色风格重点在 edge / weirdness。"
       },
-      "calibration": 1.349
+      "calibration": 1.294
     },
     {
       "code": "SHOO",
@@ -1108,7 +1108,7 @@
         "mbtiArchetype": "ENTJ 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "流星 的角色风格重点在 discipline / edge。"
       },
-      "calibration": 0.104
+      "calibration": 0.051
     },
     {
       "code": "MAJO",
@@ -1167,7 +1167,7 @@
         "mbtiArchetype": "INTJ 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "山姥 的角色风格重点在 weirdness / discipline。"
       },
-      "calibration": 1.408
+      "calibration": 1.292
     },
     {
       "code": "KABU",
@@ -1226,7 +1226,7 @@
         "mbtiArchetype": "INTP 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "吉伊卡菇 的角色风格重点在 weirdness / softness。"
       },
-      "calibration": -0.915
+      "calibration": -0.935
     },
     {
       "code": "MUCH",
@@ -1285,7 +1285,7 @@
         "mbtiArchetype": "ENFJ 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
         "styleBias": "营业超人 的角色风格重点在 showmanship / discipline。"
       },
-      "calibration": 0.066
+      "calibration": 0.045
     },
     {
       "code": "PAJA",
@@ -1333,18 +1333,18 @@
         "jp": -0.82
       },
       "styleProfile": {
-        "warmth": 0.58,
-        "weirdness": 0.58,
-        "showmanship": 0.64,
-        "discipline": 0.24,
-        "edge": 0.08,
-        "softness": 0.34
+        "warmth": 0.74,
+        "weirdness": 0.66,
+        "showmanship": 0.62,
+        "discipline": 0.12,
+        "edge": 0.04,
+        "softness": 0.52
       },
       "resultNotes": {
         "mbtiArchetype": "ENFP 原型会定义你的四维主轮廓，角色风格只负责微调同类型角色之间的差异。",
-        "styleBias": "睡衣派对组 的角色风格重点在 showmanship / warmth。"
+        "styleBias": "睡衣派对组 的角色风格重点在 warmth / weirdness。"
       },
-      "calibration": -0.235
+      "calibration": 0.063
     }
   ]
 }

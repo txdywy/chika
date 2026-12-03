@@ -189,15 +189,15 @@ const styleProfiles = {
   RAMN: { warmth: 0.52, weirdness: 0.08, showmanship: 0.28, discipline: 0.94, edge: 0.56, softness: 0.10 },
   YATA: { warmth: 0.82, weirdness: 0.10, showmanship: 0.62, discipline: 0.48, edge: 0.12, softness: 0.26 },
   ANOK: { warmth: 0.08, weirdness: 0.94, showmanship: 0.86, discipline: 0.06, edge: 0.82, softness: 0.04 },
-  DEKA: { warmth: 0.18, weirdness: 0.44, showmanship: 0.16, discipline: 0.74, edge: 0.70, softness: 0.08 },
-  ODEE: { warmth: 0.28, weirdness: 0.74, showmanship: 0.44, discipline: 0.18, edge: 0.46, softness: 0.18 },
+  DEKA: { warmth: 0.22, weirdness: 0.18, showmanship: 0.16, discipline: 0.94, edge: 0.62, softness: 0.08 },
+  ODEE: { warmth: 0.48, weirdness: 0.82, showmanship: 0.30, discipline: 0.12, edge: 0.52, softness: 0.16 },
   GOBL: { warmth: 0.02, weirdness: 0.34, showmanship: 0.58, discipline: 0.04, edge: 0.98, softness: 0.02 },
   BLAC: { warmth: 0.04, weirdness: 0.88, showmanship: 0.02, discipline: 0.10, edge: 1.00, softness: 0.02 },
   SHOO: { warmth: 0.18, weirdness: 0.12, showmanship: 0.62, discipline: 0.86, edge: 0.64, softness: 0.06 },
   MAJO: { warmth: 0.08, weirdness: 0.92, showmanship: 0.08, discipline: 0.82, edge: 0.82, softness: 0.06 },
   KABU: { warmth: 0.24, weirdness: 0.76, showmanship: 0.24, discipline: 0.16, edge: 0.24, softness: 0.72 },
   MUCH: { warmth: 0.62, weirdness: 0.16, showmanship: 0.96, discipline: 0.74, edge: 0.24, softness: 0.18 },
-  PAJA: { warmth: 0.58, weirdness: 0.58, showmanship: 0.64, discipline: 0.24, edge: 0.08, softness: 0.34 }
+  PAJA: { warmth: 0.74, weirdness: 0.66, showmanship: 0.62, discipline: 0.12, edge: 0.04, softness: 0.52 }
 };
 
 const profileOverrides = {
@@ -214,8 +214,8 @@ const profileOverrides = {
   RAMN: { ei: 0.64, sn: -0.72, tf: 0.88, jp: 0.92 },
   YATA: { ei: 0.88, sn: -0.52, tf: -0.26, jp: -0.32 },
   ANOK: { ei: 0.76, sn: -0.18, tf: -0.18, jp: -0.84 },
-  DEKA: { ei: -0.54, sn: 0.62, tf: 0.92, jp: 0.82 },
-  ODEE: { ei: 0.66, sn: 0.88, tf: 0.10, jp: -0.88 },
+  DEKA: { ei: -0.54, sn: 0.34, tf: 0.92, jp: 0.86 },
+  ODEE: { ei: 0.48, sn: 0.82, tf: 0.12, jp: -0.70 },
   GOBL: { ei: 0.72, sn: 0.62, tf: 0.42, jp: -0.84 },
   BLAC: { ei: -0.92, sn: 0.92, tf: 0.24, jp: -0.24 },
   SHOO: { ei: 0.82, sn: 0.58, tf: 0.88, jp: 0.84 },
