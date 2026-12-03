@@ -1,0 +1,39 @@
+/* Reserve the same small slot for every image, including pending/failed ones.
+   It shares the card's row instead of adding a second row on short phones. */
+.q-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.q-art {
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  width: clamp(46px, 14vw, 64px);
+  height: clamp(46px, 14vw, 64px);
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  padding: 4px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  overflow: hidden;
+}
+
+.q-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.q-art:empty {
+  background: transparent;
+}
+
+@media (max-width: 360px) {
+  .q-card { gap: 6px; }
+}

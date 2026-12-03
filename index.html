@@ -29,6 +29,7 @@
   <link rel="canonical" href="https://chika.hackx64.eu.org/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐹</text></svg>">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="quiz-art.css">
   <link rel="preload" href="quiz-questions.json" as="fetch" crossorigin>
   <link rel="preload" href="quiz-characters.json" as="fetch" crossorigin>
   <link rel="preload" href="image-map.json" as="fetch" crossorigin>
@@ -200,8 +201,11 @@
 
       <div class="q-stage" id="qStage">
         <div class="q-card">
-          <p class="q-meta"><span class="q-scene" id="questionScene" hidden></span><span id="questionIndex"></span></p>
-          <h2 class="question-title" id="questionTitle"></h2>
+          <div class="q-copy">
+            <p class="q-meta"><span class="q-scene" id="questionScene" hidden></span><span id="questionIndex"></span></p>
+            <h2 class="question-title" id="questionTitle"></h2>
+          </div>
+          <span class="q-art" id="questionArt" aria-hidden="true"></span>
         </div>
         <div class="answers" id="answers" role="group" aria-labelledby="questionTitle"></div>
       </div>
@@ -297,6 +301,7 @@
   </div>
 
   <script src="scoring-core.js"></script>
+  <script src="quiz-art.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

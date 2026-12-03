@@ -59,7 +59,8 @@ async function routeFiles(page) {
 }
 
 async function probe(browser, engine, name, device, colorScheme) {
-  const p = await browser.newPage({ ...device, colorScheme, reducedMotion: 'reduce', acceptDownloads: true });
+  // Default motion is essential here: reduced-motion-only testing hid actual iPhone drift.
+  const p = await browser.newPage({ ...device, colorScheme, reducedMotion: 'no-preference', acceptDownloads: true });
   p.setDefaultTimeout(10_000);
   const label = engine + '-' + name + '-' + colorScheme;
   const errors = [];
@@ -74,6 +75,10 @@ async function probe(browser, engine, name, device, colorScheme) {
     await p.waitForFunction(() => !document.querySelector('#startButton').disabled);
     const home = await noOverflow(p, label + ': home');
     await p.locator('.hero .art img').evaluate(el => el.decode());
+    if (!baseline && device.hasTouch && (engine === 'chromium' || engine === 'webkit')) {
+      const motion = await p.locator('.hero .art').evaluate(el => getComputedStyle(el).animationName);
+      assert.equal(motion, 'none', label + ': decorative hero motion on touch');
+    }
     await shoot(p, label, 'home');
 
     if (!device.isMobile) {
@@ -101,10 +106,39 @@ async function probe(browser, engine, name, device, colorScheme) {
       assert.notEqual(fill.color, 'rgba(0, 0, 0, 0)');
     }
     const quiz = await noOverflow(p, label + ': quiz');
+    const quizArt = p.locator('#questionArt');
+    const firstArt = baseline ? null : await quizArt.getAttribute('data-code');
+    if (!baseline) {
+      assert.ok(firstArt, label + ': first art missing');
+      await p.waitForFunction(() => document.querySelector('#questionArt img')?.naturalWidth > 0);
+      assert.ok(await quizArt.evaluate(el => el.getBoundingClientRect().width <= 64));
+    }
     await shoot(p, label, 'quiz');
     const lower = p.locator('.answer-btn').last();
     await lower.evaluate(el => el.scrollIntoView({ block: 'start' }));
     const originalTitle = await p.locator('#questionTitle').evaluate(el => el.getBoundingClientRect().top);
+    if (!baseline) {
+      await p.evaluate(() => {
+        const stage = document.querySelector('#qStage');
+        const status = document.querySelector('#progressCount');
+        const origin = stage.getBoundingClientRect().left;
+        window.__quizMotion = { origin, worstX: 0, worstOverflow: 0, scale: 1, frames: 0, transform: false, done: false };
+        let first;
+        function frame(t) {
+          const report = window.__quizMotion;
+          if (!/^第\s*2\s*\//.test(status.textContent)) { requestAnimationFrame(frame); return; }
+          first ??= t;
+          report.frames++;
+          report.worstX = Math.max(report.worstX, Math.abs(stage.getBoundingClientRect().left - origin), Math.abs(window.scrollX));
+          report.worstOverflow = Math.max(report.worstOverflow, document.documentElement.scrollWidth - document.documentElement.clientWidth);
+          report.scale = Math.max(report.scale, window.visualViewport?.scale || 1);
+          report.transform ||= getComputedStyle(stage).transform !== 'none';
+          if (t - first < 300) requestAnimationFrame(frame);
+          else report.done = true;
+        }
+        requestAnimationFrame(frame);
+      });
+    }
     await lower.click();
     await p.locator('#progressCount').filter({ hasText: /第 2\s*\// }).waitFor();
     if (!baseline) {
@@ -117,21 +151,36 @@ async function probe(browser, engine, name, device, colorScheme) {
       const r = el.getBoundingClientRect();
       return { top: Math.round(r.top), bottom: Math.round(r.bottom), viewport: window.innerHeight };
     });
-    if (!baseline) assert.ok(next.top >= -1 && next.bottom <= next.viewport + 1, label + ': next question is out of view ' + JSON.stringify(next));
+    if (!baseline) {
+      assert.ok(next.top >= -1 && next.bottom <= next.viewport + 1, label + ': next question is out of view ' + JSON.stringify(next));
+      await p.waitForFunction(() => window.__quizMotion?.done);
+      const motion = await p.evaluate(() => window.__quizMotion);
+      assert.ok(motion.frames > 1 && motion.worstX <= 1 && motion.worstOverflow <= 1 && !motion.transform,
+        label + ': transient question drift ' + JSON.stringify(motion));
+      if (device.isMobile) assert.ok(motion.scale <= 1.01, label + ': unexpected zoom ' + JSON.stringify(motion));
+      assert.equal(await p.evaluate(() => document.activeElement.id), 'questionTitle', label + ': next question focus');
+      assert.notEqual(await quizArt.getAttribute('data-code'), firstArt, label + ': repeated adjacent art');
+    }
     await p.locator('#backBtn').click();
     await p.locator('#progressCount').filter({ hasText: /第 1\s*\// }).waitFor();
+    if (!baseline) assert.equal(await quizArt.getAttribute('data-code'), firstArt, label + ': art changed on back');
     await p.locator('.answer-btn').first().click();
     await p.locator('#progressCount').filter({ hasText: /第 2\s*\// }).waitFor();
+    const secondArt = baseline ? null : await quizArt.getAttribute('data-code');
     await p.reload();
     await p.locator('#resumeContinue').waitFor();
     if (!baseline) assert.equal(await p.locator('#startButton').isVisible(), false, label + ': duplicate start action');
     await p.locator('#resumeContinue').click();
     await p.locator('#progressCount').filter({ hasText: /第 2\s*\// }).waitFor();
 
+    if (!baseline) assert.equal(await quizArt.getAttribute('data-code'), secondArt, label + ': art changed on resume');
     assert.equal((await p.goto(base + '/share/USAG/')).status(), 200);
     await noOverflow(p, label + ': public share');
     await p.getByRole('link', { name: '查看角色详情' }).click();
     await noOverflow(p, label + ': character detail');
+    if (!baseline && device.isMobile) {
+      assert.ok(await p.evaluate(() => Math.abs((window.visualViewport?.scale || 1) - 1) <= 0.01), label + ': detail auto-zoom');
+    }
     await p.goto(base + '/#share/USAG');
     await p.locator('#screenResult.active #resultName').waitFor();
     const result = await noOverflow(p, label + ': result');
