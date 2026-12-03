@@ -18,6 +18,8 @@ const rootFiles = [
   ...data
 ];
 const sceneImages = ['meadow', 'night', 'market', 'morning'].map(name => `images/scenes/${name}.webp`);
+const assetPreview = 'asset-preview/index.html';
+const islandProps = 'images/scenes/island-props-v1.webp';
 const quizPhoto = 'images/scenes/hong-kong-light-rail.webp';
 const companionImages = [
   'chiikawa', 'hachiware', 'usagi', 'trio', 'chii', 'voxel',
@@ -80,6 +82,8 @@ function copyImage(from, to) {
 
 try {
   for (const f of rootFiles) fs.copyFileSync(path.join(root, f), path.join(stage, f));
+  fs.mkdirSync(path.dirname(path.join(stage, assetPreview)), { recursive: true });
+  fs.copyFileSync(path.join(root, assetPreview), path.join(stage, assetPreview));
   const map = require('../image-map.json');
   const canonical = new Set(Object.values(map));
   for (const name of canonical) copyImage(imagePath(root, name), imagePath(stage, name));
@@ -89,7 +93,7 @@ try {
     }
     copyImage(imagePath(root, name), imagePath(stage, name));
   }
-  for (const name of [...sceneImages, quizPhoto, ...companionImages]) copyImage(imagePath(root, name), imagePath(stage, name));
+  for (const name of [...sceneImages, quizPhoto, islandProps, ...companionImages]) copyImage(imagePath(root, name), imagePath(stage, name));
 
   // Previously published image URLs remain reachable for cached HTML and old embeds.
   // Copy the canonical bytes; only new URLs advertise the accurate type on Pages.
@@ -119,7 +123,7 @@ try {
   const pinnedApp = pin(app, data);
   if (data.some(name => !pinnedApp.includes(name + '?v='))) throw new Error('Unpinned data fetch in app.js');
   fs.writeFileSync(appFile, pinnedApp);
-  const assets = [...data, 'app.js', 'scoring-core.js', 'analytics.js', 'styles.css', 'quiz-art.js', 'quiz-art.css', quizPhoto, ...companionImages];
+  const assets = [...data, 'app.js', 'scoring-core.js', 'analytics.js', 'styles.css', 'quiz-art.js', 'quiz-art.css', quizPhoto, islandProps, ...companionImages];
 
   const files = list(stage);
   for (const f of files.filter(f => f.endsWith('.html'))) {
