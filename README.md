@@ -19,3 +19,7 @@ npm run test:browser
 `npm run build:site` 从明确的静态文件清单、题库和角色图生成 `dist/`；用本地 HTTP 服务器预览，不要直接用文件协议打开。生成的站点包括每个角色的介绍页和分享页，以及校验文件 `build-info.json`。`npm run build:pages` 可刷新仓库里的静态页面快照；构建日期不会被当作内容更新时间重复写入 sitemap。
 
 GitHub Pages 应选择 **GitHub Actions** 为发布来源。PR 运行构建和回归测试；`main` 只部署通过校验的 `dist/`。
+
+### 角色图片
+
+`image-map.json` 使用与文件内容一致的扩展名。`image-legacy-aliases.json` 仅供构建时保留旧的图片 URL；首页和角色页不要再引用这些旧地址。兼容别名保持原字节，不承诺旧 URL 的 MIME 会随之变化。

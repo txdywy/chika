@@ -56,17 +56,35 @@ function audit(page, html) {
   }
 }
 
+function imagePath(base, name) {
+  if (typeof name !== 'string' || !name.startsWith('images/') ||
+      name.includes('\\') || name.split('/').some(part => !part || part === '.' || part === '..')) {
+    throw new Error('Invalid image asset: ' + name);
+  }
+  return path.join(base, name);
+}
+
+function copyImage(from, to) {
+  if (!fs.lstatSync(from).isFile()) throw new Error('Invalid image file: ' + from);
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  fs.copyFileSync(from, to);
+}
+
 try {
   for (const f of rootFiles) fs.copyFileSync(path.join(root, f), path.join(stage, f));
   const map = require('../image-map.json');
-  for (const f of new Set(Object.values(map))) {
-    if (typeof f !== 'string' || !f.startsWith('images/') ||
-        f.split('/').some(part => !part || part === '.' || part === '..')) throw new Error('Invalid image asset');
-    const from = path.join(root, f);
-    if (!fs.lstatSync(from).isFile()) throw new Error('Invalid image file: ' + f);
-    const to = path.join(stage, f);
-    fs.mkdirSync(path.dirname(to), { recursive: true });
-    fs.copyFileSync(from, to);
+  const canonical = new Set(Object.values(map));
+  for (const name of canonical) copyImage(imagePath(root, name), imagePath(stage, name));
+
+  // Previously published image URLs remain reachable for cached HTML and old embeds.
+  // Copy the canonical bytes; only new URLs advertise the accurate type on Pages.
+  const legacy = require('../image-legacy-aliases.json');
+  for (const [old, code] of Object.entries(legacy)) {
+    if (!Object.hasOwn(map, code) || canonical.has(old) ||
+        !/\.(png|jpe?g)$/i.test(old) || !map[code].endsWith('.webp')) {
+      throw new Error('Invalid legacy image alias: ' + old);
+    }
+    copyImage(imagePath(stage, map[code]), imagePath(stage, old));
   }
 
   for (const f of ['build-char-pages.js', 'build-social-images.js']) {
