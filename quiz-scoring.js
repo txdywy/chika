@@ -50,8 +50,8 @@ function verifyDistribution(iterations = 100000, seed = 42) {
 
   let rng = seed;
   function rand() {
-    rng = (rng * 1103515245 + 12345) & 0x7fffffff;
-    return rng / 0x7fffffff;
+    rng = (Math.imul(rng, 1103515245) + 12345) >>> 0;
+    return rng / 0x100000000;
   }
 
   for (let iter = 0; iter < iterations; iter++) {

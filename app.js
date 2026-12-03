@@ -8,10 +8,19 @@
 
 /* ===== scoring core (loaded via <script src="scoring-core.js">) ===== */
 const SC = window.ScoringCore;
-const { AXES, STYLES, SCORE_KEYS } = SC;
+if (!SC) {
+  document.querySelector("#errorRetry").addEventListener("click", () => location.reload());
+  document.querySelector("#screenHome").classList.remove("active");
+  document.querySelector("#screenError").classList.add("active");
+  document.querySelector("#errorRetry").focus();
+  return;
+}
+const { STYLES, SCORE_KEYS } = SC;
 
 /* ===== constants ===== */
-const STORAGE_KEY = "chti-state-v2";
+const STORAGE_KEY = "chti-state-v3";
+const LEGACY_STORAGE_KEYS = ["chti-state-v1", "chti-state-v2"];
+const LEGACY_V2_BANK = "28:cbcb9348";
 const HOME_PATH = "/";
 const STYLE_LABELS = {
   warmth: "接住别人",
@@ -36,9 +45,15 @@ let axisMax = {};
 let styleMax = {};
 let latestResult = null;
 let isAnswering = false;
+let loading = false;
+let ready = false;
+let questionBank = "";
+let posterAsset = null;
+let posterEpoch = 0;
+let sharedCode = "";
+let hashReturnScreen = null;
 
 const state = {
-  currentQuestion: 0,
   answers: [],
   scores: SC.emptyVector()
 };
@@ -70,6 +85,7 @@ const backBtn        = $("#backBtn");
 const resultCard     = $("#resultCard");
 const posterEl       = $("#poster");
 const evidenceList   = $("#evidenceList");
+const evidenceTitle  = $("#evidenceTitle");
 const sbtIHeading    = $("#sbtIHeading");
 const sbtIReasonEl   = $("#sbtIReason");
 const groupRole      = $("#groupRole");
@@ -88,6 +104,10 @@ const downloadButton = $("#downloadButton");
 const restartButton  = $("#restartButton");
 const copyFeedback   = $("#copyFeedback");
 const wechatTip      = $("#wechatTip");
+const posterOutput   = $("#posterOutput");
+const posterImage    = $("#posterImage");
+const posterDownload = $("#posterDownload");
+const posterShare    = $("#posterShare");
 
 const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
 
@@ -105,12 +125,30 @@ function safeColor(c, fallback) {
   return fallback;
 }
 
+function safeImagePath(path) {
+  if (typeof path !== "string") return "";
+  const parts = path.split("/");
+  if (parts[0] !== "images" || parts.length !== 3 ||
+      parts.some(part => !part || part === "." || part === ".." || /[\\:\u0000-\u001f]/.test(part)) ||
+      !/\.(?:png|jpe?g|webp)$/i.test(parts[2])) return "";
+  return "/" + parts.map(encodeURIComponent).join("/");
+}
+
 function imgEl(c, size) {
-  if (!c.image) return `<span style="font-size:${size * 0.3}px;font-weight:800;color:#8B6D4E">${esc(c.name.slice(0, 2))}</span>`;
-  const fallbackName = esc(c.name.slice(0, 2));
-  return `<img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" referrerpolicy="no-referrer"
-    style="width:100%;height:100%;object-fit:contain"
-    onerror="this.outerHTML='<span style=&quot;font-size:${size * 0.3}px;font-weight:800;color:#8B6D4E&quot;>${fallbackName}</span>'">`;
+  const text = esc(String(c.name).slice(0, 2));
+  const style = `--character-fallback-size:${Math.round(size * 0.3)}px`;
+  if (!c.image) return `<span class="character-fallback" style="${style}">${text}</span>`;
+  return `<img class="character-art" src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" referrerpolicy="no-referrer" style="${style}" data-fallback="${text}">`;
+}
+
+function replaceFailedImage(event) {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || !image.matches(".character-art")) return;
+  const fallback = document.createElement("span");
+  fallback.className = "character-fallback";
+  fallback.style.setProperty("--character-fallback-size", image.style.getPropertyValue("--character-fallback-size"));
+  fallback.textContent = image.dataset.fallback;
+  image.replaceWith(fallback);
 }
 
 function emptyScores() {
@@ -139,60 +177,92 @@ function rank(scores) {
 }
 
 /* ===== init ===== */
-async function init() {
-  await loadData();
-  renderRoster();
-  if (isWeChat) wechatTip.hidden = false;
-  restoreState();
-  handleHash();
-
+function init() {
+  errorRetry.addEventListener("click", loadAndOpen);
   detailBack.addEventListener("click", () => showScreen(screenHome));
-  detailStartQuiz.addEventListener("click", () => {
-    if (state.answers.length >= totalQuestions) {
-      computeAndShow();
-      showScreen(screenResult);
-    } else {
-      onStart();
-    }
-  });
+  detailStartQuiz.addEventListener("click", onStart);
   resumeContinueBtn.addEventListener("click", onStart);
-  resumeRestartBtn.addEventListener("click", resetAll);
+  resumeRestartBtn.addEventListener("click", startFresh);
   backBtn.addEventListener("click", goBack);
   startButton.addEventListener("click", onStart);
-  restartTop.addEventListener("click", resetAll);
-  restartButton.addEventListener("click", resetAll);
+  restartTop.addEventListener("click", startFresh);
+  restartButton.addEventListener("click", startFresh);
   copyButton.addEventListener("click", copyResult);
   downloadButton.addEventListener("click", exportPoster);
-  errorRetry.addEventListener("click", () => location.reload());
+  posterShare.addEventListener("click", sharePoster);
+  document.addEventListener("error", replaceFailedImage, true);
+  window.addEventListener("hashchange", onHashChange);
+  if (isWeChat) wechatTip.hidden = false;
+  void loadAndOpen();
+}
+
+async function loadAndOpen() {
+  if (loading || ready) return;
+  loading = true;
+  startButton.disabled = errorRetry.disabled = true;
+  try {
+    await loadData();
+    renderRoster();
+    ready = true;
+    if (new URLSearchParams(location.search).get("quiz") === "new") {
+      startFresh();
+    } else {
+      restoreState();
+      if (!handleHash()) {
+        if (state.answers.length === totalQuestions) showPersonalResult();
+        else showScreen(screenHome, false);
+      }
+    }
+  } catch (error) {
+    console.error("Failed to load quiz data", error);
+    ready = false;
+    showScreen(screenError);
+    // Retry is enabled below, after this request has settled.
+  } finally {
+    startButton.disabled = !ready;
+    errorRetry.disabled = false;
+    loading = false;
+  }
+}
+
+function bankSignature(list) {
+  // A local compatibility marker, not a security token. Include answer order and weights.
+  const data = JSON.stringify(list.map(q => [q.id, q.title, q.answers.map(answer =>
+    [answer.text, SCORE_KEYS.map(key => answer.scores[key] || 0)])]));
+  let value = 2166136261;
+  for (let i = 0; i < data.length; i++) value = Math.imul(value ^ data.charCodeAt(i), 16777619);
+  return `${list.length}:${(value >>> 0).toString(16)}`;
 }
 
 async function loadData() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  const read = async url => {
+    const response = await fetch(url, {signal: controller.signal});
+    if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`);
+    return response.json();
+  };
   try {
-    const [qRes, cRes, imgRes] = await Promise.all([
-      fetch("quiz-questions.json"),
-      fetch("quiz-characters.json"),
-      fetch("image-map.json")
+    const [qData, cData, imageMap] = await Promise.all([
+      read("quiz-questions.json"), read("quiz-characters.json"), read("image-map.json")
     ]);
-    if (!qRes.ok || !cRes.ok || !imgRes.ok) throw new Error(`HTTP ${qRes.status}/${cRes.status}/${imgRes.status}`);
-    const qData = await qRes.json();
-    const cData = await cRes.json();
-    const imageMap = await imgRes.json();
-
+    if (!Array.isArray(qData?.questions) || !qData.questions.length ||
+        !qData.questions.every(q => q && typeof q.title === "string" && Array.isArray(q.answers) &&
+          q.answers.length > 1 && q.answers.every(answer => answer && typeof answer.text === "string" &&
+            answer.scores && SCORE_KEYS.every(key => answer.scores[key] === undefined || Number.isFinite(answer.scores[key])))) ||
+        !Array.isArray(cData?.characters) || cData.characters.length < 2 ||
+        !cData.characters.every(c => c && /^[A-Z0-9]{4}$/.test(c.code) && typeof c.name === "string") ||
+        !imageMap || typeof imageMap !== "object" || Array.isArray(imageMap)) {
+      throw new Error("Invalid quiz data");
+    }
     questions = qData.questions;
     totalQuestions = questions.length;
-    ({ axisMax, styleMax } = SC.getQuestionMaxima(questions));
-    characters = cData.characters.map(c => ({
-      ...c,
-      typeCode: c.typeCode || c.sbtI,
-      image: imageMap[c.code] ? '/' + imageMap[c.code] : ''
-    }));
-  } catch (e) {
-    console.error("Failed to load quiz data", e);
-    [screenHome, screenQuiz, screenDetail, screenResult].forEach(s =>
-      s.classList.remove("active")
-    );
-    screenError.classList.add("active");
-    throw e;
+    questionBank = bankSignature(questions);
+    ({axisMax, styleMax} = SC.getQuestionMaxima(questions));
+    characters = cData.characters.map(c => ({...c, typeCode: c.typeCode || c.sbtI, image: safeImagePath(imageMap[c.code])}));
+  } finally {
+    clearTimeout(timeout);
+    controller.abort();
   }
 }
 
@@ -216,135 +286,97 @@ function renderRoster() {
 }
 
 /* ===== screens ===== */
-function showScreen(target) {
+function focusHeading(target) {
+  const heading = target.querySelector("h1, h2");
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus({preventScroll: true});
+}
+
+function showScreen(target, focus = true) {
   [screenHome, screenQuiz, screenDetail, screenResult, screenError].forEach(s =>
     s.classList.toggle("active", s === target)
   );
   window.scrollTo({ top: 0, behavior: "auto" });
+  if (focus) focusHeading(target);
 }
 
-/* ===== start ===== */
 function onStart() {
-  if (state.answers.length >= totalQuestions) {
-    computeAndShow();
-    showScreen(screenResult);
+  if (!ready) return;
+  if (state.answers.length === totalQuestions) {
+    showPersonalResult();
     return;
   }
-  state.currentQuestion = Math.min(state.currentQuestion, totalQuestions - 1);
   saveState();
   renderQuestion();
   showScreen(screenQuiz);
 }
 
-/* ===== render question ===== */
-function renderQuestion() {
-  const q = questions[state.currentQuestion];
-  const idx = state.currentQuestion;
-  const pct = ((idx + 1) / totalQuestions) * 100;
-
+function renderQuestion(focus = false) {
+  const idx = state.answers.length;
+  const q = questions[idx];
+  const pct = (idx / totalQuestions) * 100;
+  const track = progressFill.parentElement;
   progressCount.textContent = `第 ${idx + 1} / ${totalQuestions} 题`;
   progressFill.style.width = `${pct}%`;
+  track.setAttribute("aria-valuemax", totalQuestions);
+  track.setAttribute("aria-valuenow", idx);
+  track.setAttribute("aria-valuetext", `已答 ${idx} 题，共 ${totalQuestions} 题`);
   const tipIdx = Math.min(PROGRESS_TIPS.length - 1, Math.floor(idx / 6));
   progressTip.textContent = PROGRESS_TIPS[tipIdx];
   questionIndex.textContent = `问题 ${idx + 1}`;
   questionTitle.textContent = q.title;
+  backBtn.hidden = idx === 0;
 
-  backBtn.hidden = state.answers.length === 0;
-
-  answersEl.innerHTML = q.answers.map((a, i) =>
-    `<button class="answer-btn" data-i="${i}">${esc(a.text)}</button>`
+  answersEl.innerHTML = q.answers.map((answer, i) =>
+    `<button type="button" class="answer-btn" data-i="${i}">${esc(answer.text)}</button>`
   ).join("");
-
-  answersEl.querySelectorAll(".answer-btn").forEach(btn => {
-    btn.addEventListener("click", () => pickAnswer(+btn.dataset.i));
+  answersEl.querySelectorAll(".answer-btn").forEach(button => {
+    button.addEventListener("click", () => pickAnswer(idx, +button.dataset.i));
   });
+  if (focus) focusHeading(screenQuiz);
 }
 
-/* ===== pick answer (with safe reset on error) ===== */
-function pickAnswer(i) {
-  if (isAnswering) return;
+function pickAnswer(question, answer) {
+  if (!ready || isAnswering || question !== state.answers.length ||
+      !screenQuiz.classList.contains("active") || !questions[question]?.answers[answer]) return;
   isAnswering = true;
-
   try {
-    const q = questions[state.currentQuestion];
-    const chosen = q.answers[i];
-    const btns = answersEl.querySelectorAll(".answer-btn");
-
-    btns.forEach((btn, idx) => {
-      if (idx === i) {
-        btn.style.background = "var(--accent)";
-        btn.style.color = "#fff";
-        btn.style.borderColor = "var(--accent)";
-        btn.style.fontWeight = "700";
-      } else {
-        btn.style.opacity = "0.4";
-      }
-      btn.style.pointerEvents = "none";
-    });
-
-    state.answers.push(i);
-    for (const [key, val] of Object.entries(chosen.scores || {})) {
-      state.scores[key] = (state.scores[key] || 0) + val;
-    }
-    state.currentQuestion++;
+    state.answers.push(answer);
+    state.scores = scoreAnswers(state.answers);
     saveState();
-
-    if (state.currentQuestion >= totalQuestions) {
-      setTimeout(() => {
-        computeAndShow();
-        showScreen(screenResult);
-        isAnswering = false;
-      }, 250);
-      return;
-    }
-
-    setTimeout(() => {
-      answersEl.style.opacity = "0";
-      answersEl.style.transform = "translateY(8px)";
-      setTimeout(() => {
-        renderQuestion();
-        answersEl.style.transition = "opacity 0.2s ease, transform 0.2s ease";
-        answersEl.style.opacity = "1";
-        answersEl.style.transform = "translateY(0)";
-        setTimeout(() => { answersEl.style.transition = ""; isAnswering = false; }, 250);
-      }, 100);
-    }, 250);
-  } catch (e) {
-    console.error("pickAnswer error", e);
+    if (state.answers.length === totalQuestions) showPersonalResult();
+    else renderQuestion(true);
+  } finally {
     isAnswering = false;
   }
 }
 
-/* ===== go back ===== */
 function goBack() {
-  if (isAnswering || state.answers.length === 0) return;
-
-  const lastAnswerIdx = state.answers.length - 1;
-  const lastQIdx = lastAnswerIdx;
-  const lastAnswer = state.answers[lastAnswerIdx];
-  const q = questions[lastQIdx];
-  const chosen = q.answers[lastAnswer];
-
+  if (!ready || isAnswering || !screenQuiz.classList.contains("active") || !state.answers.length) return;
   state.answers.pop();
-  state.currentQuestion = lastQIdx;
-  for (const [key, val] of Object.entries(chosen.scores || {})) {
-    state.scores[key] = (state.scores[key] || 0) - val;
-  }
+  state.scores = scoreAnswers(state.answers);
   saveState();
+  renderQuestion(true);
+}
 
-  answersEl.style.opacity = "0";
-  answersEl.style.transform = "translateY(-8px)";
-  setTimeout(() => {
-    renderQuestion();
-    answersEl.style.transition = "opacity 0.2s ease, transform 0.2s ease";
-    answersEl.style.opacity = "1";
-    answersEl.style.transform = "translateY(0)";
-    setTimeout(() => { answersEl.style.transition = ""; }, 250);
-  }, 120);
+function scoreAnswers(answers) {
+  const scores = emptyScores();
+  answers.forEach((answer, index) => {
+    const values = questions[index].answers[answer].scores;
+    for (const key of SCORE_KEYS) scores[key] += values[key] || 0;
+  });
+  return scores;
 }
 
 /* ===== show result (all dynamic content escaped) ===== */
+function showPersonalResult() {
+  computeAndShow();
+  showScreen(screenResult);
+}
+
 function computeAndShow() {
+  createResultView();
   try {
     const ranked = rank(state.scores);
     if (ranked.length < 2) {
@@ -353,15 +385,13 @@ function computeAndShow() {
     }
     const primary = ranked[0].character;
     const secondary = ranked[1].character;
-    const matchRate = Math.max(68, Math.min(97, Math.round(ranked[0].score * 100)));
+    const matchRate = Math.round(SC.clamp01(ranked[0].score) * 100);
     const mbtiGuess = deriveMbti(state.scores);
     const styleTags = topStyleLabels(state.scores);
     const shareUrl = `${location.origin}/share/${encodeURIComponent(primary.code)}/`;
 
     latestResult = { primary, secondary, matchRate, mbtiGuess, styleTags, shareUrl };
     document.title = `我是 ${primary.name} | CHTI`;
-    updateMetaTags(primary, shareUrl);
-    history.replaceState({}, "", `#share/${primary.code}`);
 
     const color = safeColor(primary.color, "#FFD0A0");
     resultCard.style.background = `linear-gradient(160deg, ${color}, #FFF6E5 70%, #FFF)`;
@@ -369,7 +399,7 @@ function computeAndShow() {
       <div class="result-badges">
         <span class="badge">${esc(primary.typeCode)}</span>
         <span class="badge">${esc(mbtiGuess)}</span>
-        <span class="badge">${matchRate}% 匹配</span>
+        <span class="badge">趣味相似度 ${matchRate}/100</span>
       </div>
       <p class="result-eyebrow">角色卡抽出来了</p>
       <h2 class="result-name">你是 ${esc(primary.name)}</h2>
@@ -439,34 +469,24 @@ function computeAndShow() {
   }
 }
 
-/* ===== dynamic meta tags ===== */
-function updateMetaTags(primary, shareUrl) {
-  const origin = location.origin;
-  const shareImage = `${origin}/social/${encodeURIComponent(primary.code)}.jpg`;
-  setOrCreateMeta('property', 'og:title', `我是 ${primary.name} | CHTI`);
-  setOrCreateMeta('property', 'og:description', `测出来了，我这次抽到的是 ${primary.name}。${primary.sbtIFull}。`);
-  setOrCreateMeta('property', 'og:image', shareImage);
-  setOrCreateMeta('property', 'og:url', shareUrl);
-  setOrCreateMeta('name', 'twitter:title', `我是 ${primary.name} | CHTI`);
-  setOrCreateMeta('name', 'twitter:description', `测出来了，我这次抽到的是 ${primary.name}。`);
-  setOrCreateMeta('name', 'twitter:image', shareImage);
+function createResultView() {
+  clearPoster();
+  latestResult = null;
+  deputyCard.hidden = false;
+  evidenceTitle.textContent = "为什么像";
+  copyButton.disabled = downloadButton.disabled = false;
+  restartButton.textContent = "再测一次";
+  restartButton.setAttribute("aria-label", "重新测试");
+  copyFeedback.textContent = "";
 }
 
-function setOrCreateMeta(attrName, attrValue, content) {
-  let el = document.querySelector(`meta[${attrName}="${attrValue}"]`);
-  if (!el) {
-    el = document.createElement('meta');
-    el.setAttribute(attrName, attrValue);
-    document.head.appendChild(el);
-  }
-  el.setAttribute('content', content);
-}
-
-/* ===== fallback ===== */
 function fallbackResult() {
-  const c = characters[0];
-  latestResult = { primary: c, secondary: characters[1], matchRate: 66 };
-  resultCard.innerHTML = `<p>结果渲染出了点小问题，至少不会卡死。点"再测一次"试试。</p>`;
+  latestResult = null;
+  resultCard.innerHTML = `<h2 class="result-name">暂未生成结果</h2><p>可以点「再测一次」重新作答。</p>`;
+  deputyCard.replaceChildren();
+  deputyCard.hidden = true;
+  copyButton.disabled = downloadButton.disabled = true;
+  shareCopy.value = "";
   restartTop.hidden = false;
 }
 
@@ -486,8 +506,8 @@ function renderDeputy(c) {
 
 /* ===== detail page ===== */
 function updateDetailCTA() {
-  const done = state.answers.length >= totalQuestions;
-  detailStartQuiz.textContent = done ? "查看我的结果" : "开始测试";
+  const done = state.answers.length === totalQuestions;
+  detailStartQuiz.textContent = done ? "查看我的结果" : state.answers.length ? "继续作答" : "开始测试";
 }
 
 function renderDetail(c) {
@@ -541,40 +561,77 @@ async function copyResult() {
 }
 
 /* ===== poster export ===== */
+function clearPoster() {
+  posterEpoch++;
+  if (posterAsset) URL.revokeObjectURL(posterAsset.url);
+  posterAsset = null;
+  posterOutput.hidden = true;
+  posterImage.removeAttribute("src");
+  posterDownload.removeAttribute("href");
+  posterShare.hidden = true;
+  posterShare.disabled = false;
+}
+
+function posterDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
 async function exportPoster() {
-  if (!latestResult) {
-    copyFeedback.textContent = "先测完结果再导出。";
+  if (!latestResult) return;
+  if (posterAsset) {
+    posterOutput.scrollIntoView({block: "nearest"});
+    posterImage.focus({preventScroll: true});
     return;
   }
+  const result = latestResult;
+  const generation = posterEpoch;
   downloadButton.disabled = true;
   copyFeedback.textContent = "正在生成海报…";
-
   try {
-    const blob = await makePosterCanvas(latestResult);
-    const name = `chti-${latestResult.primary.code.toLowerCase()}.png`;
-
-    if (!isWeChat && navigator.share && navigator.canShare) {
-      const file = new File([blob], name, { type: "image/png" });
-      if (navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: "CHTI", text: `我测出来是 ${latestResult.primary.name}` });
-        copyFeedback.textContent = "海报已调起分享。";
-        return;
-      }
-    }
-
+    const blob = await makePosterCanvas(result);
+    // A real PNG <img> is long-pressable. The data URL helps iOS WeChat
+    // where the system image menu may not save sandboxed blob URLs.
+    const preview = isWeChat ? await posterDataUrl(blob).catch(() => "") : "";
+    if (generation !== posterEpoch) return;
+    const name = `chti-${result.primary.code.toLowerCase()}.png`;
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    copyFeedback.textContent = isWeChat ? "海报已导出。微信里长按图片保存。" : "海报已导出。";
+    posterAsset = {blob, url, name};
+    posterImage.src = preview || url;
+    posterDownload.href = url;
+    posterDownload.download = name;
+    posterOutput.hidden = false;
+    posterShare.hidden = isWeChat || !navigator.share || !navigator.canShare || typeof File !== "function";
+    copyFeedback.textContent = isWeChat ? "海报已生成；长按下方图片可保存，也可尝试下载。" : "海报已生成，可下载 PNG 或长按图片。";
+    posterOutput.scrollIntoView({block: "nearest"});
+    posterImage.focus({preventScroll: true});
   } catch {
-    copyFeedback.textContent = "海报导出失败了，截图最稳。";
+    if (generation === posterEpoch) copyFeedback.textContent = "海报生成失败，请重试。";
   } finally {
-    downloadButton.disabled = false;
+    if (generation === posterEpoch) downloadButton.disabled = false;
+  }
+}
+
+async function sharePoster() {
+  if (!posterAsset) return;
+  const asset = posterAsset;
+  posterShare.disabled = true;
+  try {
+    const file = new File([asset.blob], asset.name, {type: "image/png"});
+    if (!navigator.canShare({files: [file]})) throw new Error("File sharing unavailable");
+    // Do not do async image generation before invoking native sharing.
+    await navigator.share({files: [file], title: "CHTI 角色卡"});
+    if (posterAsset === asset) copyFeedback.textContent = "海报已交给系统分享。";
+  } catch (error) {
+    if (posterAsset === asset) copyFeedback.textContent = error?.name === "AbortError"
+      ? "已关闭分享；仍可下载 PNG 或长按图片。"
+      : "系统不能分享这张图；请下载 PNG 或长按图片保存。";
+  } finally {
+    if (posterAsset === asset) posterShare.disabled = false;
   }
 }
 
@@ -619,7 +676,7 @@ async function makePosterCanvas({ primary, secondary, matchRate, mbtiGuess }) {
 
   drawPill(ctx, 548, 232, primary.typeCode, "#FFF4CE", "#4A3113");
   drawPill(ctx, 548, 316, mbtiGuess || primary.mbti, "#fff", "#4A3113");
-  drawPill(ctx, 548, 400, `${matchRate}% 匹配`, "#FFE2D4", "#4A3113");
+  if (Number.isFinite(matchRate)) drawPill(ctx, 548, 400, `趣味相似度 ${matchRate}/100`, "#FFE2D4", "#4A3113");
 
   ctx.fillStyle = "#3F280F";
   ctx.font = "700 36px -apple-system, 'PingFang SC', sans-serif";
@@ -627,7 +684,7 @@ async function makePosterCanvas({ primary, secondary, matchRate, mbtiGuess }) {
 
   ctx.fillStyle = "#4A3113";
   ctx.font = "800 66px -apple-system, 'PingFang SC', sans-serif";
-  wrapText(ctx, `你是 ${primary.name}`, 112, 712, 856, 82);
+  wrapText(ctx, secondary ? `你是 ${primary.name}` : primary.name, 112, 712, 856, 82);
   ctx.font = "700 48px -apple-system, 'PingFang SC', sans-serif";
   wrapText(ctx, primary.title, 112, 806, 856, 60);
 
@@ -640,28 +697,28 @@ async function makePosterCanvas({ primary, secondary, matchRate, mbtiGuess }) {
   ctx.fill();
   ctx.fillStyle = "#4A3113";
   ctx.font = "700 34px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText("为什么像", 148, 1076);
+  ctx.fillText(secondary ? "为什么像" : "角色特点", 148, 1076);
   ctx.font = "500 30px -apple-system, 'PingFang SC', sans-serif";
   wrapText(ctx, `1. ${(primary.evidence && primary.evidence[0]) || ""}`, 148, 1140, 780, 42);
   wrapText(ctx, `2. ${(primary.evidence && primary.evidence[1]) || ""}`, 148, 1218, 780, 42);
   wrapText(ctx, `3. ${(primary.evidence && primary.evidence[2]) || ""}`, 148, 1296, 780, 42);
 
   ctx.fillStyle = "#FFF7ED";
-  roundRect(ctx, 108, 1348, 414, 192, 36);
-  roundRect(ctx, 558, 1348, 414, 192, 36);
+  roundRect(ctx, 108, 1348, secondary ? 414 : 864, 192, 36);
+  if (secondary) roundRect(ctx, 558, 1348, 414, 192, 36);
   ctx.fill();
   ctx.fillStyle = "#7E6143";
   ctx.font = "600 24px -apple-system, 'PingFang SC', sans-serif";
   ctx.fillText("群聊职位", 144, 1406);
-  ctx.fillText("副结果卡", 594, 1406);
+  if (secondary) ctx.fillText("副结果卡", 594, 1406);
   ctx.fillStyle = "#40280F";
   ctx.font = "700 32px -apple-system, 'PingFang SC', sans-serif";
   wrapText(ctx, primary.groupRole, 144, 1460, 342, 40);
-  wrapText(ctx, `${secondary.name} · ${secondary.typeCode}`, 594, 1460, 342, 40);
+  if (secondary) wrapText(ctx, `${secondary.name} · ${secondary.typeCode}`, 594, 1460, 342, 40);
 
   ctx.fillStyle = "#7E6143";
   ctx.font = "500 28px -apple-system, 'PingFang SC', sans-serif";
-  wrapText(ctx, `测出来了，我这次抽到的是 ${primary.name}。`, 112, 1616, 856, 40);
+  wrapText(ctx, secondary ? `测出来了，我这次抽到的是 ${primary.name}。` : `好友分享的角色卡 · ${primary.name}`, 112, 1616, 856, 40);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(b => b ? resolve(b) : reject(new Error("canvas toBlob failed")), "image/png");
@@ -673,7 +730,7 @@ function loadImage(src) {
   if (!src) return Promise.reject(new Error("empty image src"));
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.crossOrigin = "anonymous";
+    img.referrerPolicy = "no-referrer";
     img.onload = () => resolve(img);
     img.onerror = reject;
     img.src = src;
@@ -728,87 +785,116 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 /* ===== state persistence ===== */
+function forgetSaved() {
+  try {
+    for (const key of [STORAGE_KEY, ...LEGACY_STORAGE_KEYS]) localStorage.removeItem(key);
+  } catch {}
+}
+
 function saveState() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      version: 2,
-      currentQuestion: state.currentQuestion,
-      answers: state.answers,
-      scores: state.scores
-    }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({version: 3, bank: questionBank, answers: state.answers}));
   } catch {}
+}
+
+function updateResume() {
+  const count = state.answers.length;
+  heroResume.hidden = !count || count === totalQuestions;
+  resumeCount.textContent = String(count);
+  updateDetailCTA();
+}
+
+function validAnswers(answers) {
+  return Array.isArray(answers) && answers.length <= totalQuestions &&
+    answers.every((value, i) => Number.isInteger(value) && value >= 0 && value < questions[i].answers.length);
 }
 
 function restoreState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      localStorage.removeItem("chti-state-v1");
-      showScreen(screenHome);
-      return;
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (saved.version !== 3 || saved.bank !== questionBank || !validAnswers(saved.answers)) {
+        throw new Error("Stale or invalid answers");
+      }
+      state.answers = saved.answers;
+      state.scores = scoreAnswers(state.answers);
+    } else if (questionBank === LEGACY_V2_BANK) {
+      // v2 never persisted a bank fingerprint. Only this known release can adopt
+      // old answer indices; rebuild scores and progress from current questions.
+      const old = JSON.parse(localStorage.getItem("chti-state-v2") || "null");
+      if (old?.version === 2 && validAnswers(old.answers)) {
+        state.answers = old.answers;
+        state.scores = scoreAnswers(state.answers);
+        saveState();
+      }
     }
-    const saved = JSON.parse(raw);
-    if (saved.version !== 2) throw new Error("stale schema");
-    state.currentQuestion = saved.currentQuestion ?? 0;
-    state.answers = saved.answers ?? [];
-    state.scores = { ...emptyScores(), ...(saved.scores || {}) };
-
-    if (state.answers.length >= totalQuestions) {
-      computeAndShow();
-      showScreen(screenResult);
-      return;
-    }
-    if (state.answers.length > 0) {
-      heroResume.hidden = false;
-      resumeCount.textContent = state.answers.length;
-    }
+    for (const key of LEGACY_STORAGE_KEYS) localStorage.removeItem(key);
   } catch {
-    localStorage.removeItem(STORAGE_KEY);
+    forgetSaved();
   }
-  showScreen(screenHome);
+  updateResume();
 }
 
-function resetAll() {
-  state.currentQuestion = 0;
+function startFresh() {
+  if (!ready) return;
+  sharedCode = "";
+  hashReturnScreen = null;
+  forgetSaved();
   state.answers = [];
   state.scores = emptyScores();
-  localStorage.removeItem(STORAGE_KEY);
-  localStorage.removeItem("chti-state-v1");
+  clearPoster();
   latestResult = null;
   copyFeedback.textContent = "";
   document.title = "CHTI · 测你像哪个 Chiikawa 角色";
-  history.replaceState({}, "", HOME_PATH);
+  try { history.replaceState(null, "", HOME_PATH); } catch {}
   restartTop.hidden = true;
-  updateDetailCTA();
-  showScreen(screenHome);
+  updateResume();
+  onStart();
 }
 
 function handleHash() {
-  const hash = location.hash;
-  if (!hash || !hash.startsWith("#share/")) return;
-
-  const code = hash.replace("#share/", "").replace(/\/+$/, "");
-  const primary = characters.find(c => c.code === code);
-  if (!primary) return;
-
-  if (state.answers.length < totalQuestions) {
-    showSharePreview(primary);
-    return;
+  const match = /^#share\/([A-Z0-9]{4})\/?$/.exec(location.hash);
+  if (!match) return false;
+  const primary = characters.find(c => c.code === match[1]);
+  if (!primary) return false;
+  if (sharedCode === primary.code) return true;
+  if (!sharedCode) {
+    hashReturnScreen = [screenHome, screenQuiz, screenDetail, screenResult]
+      .find(screen => screen.classList.contains("active")) || screenHome;
   }
+  sharedCode = primary.code;
+  showSharePreview(primary);
+  return true;
+}
 
-  computeAndShow();
-  showScreen(screenResult);
+function onHashChange() {
+  if (!ready || handleHash() || !sharedCode) return;
+  const target = hashReturnScreen;
+  sharedCode = "";
+  hashReturnScreen = null;
+  clearPoster();
+  latestResult = null;
+  document.title = "CHTI · 测你像哪个 Chiikawa 角色";
+  restartTop.hidden = true;
+  updateResume();
+  if (target === screenDetail) showScreen(screenDetail);
+  else if (state.answers.length === totalQuestions) showPersonalResult();
+  else if (target === screenQuiz) onStart();
+  else showScreen(screenHome);
 }
 
 function showSharePreview(primary) {
+  createResultView();
+  evidenceTitle.textContent = "角色特点";
   const mbtiGuess = primary.mbti || "????";
   const styleTags = [];
   const shareUrl = `${location.origin}/share/${encodeURIComponent(primary.code)}/`;
 
-  latestResult = { primary, secondary: characters[1] || primary, matchRate: 0, mbtiGuess, styleTags, shareUrl };
-  document.title = `我是 ${primary.name} | CHTI`;
-  updateMetaTags(primary, shareUrl);
-  history.replaceState({}, "", `#share/${primary.code}`);
+  latestResult = {primary, secondary: null, matchRate: null, mbtiGuess, styleTags, shareUrl};
+  document.title = `${primary.name}的分享角色卡 | CHTI`;
+  restartButton.textContent = "我也测测";
+  restartButton.setAttribute("aria-label", "我也测测");
 
   const color = safeColor(primary.color, "#FFD0A0");
   resultCard.style.background = `linear-gradient(160deg, ${color}, #FFF6E5 70%, #FFF)`;
@@ -860,7 +946,8 @@ function showSharePreview(primary) {
   traitSignature.textContent = d.signature || "";
   traitEnergy.textContent = d.energyLevel || "";
   traitStress.textContent = d.stressBehavior || "";
-  renderDeputy(characters[1] || primary);
+  deputyCard.replaceChildren();
+  deputyCard.hidden = true;
 
   shareCopy.value =
     `好友分享来了一个 ${primary.name} 的结果卡。\n` +

@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { execFileSync } = require('node:child_process');
+const { stampRelease, commitTimestamp } = require('../sync-release-meta');
+const { assignPolicy } = require('./site-policy');
+
+const root = path.resolve(__dirname, '..');
+const out = path.join(root, 'dist');
+const stage = fs.mkdtempSync(path.join(root, '.site-stage-'));
+const rootFiles = [
+  'index.html', '404.html', 'CNAME', 'robots.txt', 'app.js', 'analytics.js',
+  'scoring-core.js', 'styles.css', 'quiz-questions.json', 'quiz-characters.json',
+  'image-map.json', 'og-cover.png', '094efadee5c4d5bc0d0b8a928ec436ff.txt'
+];
+
+function git(args) {
+  return execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+}
+
+function list(dir, prefix = '') {
+  return fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
+    .flatMap(entry => {
+      const absolute = path.join(dir, entry.name);
+      const relative = prefix + entry.name;
+      if (entry.isDirectory()) return list(absolute, relative + '/');
+      if (entry.isFile()) return [relative];
+      throw new Error('Unexpected artifact entry: ' + relative);
+    });
+}
+
+function audit(page, html) {
+  if (/\son[a-z]+\s*=/i.test(html)) throw new Error('Inline event handler: ' + page);
+  for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    const attrs = match[1];
+    if (/\btype="application\/ld\+json"/i.test(attrs)) JSON.parse(match[2]);
+    else if (!/\bsrc="\/?[a-z0-9-]+\.js"/i.test(attrs) || match[2].trim()) {
+      throw new Error('Unexpected executable script: ' + page);
+    }
+  }
+  const origin = 'https://chika.hackx64.eu.org';
+  const pathName = page.endsWith('/index.html') ? '/' + page.slice(0, -'index.html'.length) : '/' + page;
+  for (const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+    const target = new URL(match[1], origin + pathName);
+    if (target.origin !== origin) continue;
+    const name = decodeURIComponent(target.pathname);
+    const resolved = path.resolve(stage, '.' + name);
+    if (resolved !== stage && !resolved.startsWith(stage + path.sep)) throw new Error('Invalid link in ' + page);
+    const file = name.endsWith('/') ? path.join(resolved, 'index.html') : resolved;
+    if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
+      throw new Error('Missing local link in ' + page + ': ' + name);
+    }
+  }
+}
+
+try {
+  for (const f of rootFiles) fs.copyFileSync(path.join(root, f), path.join(stage, f));
+  const map = require('../image-map.json');
+  for (const f of new Set(Object.values(map))) {
+    if (typeof f !== 'string' || !f.startsWith('images/') ||
+        f.split('/').some(part => !part || part === '.' || part === '..')) throw new Error('Invalid image asset');
+    const from = path.join(root, f);
+    if (!fs.lstatSync(from).isFile()) throw new Error('Invalid image file: ' + f);
+    const to = path.join(stage, f);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.copyFileSync(from, to);
+  }
+
+  for (const f of ['build-char-pages.js', 'build-social-images.js']) {
+    execFileSync(process.execPath, [f], { cwd: root, env: { ...process.env, CHTI_OUTPUT_DIR: stage }, stdio: 'inherit' });
+  }
+
+  const files = list(stage);
+  for (const f of files.filter(f => f.endsWith('.html'))) {
+    const p = path.join(stage, f);
+    let html = fs.readFileSync(p, 'utf8');
+    if (f === 'index.html') html = stampRelease(html, commitTimestamp());
+    audit(f, html);
+    fs.writeFileSync(p, assignPolicy(html));
+  }
+  const checksums = Object.fromEntries(files.map(f => [
+    f, crypto.createHash('sha256').update(fs.readFileSync(path.join(stage, f))).digest('hex')
+  ]));
+  const commit = git(['rev-parse', 'HEAD']);
+  fs.writeFileSync(path.join(stage, 'build-info.json'), JSON.stringify({ commit, files: checksums }, null, 2) + '\n');
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.renameSync(stage, out);
+  console.log('Packaged ' + files.length + ' verified files for ' + commit);
+} finally {
+  fs.rmSync(stage, { recursive: true, force: true });
+}

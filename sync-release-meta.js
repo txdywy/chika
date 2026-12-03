@@ -1,63 +1,34 @@
 #!/usr/bin/env node
+'use strict';
 
-const fs = require('fs');
-const path = require('path');
-const { execFileSync } = require('child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 
-const INDEX_PATH = path.join(__dirname, 'index.html');
-
-function pad(num) {
-  return String(num).padStart(2, '0');
+function stampRelease(source, timestamp) {
+  const utcTime = new Date(timestamp);
+  if (!Number.isFinite(utcTime.getTime())) throw new Error('Invalid release timestamp');
+  const [date, time] = new Date(utcTime.getTime() + 8 * 60 * 60 * 1000).toISOString().split('T');
+  const hm = time.slice(0, 5);
+  const version = 'v' + date.replace(/-/g, '.') + '.' + hm.replace(':', '');
+  const datetime = date + 'T' + time.slice(0, 8) + '+08:00';
+  const versionBlock = /(<strong id="releaseVersion">).*?(<\/strong>)/;
+  const dateBlock = /(<time id="releasePublished" datetime=")[^"]*(">).*?(<\/time>)/;
+  if (!versionBlock.test(source) || !dateBlock.test(source)) throw new Error('Missing release metadata markup');
+  return source
+    .replace(versionBlock, (_all, begin, close) => begin + version + close)
+    .replace(dateBlock, (_all, begin, quote, close) => begin + datetime + quote + date + ' ' + hm + '（中国时间）' + close);
 }
 
-function getLatestCommitInfo() {
-  const output = execFileSync('git', ['log', '-1', '--format=%H%n%ci'], {
-    cwd: __dirname,
-    encoding: 'utf8'
-  }).trim().split('\n');
-
-  const [hash, commitTime] = output;
-  const match = commitTime.match(
-    /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})(?::\d{2})? ([+-]\d{4})$/
-  );
-
-  if (!match) {
-    throw new Error(`Unexpected commit time format: ${commitTime}`);
-  }
-
-  const [, year, month, day, hour, minute, offset] = match;
-  const version = `v${year}.${month}.${day}.${hour}${minute}`;
-  const publishedText = `${year}-${month}-${day} ${hour}:${minute}（中国时间）`;
-  const isoText = `${year}-${month}-${day}T${hour}:${minute}:00${offset.slice(0, 3)}:${offset.slice(3)}`;
-
-  return {
-    hash,
-    version,
-    publishedText,
-    isoText
-  };
+function commitTimestamp() {
+  return execFileSync('git', ['log', '-1', '--format=%cI'], { cwd: __dirname, encoding: 'utf8' }).trim();
 }
 
-function syncIndexReleaseMeta() {
-  const { version, publishedText, isoText } = getLatestCommitInfo();
-  const source = fs.readFileSync(INDEX_PATH, 'utf8');
-
-  const next = source
-    .replace(
-      /(<strong id="releaseVersion">)(.*?)(<\/strong>)/,
-      `$1${version}$3`
-    )
-    .replace(
-      /(<time id="releasePublished" datetime=")(.*?)(">)(.*?)(<\/time>)/,
-      `$1${isoText}$3${publishedText}$5`
-    );
-
-  if (next === source) {
-    throw new Error('Failed to update release metadata block in index.html');
-  }
-
-  fs.writeFileSync(INDEX_PATH, next);
-  console.log(`Updated homepage release meta: ${version} / ${publishedText}`);
+if (require.main === module) {
+  const file = path.join(__dirname, 'index.html');
+  const source = fs.readFileSync(file, 'utf8');
+  const next = stampRelease(source, commitTimestamp());
+  if (next !== source) fs.writeFileSync(file, next);
 }
 
-syncIndexReleaseMeta();
+module.exports = { stampRelease, commitTimestamp };

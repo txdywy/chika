@@ -1,7 +1,5 @@
 /* ===== CHTI Chiikawa Kawaii Edition ===== */
 
-@import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap');
-
 :root {
   /* palette — Chiikawa macaron world */
   --bg: #FFF8F0;
@@ -55,7 +53,7 @@
 html { font-size: 16px; -webkit-text-size-adjust: 100%; }
 
 body {
-  font-family: 'ZCOOL KuaiLe', 'Noto Sans SC', -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   color: var(--text);
   background:
     radial-gradient(120% 50% at 10% 15%, rgba(255, 182, 193, 0.5), transparent),
@@ -1192,4 +1190,17 @@ nav[aria-label="breadcrumb"] a {
   .detail-hero { grid-template-columns: 120px 1fr; gap: 26px; }
   .detail-hero-img { width: 120px; height: 120px; }
   .detail-hero-name { font-size: 34px; }
+}
+
+/* Quiz accessibility and persistent poster preview */
+[hidden] { display: none !important; }
+.character-art { width: 100%; height: 100%; object-fit: contain; }
+.character-fallback { font-size: var(--character-fallback-size, 1.5rem); font-weight: 800; color: #8B6D4E; }
+.poster-output { margin-top: 1rem; }
+.poster-output img { display: block; width: min(100%, 28rem); height: auto; margin: 0 auto 1rem; border-radius: 16px; -webkit-touch-callout: default; user-select: auto; }
+.poster-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem; }
+.poster-actions a { display: inline-flex; align-items: center; text-decoration: none; }
+.poster-actions :focus-visible, .poster-output img:focus-visible, .answer-btn:focus-visible, .screen h2:focus-visible { outline: 3px solid #6650a0; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

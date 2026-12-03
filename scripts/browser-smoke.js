@@ -1,0 +1,191 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const dist = path.resolve(__dirname, '..', 'dist');
+const types = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png', '.jpeg': 'image/jpeg', '.jpg': 'image/jpeg', '.webp': 'image/webp'
+};
+const prod = 'https://chika.hackx64.eu.org';
+const live = process.argv.includes('--live');
+
+async function main() {
+  let base = prod;
+  let server;
+  if (!live) {
+    server = http.createServer((req, res) => {
+      const route = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+      const file = path.resolve(dist, '.' + route, route.endsWith('/') ? 'index.html' : '');
+      if (!file.startsWith(dist + path.sep) || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
+        res.writeHead(404).end('Not found');
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
+      fs.createReadStream(file).pipe(res);
+    });
+    await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
+    base = 'http://127.0.0.1:' + server.address().port;
+  }
+  let browser;
+  try {
+    browser = await chromium.launch({ executablePath: process.env.CHTI_CHROMIUM || undefined });
+    const passes = [];
+    async function context({ prepare, userAgent } = {}) {
+      const page = await browser.newPage({
+        viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+        reducedMotion: 'reduce', acceptDownloads: true, userAgent
+      });
+      page.setDefaultTimeout(9000);
+      const errors = [];
+      const violations = [];
+      const attemptedExternal = [];
+      page.on('pageerror', e => errors.push(e.message));
+      page.on('console', m => {
+        if (/violates the following Content Security Policy/i.test(m.text())) violations.push(m.text());
+      });
+      let failQuestions = 0;
+      if (prepare) await page.addInitScript(prepare);
+      await page.route('**/*', async route => {
+        const request = new URL(route.request().url());
+        if (request.origin !== base) {
+          attemptedExternal.push(request.hostname);
+          return route.abort();
+        }
+        if (request.pathname === '/quiz-questions.json' && failQuestions > 0) {
+          failQuestions--;
+          return route.abort();
+        }
+        return route.continue();
+      });
+      return { page, errors, violations, attemptedExternal, failOnce: () => failQuestions++ };
+    }
+    const press = (p, id) => p.locator('#' + id).click();
+    async function progress(p, i) {
+      await p.locator('#progressCount').filter({ hasText: new RegExp('第\\s*' + i + '\\s*/') }).waitFor();
+    }
+    async function startPage(p) {
+      assert.equal((await p.goto(base)).status(), 200);
+      await p.locator('#rosterGrid .roster-item').first().waitFor({ state: 'attached' });
+    }
+    async function answer(p, from, to) {
+      for (let i = from; i <= to; i++) {
+        await progress(p, i);
+        await p.locator('.answer-btn').first().click();
+      }
+    }
+
+    const { page: p, errors, violations, attemptedExternal } = await context();
+    await startPage(p);
+    assert.equal(await p.locator('#heroResume').isVisible(), false);
+    await press(p, 'startButton');
+    assert.equal(await p.locator('#backBtn').isVisible(), false);
+    await answer(p, 1, 2);
+    await progress(p, 3);
+    await p.reload();
+    await p.locator('#heroResume').waitFor();
+    assert.equal((await p.locator('#resumeCount').textContent()).trim(), '2');
+    await press(p, 'resumeContinue');
+    await progress(p, 3);
+    await p.evaluate(() => {
+      const old = document.querySelectorAll('.answer-btn')[1];
+      document.querySelector('#backBtn').click();
+      old.click();
+    });
+    await progress(p, 2);
+    await answer(p, 2, 28);
+    await p.locator('#screenResult.active .result-name').waitFor();
+    const own = (await p.locator('.result-name').first().textContent()).trim();
+    assert.match(own, /营业超人/);
+    assert.equal(new URL(p.url()).hash, '');
+    passes.push('fresh attempt, resume, previous question and a full 28-answer result');
+    await press(p, 'downloadButton');
+    await p.locator('#posterImage[src^="blob:"]').waitFor();
+    const [download] = await Promise.all([p.waitForEvent('download'), press(p, 'posterDownload')]);
+    assert.match(download.suggestedFilename(), /^chti-[a-z]+\.png$/);
+    assert.equal(await download.failure(), null);
+    passes.push('completed quiz generates a PNG preview and downloads as a real file');
+    const requested = own.includes('兔兔') ? 'CHII' : 'USAG';
+    const expected = requested === 'CHII' ? '吉伊卡哇' : '兔兔';
+    await p.goto(base + '/#share/' + requested);
+    await p.locator('.result-name').filter({ hasText: expected }).waitFor();
+    assert.equal(await p.locator('#deputyCard').isVisible(), false);
+    passes.push('incoming friend preview is independent of the saved quiz');
+    assert.equal((await p.goto(base + '/share/' + requested + '/')).status(), 200);
+    await p.getByRole('link', { name: '我也测测' }).click();
+    await p.locator('#screenQuiz.active').waitFor();
+    await progress(p, 1);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(violations, []);
+    assert.ok(attemptedExternal.every(h => ['hm.baidu.com', 'www.googletagmanager.com'].includes(h)), attemptedExternal.join(', '));
+    passes.push('static sharing CTA starts a new quiz and page code satisfies CSP');
+
+    const retry = await context();
+    retry.failOnce();
+    await retry.page.goto(base);
+    await retry.page.locator('#screenError.active').waitFor();
+    await press(retry.page, 'errorRetry');
+    await retry.page.locator('#screenHome.active').waitFor();
+    await press(retry.page, 'startButton');
+    await progress(retry.page, 1);
+    assert.deepEqual(retry.errors, []);
+    passes.push('a transient resource failure can be retried');
+
+    const denied = await context({ prepare: () => {
+      for (const key of ['getItem', 'setItem', 'removeItem']) {
+        Object.defineProperty(Storage.prototype, key, { value() { throw new DOMException('Storage denied', 'SecurityError'); } });
+      }
+    } });
+    await startPage(denied.page);
+    await press(denied.page, 'startButton');
+    await answer(denied.page, 1, 1);
+    await progress(denied.page, 2);
+    assert.deepEqual(denied.errors, []);
+    passes.push('quiz works when local storage is disabled');
+
+    const migration = await context({ prepare: () => {
+      localStorage.setItem('chti-state-v2', JSON.stringify({
+        version: 2, answers: [0, 1], currentQuestion: 900, scores: { ei: 1000 }
+      }));
+    } });
+    await startPage(migration.page);
+    await migration.page.locator('#heroResume').waitFor();
+    assert.equal((await migration.page.locator('#resumeCount').textContent()).trim(), '2');
+    await press(migration.page, 'resumeContinue');
+    await progress(migration.page, 3);
+    assert.equal(await migration.page.evaluate(() => localStorage.getItem('chti-state-v2')), null);
+    assert.deepEqual(migration.errors, []);
+    passes.push('valid pre-release answers are migrated without old state counters or scores');
+
+    const native = await context({ prepare: () => {
+      Object.defineProperty(navigator, 'canShare', { value: () => true });
+      Object.defineProperty(navigator, 'share', { value: () => Promise.reject(new DOMException('Unavailable', 'NotAllowedError')) });
+    } });
+    await native.page.goto(base + '/#share/USAG');
+    await native.page.locator('#screenResult.active .result-name').waitFor();
+    await press(native.page, 'downloadButton');
+    await native.page.locator('#posterOutput:not([hidden])').waitFor();
+    await press(native.page, 'posterShare');
+    await native.page.locator('#copyFeedback').filter({ hasText: /请下载/ }).waitFor();
+    assert.ok(await native.page.locator('#posterDownload').isVisible());
+    const wx = await context({ userAgent: 'Mozilla/5.0 iPhone MicroMessenger/8.0' });
+    await wx.page.goto(base + '/#share/USAG');
+    await wx.page.locator('#screenResult.active .result-name').waitFor();
+    await press(wx.page, 'downloadButton');
+    await wx.page.locator('#posterImage[src^="data:image/png"]').waitFor();
+    assert.equal(await wx.page.locator('#posterShare').isVisible(), false);
+    assert.deepEqual(wx.errors, []);
+    passes.push('denied native sharing preserves download; simulated WeChat shows a PNG to save');
+
+    console.log(JSON.stringify({ live, passed: passes }, null, 2));
+  } finally {
+    if (browser) await browser.close();
+    if (server) server.close();
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });
