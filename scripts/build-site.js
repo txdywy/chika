@@ -11,7 +11,8 @@ const { assignPolicy } = require('./site-policy');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'dist');
 const stage = fs.mkdtempSync(path.join(root, '.site-stage-'));
-const data = ['quiz-questions.json', 'quiz-characters.json', 'image-map.json', 'image-cutouts.json'];
+const stickerManifest = 'quiz-stickers-v1.json';
+const data = ['quiz-questions.json', 'quiz-characters.json', 'image-map.json', 'image-cutouts.json', stickerManifest];
 const rootFiles = [
   'index.html', '404.html', 'CNAME', 'robots.txt', 'app.js', 'analytics.js',
   'scoring-core.js', 'styles.css', 'quiz-art.js', 'quiz-art.css', 'og-cover.png', '094efadee5c4d5bc0d0b8a928ec436ff.txt',
@@ -86,6 +87,25 @@ try {
   for (const f of rootFiles) fs.copyFileSync(path.join(root, f), path.join(stage, f));
   fs.mkdirSync(path.dirname(path.join(stage, assetPreview)), { recursive: true });
   fs.copyFileSync(path.join(root, assetPreview), path.join(stage, assetPreview));
+  const rawStickers = JSON.parse(fs.readFileSync(path.join(root, stickerManifest), 'utf8'));
+  const stickers = require('../quiz-art').normalizeStickerManifest(rawStickers);
+  if (rawStickers?.version !== 1 || !Array.isArray(rawStickers.stickers) || stickers.length !== rawStickers.stickers.length) {
+    throw new Error('Invalid, repeated or over-limit quiz sticker manifest entries');
+  }
+  const stickerDigests = new Set();
+  for (const {image} of stickers) {
+    const from = imagePath(root, image);
+    if (!fs.lstatSync(from).isFile()) throw new Error('Invalid quiz sticker file: ' + image);
+    const bytes = fs.readFileSync(from);
+    if (bytes.length < 16 || bytes.length > 240 * 1024 ||
+        bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.toString('ascii', 8, 12) !== 'WEBP') {
+      throw new Error('Quiz sticker is not a size-bounded WebP: ' + image);
+    }
+    const sha = crypto.createHash('sha256').update(bytes).digest('hex');
+    if (stickerDigests.has(sha)) throw new Error('Quiz sticker duplicates an existing file: ' + image);
+    stickerDigests.add(sha);
+    copyImage(from, imagePath(stage, image));
+  }
   const map = require('../image-map.json');
   const canonical = new Set(Object.values(map));
   for (const name of canonical) copyImage(imagePath(root, name), imagePath(stage, name));

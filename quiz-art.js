@@ -37,6 +37,48 @@
     return islandChapters[Math.floor(position * islandChapters.length / length)];
   }
 
+  const MAX_STICKERS = 96;
+  const ART_PLAN_VERSION = 1;
+  const stickerPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  const rolePattern = /^[A-Z0-9]{4}$/;
+
+  function stickerPath(id) {
+    return typeof id === "string" && id.length <= 56 && stickerPattern.test(id)
+      ? `images/quiz-stickers/${id}.webp` : "";
+  }
+
+  function normalizeStickerManifest(manifest) {
+    if (manifest?.version !== ART_PLAN_VERSION || !Array.isArray(manifest.stickers) ||
+        manifest.stickers.length > MAX_STICKERS) return [];
+    const ids = new Set();
+    const out = [];
+    for (const entry of manifest.stickers) {
+      const image = stickerPath(entry?.id);
+      if (!image || image !== entry.image || ids.has(entry.id)) continue;
+      ids.add(entry.id);
+      out.push({id: entry.id, image});
+    }
+    return out;
+  }
+
+  function seededRandom(seed) {
+    let rng = seed >>> 0;
+    return () => {
+      rng = (rng + 0x6d2b79f5) >>> 0;
+      let value = Math.imul(rng ^ (rng >>> 15), rng | 1);
+      value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffle(deck, random) {
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    return deck;
+  }
+
   function createArtSequence(characters, count, seed) {
     const seen = new Set();
     const source = characters.filter(character => {
@@ -45,28 +87,44 @@
       return true;
     });
     if (!source.length) return [];
-    let rng = seed >>> 0;
-    function random() {
-      rng = (rng + 0x6d2b79f5) >>> 0;
-      let value = Math.imul(rng ^ (rng >>> 15), rng | 1);
-      value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-    }
+    const random = seededRandom(seed);
     const sequence = [];
     while (sequence.length < count) {
-      const deck = source.slice();
-      for (let i = deck.length - 1; i > 0; i--) {
-        const j = Math.floor(random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
-      }
+      const deck = shuffle(source.slice(), random);
       if (deck.length > 1 && sequence[sequence.length - 1] === deck[0]) {
-        // Select a different first card without discarding or duplicating any.
         const i = 1 + Math.floor(random() * (deck.length - 1));
-        [deck[0], deck[i]] = [deck[i], deck[0]];
+        [deck[i], deck[0]] = [deck[0], deck[i]];
       }
       sequence.push(...deck);
     }
     return sequence.slice(0, count);
   }
-  return {createArtSequence, getQuestionScene, getIslandChapter};
+
+  function createStickerPlan(stickers, roleSequence, count, seed, previousFirst = "") {
+    const random = seededRandom(seed ^ 0x4b7a70be);
+    const curated = shuffle(stickers.map(slot => "s:" + slot.id), random).slice(0, count);
+    const roleSlots = roleSequence.slice(0, count - curated.length).map(role => "r:" + role.code);
+    const ids = curated.length ? shuffle(curated.concat(roleSlots), random) : roleSlots;
+    if (ids.length > 1 && ids[0] === previousFirst) {
+      const next = ids.findIndex(id => id !== previousFirst);
+      if (next > 0) [ids[0], ids[next]] = [ids[next], ids[0]];
+    }
+    return {version: ART_PLAN_VERSION, ids};
+  }
+
+  function restoreStickerPlan(value, count, characters) {
+    if (value?.version !== ART_PLAN_VERSION || !Array.isArray(value.ids) || value.ids.length !== count) return null;
+    const roles = new Set(characters.map(c => c.code));
+    const stickers = new Set();
+    for (const id of value.ids) {
+      if (typeof id !== "string") return null;
+      const key = id.slice(2);
+      if (id.startsWith("r:") && rolePattern.test(key) && roles.has(key)) continue;
+      if (!id.startsWith("s:") || !stickerPath(key) || stickers.has(key)) return null;
+      stickers.add(key);
+    }
+    return {version: ART_PLAN_VERSION, ids: value.ids.slice()};
+  }
+
+  return {createArtSequence, getQuestionScene, getIslandChapter, stickerPath, normalizeStickerManifest, createStickerPlan, restoreStickerPlan, MAX_STICKERS};
 });

@@ -60,6 +60,10 @@ let ready = false;
 let questionBank = "";
 let quizArtSeed = Math.floor(Math.random() * 4294967296);
 let quizArtSequence = [];
+let quizArtPlan = null;
+let previousQuizArtFirst = "";
+let stickerInventory = [];
+let stickerRequest = null;
 let posterAsset = null;
 let posterEpoch = 0;
 let sharedCode = "";
@@ -269,6 +273,7 @@ function init() {
 async function loadAndOpen() {
   if (loading || ready) return;
   loading = true;
+  void loadStickerInventory();
   startButton.disabled = errorRetry.disabled = true;
   try {
     await loadData();
@@ -303,6 +308,19 @@ function bankSignature(list) {
   return `${list.length}:${(value >>> 0).toString(16)}`;
 }
 
+// Optional sticker data never prevents starting or retrying the quiz.
+function loadStickerInventory() {
+  if (stickerRequest || !window.QuizArt) return stickerRequest;
+  const controller = new AbortController();
+  const deadline = setTimeout(() => controller.abort(), 3500);
+  stickerRequest = fetch("quiz-stickers-v1.json", {signal: controller.signal})
+    .then(response => response.ok ? response.json() : null)
+    .then(manifest => { stickerInventory = window.QuizArt.normalizeStickerManifest(manifest); })
+    .catch(() => {})
+    .finally(() => { clearTimeout(deadline); stickerRequest = null; });
+  return stickerRequest;
+}
+
 async function loadData() {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
@@ -332,7 +350,8 @@ async function loadData() {
     characters = cData.characters.map(c => ({
       ...c,
       typeCode: c.typeCode || c.sbtI,
-      image: safeImagePath(cutouts?.[c.code]) || safeImagePath(imageMap[c.code])
+      image: safeImagePath(cutouts?.[c.code]) || safeImagePath(imageMap[c.code]),
+      originalImage: safeImagePath(imageMap[c.code])
     }));
     heroLength.textContent = `${totalQuestions} 题 · 约 ${Math.max(2, Math.round(totalQuestions * 8 / 60))} 分钟`;
   } finally {
@@ -380,12 +399,22 @@ function onStart() {
     showPersonalResult();
     return;
   }
-  saveState();
   renderQuestion();
+  saveState();
   showScreen(screenQuiz);
 }
 
 /* ===== quiz ===== */
+function ensureQuizArtPlan(art, rolesOnly = false) {
+  if (!quizArtSequence.length) {
+    quizArtSequence = art.createArtSequence(characters, totalQuestions, quizArtSeed);
+  }
+  if (!quizArtPlan) {
+    quizArtPlan = art.createStickerPlan(rolesOnly ? [] : stickerInventory,
+      quizArtSequence, totalQuestions, quizArtSeed, previousQuizArtFirst);
+  }
+}
+
 function renderQuestionArt(index, id) {
   if (!questionArt || !window.QuizArt) return;
   const { scene, source } = window.QuizArt.getQuestionScene(id);
@@ -400,22 +429,40 @@ function renderQuestionArt(index, id) {
     questionSource.removeAttribute("href");
     questionSource.textContent = "";
   }
-  if (!quizArtSequence.length) {
-    quizArtSequence = window.QuizArt.createArtSequence(characters, totalQuestions, quizArtSeed);
-  }
-  const slot = quizArtSequence[index];
-  if (questionArt.dataset.code === slot?.code) return;
+  const art = window.QuizArt;
+  ensureQuizArtPlan(art);
+  const idForSlot = quizArtPlan.ids[index] || "";
+  if (questionArt.dataset.artSlot === idForSlot && questionArt.dataset.artIndex === String(index)) return;
   questionArt.replaceChildren();
-  questionArt.dataset.code = slot?.code || "";
-  if (!slot) return;
-  const image = document.createElement("img");
-  image.alt = "";
-  image.width = 64;
-  image.height = 64;
-  image.decoding = "async";
-  image.addEventListener("error", () => image.remove(), {once: true});
-  image.src = slot.image;
-  questionArt.appendChild(image);
+  questionArt.dataset.artSlot = idForSlot;
+  questionArt.dataset.artIndex = String(index);
+  const role = idForSlot.startsWith("r:") ? characters.find(c => c.code === idForSlot.slice(2)) : quizArtSequence[index];
+  questionArt.dataset.code = role?.code || "";
+  const curated = idForSlot.startsWith("s:") ? safeImagePath(art.stickerPath(idForSlot.slice(2))) : "";
+  const choices = [...new Set([curated, role?.image, role?.originalImage].filter(Boolean))];
+
+  function nextImage() {
+    const src = choices.shift();
+    if (!src) return; // Preserve the scene backdrop instead of showing a broken image.
+    const image = document.createElement("img");
+    image.alt = "";
+    image.width = 64;
+    image.height = 64;
+    image.decoding = "async";
+    let timeout;
+    function fallback() {
+      clearTimeout(timeout);
+      if (image.parentElement !== questionArt) return; // This slot is no longer active.
+      image.remove();
+      nextImage();
+    }
+    image.addEventListener("error", fallback, {once: true});
+    image.addEventListener("load", () => { clearTimeout(timeout); }, {once: true});
+    questionArt.appendChild(image);
+    if (src === curated) timeout = setTimeout(fallback, 2500);
+    image.src = src;
+  }
+  nextImage();
 }
 
 function renderIslandChapter(index) {
@@ -631,6 +678,27 @@ function showPersonalResult() {
   showScreen(screenResult);
 }
 
+function renderTripKeepsake() {
+  const stamp = resultCompanion.querySelector(".island-result-stamp");
+  const cards = quizArtPlan?.ids.filter(id => id.startsWith("s:")) || [];
+  const pick = cards.length ? cards[quizArtSeed % cards.length].slice(2) : "";
+  const src = safeImagePath(window.QuizArt?.stickerPath(pick));
+  if (stamp.dataset.keepsake === pick) return;
+  stamp.dataset.keepsake = pick;
+  stamp.classList.remove("is-custom-keepsake");
+  stamp.replaceChildren();
+  if (!src) return;
+  const image = new Image(42, 42);
+  image.alt = "";
+  image.decoding = "async";
+  image.addEventListener("load", () => {
+    if (stamp.dataset.keepsake !== pick) return;
+    stamp.append(image);
+    stamp.classList.add("is-custom-keepsake");
+  }, {once: true});
+  image.src = src;
+}
+
 function computeAndShow() {
   createResultView();
   try {
@@ -654,6 +722,7 @@ function computeAndShow() {
     resultCard.innerHTML = heroHtml(primary, { eyebrow: "你的角色卡", pre: "你是", name: primary.name, score: matchRate, headingId: "resultName" });
     const companion = renderCompanion(resultCompanion);
     $("#resultCompanionText").textContent = `${COMPANION_NAMES[companion]}陪你答完了 ${totalQuestions} 题。岛上的小伙伴挥挥手，你带回了一张角色卡。`;
+    renderTripKeepsake();
     resultCompanion.hidden = false;
     renderAxes(axes, "你的四维倾向", mbtiGuess);
     renderStyleTags(styleTags);
@@ -1167,7 +1236,8 @@ function forgetSaved() {
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      version: 3, bank: questionBank, answers: state.answers, artSeed: quizArtSeed, companion: selectedCompanion().value
+      version: 3, bank: questionBank, answers: state.answers, artSeed: quizArtSeed, artPlan: quizArtPlan,
+      companion: selectedCompanion().value
     }));
   } catch {}
 }
@@ -1200,6 +1270,11 @@ function restoreState() {
       if (Number.isInteger(saved.artSeed) && saved.artSeed >= 0 && saved.artSeed <= 0xffffffff) {
         quizArtSeed = saved.artSeed;
       }
+      if (window.QuizArt) {
+        quizArtPlan = window.QuizArt.restoreStickerPlan(saved.artPlan, totalQuestions, characters);
+        // Attempts begun before stickers used the original role artwork sequence.
+        if (!quizArtPlan && state.answers.length) ensureQuizArtPlan(window.QuizArt, true);
+      }
       state.scores = scoreAnswers(state.answers);
     } else if (questionBank === LEGACY_V2_BANK) {
       // v2 never persisted a bank fingerprint. Only this known release can adopt
@@ -1225,8 +1300,10 @@ function startFresh() {
   hashReturnScreen = null;
   forgetSaved();
   state.answers = [];
-  quizArtSeed = Math.floor(Math.random() * 4294967296);
+  previousQuizArtFirst = quizArtPlan?.ids[0] || "";
+  quizArtSeed = (quizArtSeed + 1 + Math.floor(Math.random() * 0xffffffff)) >>> 0;
   quizArtSequence = [];
+  quizArtPlan = null;
   state.scores = SC.emptyVector();
   clearPoster();
   latestResult = null;
