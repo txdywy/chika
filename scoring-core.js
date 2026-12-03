@@ -14,8 +14,14 @@
   var AXES = ['ei', 'sn', 'tf', 'jp'];
   var STYLES = ['warmth', 'weirdness', 'showmanship', 'discipline', 'edge', 'softness'];
   var SCORE_KEYS = AXES.concat(STYLES);
-  var PRIMARY_WEIGHT = 0.70;
-  var STYLE_WEIGHT = 0.30;
+  // v5: nearest-prototype matching. Distances are squared and normalized to 0..1;
+  // each character carries a calibrated log-prior so the population spreads evenly.
+  var AXIS_GAIN = 1.6;      // answers are noisy; stretch the measured lean toward the poles
+  var PRIMARY_WEIGHT = 1;   // weight of the four MBTI axes
+  var STYLE_WEIGHT = 2;     // weight of the relative style profile
+  var TAU = 0.1;            // temperature of the likelihood
+  var DISPLAY_OFFSET = 3;   // maps the ranking key to a friendly 0..1 similarity
+  var DISPLAY_SCALE = 1.1;
 
   function emptyVector() {
     var v = {};
@@ -73,58 +79,65 @@
     return 'ENTJ'.indexOf(letter) !== -1 ? 1 : -1;
   }
 
-  function axisSimilarity(character, vector, axisMax) {
+  function profileValue(character, axis) {
+    return (character.profile && character.profile[axis] != null)
+      ? character.profile[axis]
+      : axisPole(axis, character.mbti) * 0.8;
+  }
+
+  function axisDistance(character, vector, axisMax) {
     var sum = 0;
     for (var i = 0; i < AXES.length; i++) {
       var axis = AXES[i];
-      var userValue = normalizeAxisScore(axis, vector, axisMax);
-      var targetPole = axisPole(axis, character.mbti);
-      var directionalMatch = userValue === 0
-        ? 0.5
-        : (Math.sign(userValue) === targetPole ? 1 : 0);
-      var profileValue = (character.profile && character.profile[axis] != null)
-        ? character.profile[axis]
-        : targetPole;
-      var distanceCloseness = 1 - Math.abs(userValue - profileValue) / 2;
-      sum += directionalMatch * 0.7 + distanceCloseness * 0.3;
+      var user = Math.max(-1, Math.min(1, normalizeAxisScore(axis, vector, axisMax) * AXIS_GAIN));
+      var diff = user - profileValue(character, axis);
+      sum += diff * diff;
     }
-    return sum / AXES.length;
+    return sum / (4 * AXES.length);
+  }
+
+  function styleDistance(character, vector, styleMax) {
+    var user = [];
+    var role = [];
+    var userMean = 0;
+    var roleMean = 0;
+    for (var i = 0; i < STYLES.length; i++) {
+      user.push(normalizeStyleScore(STYLES[i], vector, styleMax));
+      role.push((character.styleProfile && character.styleProfile[STYLES[i]]) || 0);
+      userMean += user[i] / STYLES.length;
+      roleMean += role[i] / STYLES.length;
+    }
+    var sum = 0;
+    for (var i = 0; i < STYLES.length; i++) {
+      var diff = (user[i] - userMean) - (role[i] - roleMean);
+      sum += diff * diff;
+    }
+    return sum / STYLES.length;
+  }
+
+  function distance(character, vector, axisMax, styleMax) {
+    var axis = axisDistance(character, vector, axisMax);
+    var style = styleDistance(character, vector, styleMax);
+    return { axis: axis, style: style, total: PRIMARY_WEIGHT * axis + STYLE_WEIGHT * style };
+  }
+
+  // Kept for callers that want 0..1 closeness per part.
+  function axisSimilarity(character, vector, axisMax) {
+    return 1 - axisDistance(character, vector, axisMax);
   }
 
   function styleSimilarity(character, vector, styleMax) {
-    var closenessSum = 0;
-    for (var i = 0; i < STYLES.length; i++) {
-      var style = STYLES[i];
-      var userValue = normalizeStyleScore(style, vector, styleMax);
-      var charValue = (character.styleProfile && character.styleProfile[style]) || 0;
-      closenessSum += 1 - Math.abs(userValue - charValue);
-    }
-
-    // top 2 user styles for alignment
-    var userStyles = [];
-    for (var i = 0; i < STYLES.length; i++) {
-      userStyles.push([STYLES[i], normalizeStyleScore(STYLES[i], vector, styleMax)]);
-    }
-    userStyles.sort(function (a, b) { return b[1] - a[1]; });
-    var top2 = userStyles.slice(0, 2);
-
-    var totalWeight = top2[0][1] + top2[1][1];
-    var alignment = totalWeight > 0
-      ? (top2[0][1] * ((character.styleProfile && character.styleProfile[top2[0][0]]) || 0) +
-         top2[1][1] * ((character.styleProfile && character.styleProfile[top2[1][0]]) || 0)) / totalWeight
-      : 0.5;
-
-    var closenessMean = closenessSum / STYLES.length;
-    return closenessMean * 0.55 + alignment * 0.45;
+    return clamp01(1 - styleDistance(character, vector, styleMax) * 4);
   }
 
   function computeScore(character, vector, axisMax, styleMax) {
-    var primary = axisSimilarity(character, vector, axisMax);
-    var style = styleSimilarity(character, vector, styleMax);
+    var d = distance(character, vector, axisMax, styleMax);
+    var key = -d.total / TAU + (Number(character.calibration) || 0);
     return {
-      score: primary * PRIMARY_WEIGHT + style * STYLE_WEIGHT,
-      primary: primary,
-      style: style
+      key: key,
+      score: 1 / (1 + Math.exp(-(key + DISPLAY_OFFSET) / DISPLAY_SCALE)),
+      primary: 1 - d.axis,
+      style: clamp01(1 - d.style * 4)
     };
   }
 
@@ -134,12 +147,13 @@
       var r = computeScore(characters[i], vector, axisMax, styleMax);
       results.push({
         character: characters[i],
+        key: r.key,
         score: r.score,
         primary: r.primary,
         style: r.style
       });
     }
-    results.sort(function (a, b) { return b.score - a.score; });
+    results.sort(function (a, b) { return b.key - a.key; });
     return results;
   }
 
@@ -165,6 +179,9 @@
     SCORE_KEYS: SCORE_KEYS,
     PRIMARY_WEIGHT: PRIMARY_WEIGHT,
     STYLE_WEIGHT: STYLE_WEIGHT,
+    AXIS_GAIN: AXIS_GAIN,
+    TAU: TAU,
+    distance: distance,
     emptyVector: emptyVector,
     getQuestionMaxima: getQuestionMaxima,
     clamp01: clamp01,

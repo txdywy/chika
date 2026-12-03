@@ -226,6 +226,17 @@ function repeatedMbtiDiversion(iterations = 50000, seed = 99) {
 function main() {
   console.log('=== Quiz Validation ===\n');
 
+  const { recovery } = require('./quiz-sim');
+  const rec = recovery(questions, characters);
+  const weakest = Object.entries(rec.perRole).sort((a, b) => a[1] - b[1]).slice(0, 5);
+  console.log('Character recovery (respondents modelled on each character)');
+  console.log(JSON.stringify({ top1: Number(rec.top1.toFixed(3)), top3: Number(rec.top3.toFixed(3)), weakest }, null, 2));
+  console.log('');
+  if (rec.top1 < 0.65 || rec.top3 < 0.92) {
+    console.error('Recovery below threshold (top1 >= 0.65, top3 >= 0.92)');
+    process.exitCode = 1;
+  }
+
   console.log('Split-half reliability');
   console.log(JSON.stringify(splitHalfReliability(), null, 2));
   console.log('');

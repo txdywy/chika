@@ -18,7 +18,8 @@ test('release metadata reports Beijing time and can be generated twice', () => {
 });
 
 test('quiz question IDs, answer scores and character profiles are valid', () => {
-  assert.equal(questions.length, 28);
+  assert.equal(questions.length, 24);
+  for (const axis of SC.AXES) assert.equal(questions.filter(q => q.axis === axis).length, 5, axis);
   assert.equal(characters.length, 22);
   const allKeys = new Set(SC.SCORE_KEYS);
   const ids = new Set();
@@ -34,7 +35,13 @@ test('quiz question IDs, answer scores and character profiles are valid', () => 
         if (SC.STYLES.includes(key)) assert.ok(value >= 0);
       }
     }
+    if (SC.AXES.includes(question.axis)) {
+      const poles = question.answers.map(answer => answer.scores[question.axis]).sort((a, b) => a - b);
+      assert.deepEqual(poles, [-2, -1, 1, 2], 'balanced poles in question ' + question.id);
+    }
   }
+  const strongestFirst = questions.filter(q => SC.AXES.includes(q.axis) && q.answers[0].scores[q.axis] === 2).length;
+  assert.ok(strongestFirst < 10, 'answer order must be mixed');
   const codes = new Set();
   for (const character of characters) {
     const code = character.code;
@@ -59,6 +66,29 @@ test('all-first answers rank every role with finite descending scores', () => {
   const { axisMax, styleMax } = SC.getQuestionMaxima(questions);
   const ranked = SC.rankCharacters(characters, vector, axisMax, styleMax);
   assert.equal(ranked.length, characters.length);
-  assert.equal(ranked[0].character.code, 'MUCH');
   assert.ok(ranked.every(({ score }, i) => score >= 0 && score <= 1 && (!i || score <= ranked[i - 1].score)));
+});
+
+test('consistent answers recover the matching character', () => {
+  const { axisMax, styleMax } = SC.getQuestionMaxima(questions);
+  const pick = (target) => {
+    const vector = SC.emptyVector();
+    for (const question of questions) {
+      let best = question.answers[0];
+      let bestFit = -Infinity;
+      for (const answer of question.answers) {
+        let fit = 0;
+        for (const axis of SC.AXES) fit += (answer.scores[axis] || 0) * target.profile[axis];
+        for (const style of SC.STYLES) fit += (answer.scores[style] || 0) * (target.styleProfile[style] - 0.5);
+        if (fit > bestFit) { bestFit = fit; best = answer; }
+      }
+      for (const [key, score] of Object.entries(best.scores)) vector[key] += score;
+    }
+    return SC.rankCharacters(characters, vector, axisMax, styleMax);
+  };
+  const hits = characters.filter(c => pick(c).slice(0, 3).some(r => r.character.code === c.code));
+  assert.ok(hits.length >= 20, 'top-3 hits: ' + hits.length);
+  const chii = pick(characters.find(c => c.code === 'CHII'));
+  assert.equal(chii[0].character.code, 'CHII');
+  assert.ok(chii[0].score > 0.6 && chii[0].score < 1);
 });

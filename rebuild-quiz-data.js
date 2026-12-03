@@ -11,315 +11,169 @@ const AXES = ['ei', 'sn', 'tf', 'jp'];
 const STYLES = ['warmth', 'weirdness', 'showmanship', 'discipline', 'edge', 'softness'];
 
 const questions = [
-  {
-    id: 1,
-    axis: 'ei',
-    title: '第一次参加一个谁都不熟的小型活动，你通常会怎么进入状态？',
-    answers: [
-      { text: '我会主动找人聊天，边聊边认识场子。', scores: { ei: 2, showmanship: 1 } },
-      { text: '先听一会儿，找到顺眼的人再加入。', scores: { ei: 1, warmth: 1 } },
-      { text: '等别人来找我，自己先熟悉一下环境。', scores: { ei: -1, softness: 1 } },
-      { text: '我更想先待在一边，等彻底适应后再说。', scores: { ei: -2 } }
-    ]
-  },
-  {
-    id: 2,
-    axis: 'ei',
-    title: '忙完一整天之后，你恢复精力最需要什么？',
-    answers: [
-      { text: '找朋友见一面，聊一聊当天发生的事。', scores: { ei: 2, warmth: 1 } },
-      { text: '和熟人随便待着，有人气就行。', scores: { ei: 1, showmanship: 1 } },
-      { text: '回到自己的节奏里，安静做点喜欢的小事。', scores: { ei: -1, softness: 1 } },
-      { text: '完全独处，不想被任何人继续打扰。', scores: { ei: -2 } }
-    ]
-  },
-  {
-    id: 3,
-    axis: 'ei',
-    title: '小组讨论突然冷场时，你更自然的反应是？',
-    answers: [
-      { text: '我会先抛一个话题，把气氛拉回来。', scores: { ei: 2, showmanship: 1 } },
-      { text: '我会顺着前面的人补一句，让讨论继续。', scores: { ei: 1, warmth: 1 } },
-      { text: '如果没人点我，我会先继续听。', scores: { ei: -1, discipline: 1 } },
-      { text: '我宁愿在心里想清楚，也不想为了填空而说。', scores: { ei: -2, softness: 1 } }
-    ]
-  },
-  {
-    id: 4,
-    axis: 'ei',
-    title: '在朋友的聚会照片里，你通常更像哪一种？',
-    answers: [
-      { text: '经常在中间，顺手还会组织大家拍照。', scores: { ei: 2, showmanship: 1 } },
-      { text: '会参与，也愿意配合大家热闹一下。', scores: { ei: 1, showmanship: 1 } },
-      { text: '人在现场，但更像安静陪伴的背景板。', scores: { ei: -1, softness: 1 } },
-      { text: '可能根本没出现在照片里。', scores: { ei: -2 } }
-    ]
-  },
-  {
-    id: 5,
-    axis: 'ei',
-    title: '开会前还有十分钟，你一般会怎么用？',
-    answers: [
-      { text: '先和在场的人聊起来，顺便摸清大家状态。', scores: { ei: 2, warmth: 1 } },
-      { text: '看有没有人需要我配合，简单交流一下。', scores: { ei: 1, showmanship: 1 } },
-      { text: '自己过一遍要说的内容，不太想被打断。', scores: { ei: -1 } },
-      { text: '安静坐着整理思路，最好谁都别来找我。', scores: { ei: -2 } }
-    ]
-  },
-  {
-    id: 6,
-    axis: 'ei',
-    title: '别人评价你“存在感很强/很弱”时，你更可能是哪一边？',
-    answers: [
-      { text: '大多时候存在感是我主动带出来的。', scores: { ei: 2, showmanship: 1 } },
-      { text: '熟了以后我会明显活起来。', scores: { ei: 1, warmth: 1 } },
-      { text: '我不介意存在感低一点，省得被过度关注。', scores: { ei: -1, softness: 1 } },
-      { text: '我本来就不太需要被看见。', scores: { ei: -2 } }
-    ]
-  },
-  {
-    id: 7,
-    axis: 'sn',
-    title: '接到一个全新任务时，你通常先抓什么？',
-    answers: [
-      { text: '先看它背后的方向和可能性。', scores: { sn: 2, weirdness: 1 } },
-      { text: '先看它和别的事情怎么连起来。', scores: { sn: 1, weirdness: 1 } },
-      { text: '先确认现有资料、规则和已知信息。', scores: { sn: -1, discipline: 1 } },
-      { text: '先把具体步骤和边界条件摸清楚。', scores: { sn: -2, discipline: 1 } }
-    ]
-  },
-  {
-    id: 8,
-    axis: 'sn',
-    title: '朋友讲一件经历时，你更容易被什么吸引？',
-    answers: [
-      { text: '这件事背后代表了什么、更深层的意味。', scores: { sn: 2, weirdness: 1 } },
-      { text: '它暴露出的模式和隐藏线索。', scores: { sn: 1, edge: 1 } },
-      { text: '具体发生了什么、顺序是怎样的。', scores: { sn: -1, discipline: 1 } },
-      { text: '现场细节够不够真实、信息有没有落地。', scores: { sn: -2 } }
-    ]
-  },
-  {
-    id: 9,
-    axis: 'sn',
-    title: '逛一家有点特别的小店时，你通常最先注意什么？',
-    answers: [
-      { text: '它整体的概念、氛围和风格设定。', scores: { sn: 2, weirdness: 1 } },
-      { text: '它和常见做法不一样的地方。', scores: { sn: 1, showmanship: 1 } },
-      { text: '价格、材质、使用感这些实际信息。', scores: { sn: -1, discipline: 1 } },
-      { text: '动线顺不顺、摆放是否合理。', scores: { sn: -2, discipline: 1 } }
-    ]
-  },
-  {
-    id: 10,
-    axis: 'sn',
-    title: '学一个新技能时，你更喜欢哪种开始方式？',
-    answers: [
-      { text: '先理解原理和整体框架，再慢慢试。', scores: { sn: 2, weirdness: 1 } },
-      { text: '先知道这个技能以后还能玩出什么花样。', scores: { sn: 1, showmanship: 1 } },
-      { text: '先照着成熟步骤做一遍，建立手感。', scores: { sn: -1, discipline: 1 } },
-      { text: '先掌握基本动作和标准操作。', scores: { sn: -2 } }
-    ]
-  },
-  {
-    id: 11,
-    axis: 'sn',
-    title: '做旅行计划时，你更容易先想什么？',
-    answers: [
-      { text: '这趟旅行想获得什么感觉和记忆。', scores: { sn: 2, softness: 1 } },
-      { text: '有没有一些意外路线值得试试看。', scores: { sn: 1, weirdness: 1 } },
-      { text: '交通、时间、预算、住宿怎么排。', scores: { sn: -1, discipline: 1 } },
-      { text: '每个地点具体能做什么、风险在哪里。', scores: { sn: -2, edge: 1 } }
-    ]
-  },
-  {
-    id: 12,
-    axis: 'sn',
-    title: '看到一个看起来怪怪的想法，你第一反应更像？',
-    answers: [
-      { text: '它也许能通向一个更大的东西。', scores: { sn: 2, weirdness: 1 } },
-      { text: '先留着，说不定以后能用上。', scores: { sn: 1, weirdness: 1 } },
-      { text: '先问它具体怎么落地。', scores: { sn: -1, discipline: 1 } },
-      { text: '没有可执行细节之前，我不会太买账。', scores: { sn: -2, edge: 1 } }
-    ]
-  },
-  {
-    id: 13,
-    axis: 'tf',
-    title: '朋友来找你倾诉时，你更自然的起手式是？',
-    answers: [
-      { text: '先接住情绪，让对方知道自己没被丢下。', scores: { tf: -2, warmth: 1 } },
-      { text: '先确认对方最难受的是哪一部分。', scores: { tf: -1, softness: 1 } },
-      { text: '先帮对方把问题拆开，看卡点在哪。', scores: { tf: 1, discipline: 1 } },
-      { text: '先判断什么做法最有效，不绕弯子。', scores: { tf: 2, edge: 1 } }
-    ]
-  },
-  {
-    id: 14,
-    axis: 'tf',
-    title: '团队里出现分歧时，你更看重什么？',
-    answers: [
-      { text: '别让关系先坏掉，事情才能继续做。', scores: { tf: -2, warmth: 1 } },
-      { text: '让每个人都觉得被听到了。', scores: { tf: -1, softness: 1 } },
-      { text: '把标准说清楚，按标准判断。', scores: { tf: 1, discipline: 1 } },
-      { text: '谁的方案更站得住脚就用谁的。', scores: { tf: 2, edge: 1 } }
-    ]
-  },
-  {
-    id: 15,
-    axis: 'tf',
-    title: '别人做错事时，你更可能怎么回应？',
-    answers: [
-      { text: '先顾对方感受，再找机会慢慢说。', scores: { tf: -2, warmth: 1 } },
-      { text: '会提醒，但会尽量留给对方面子。', scores: { tf: -1, warmth: 1 } },
-      { text: '直接说明问题和后果，避免下次再犯。', scores: { tf: 1, discipline: 1 } },
-      { text: '我会优先把影响控制住，话会比较直。', scores: { tf: 2, edge: 1 } }
-    ]
-  },
-  {
-    id: 16,
-    axis: 'tf',
-    title: '评价一个方案时，你默认先看哪一项？',
-    answers: [
-      { text: '它会不会让相关的人更舒服、更安心。', scores: { tf: -2, warmth: 1 } },
-      { text: '它是不是符合我认同的价值和氛围。', scores: { tf: -1, softness: 1 } },
-      { text: '它的逻辑和执行链条是否成立。', scores: { tf: 1, discipline: 1 } },
-      { text: '它能不能稳定地产生结果。', scores: { tf: 2, edge: 1 } }
-    ]
-  },
-  {
-    id: 17,
-    axis: 'tf',
-    title: '吵架之后，你最难放下的通常是什么？',
-    answers: [
-      { text: '对方那句真正伤人的话。', scores: { tf: -2, softness: 1 } },
-      { text: '这段关系是不是因此被改变了。', scores: { tf: -1, warmth: 1 } },
-      { text: '有些关键问题始终没说清楚。', scores: { tf: 1, discipline: 1 } },
-      { text: '明明有更有效的处理方式却没人用。', scores: { tf: 2, edge: 1 } }
-    ]
-  },
-  {
-    id: 18,
-    axis: 'tf',
-    title: '如果你需要拒绝别人帮忙的请求，你更像哪一种？',
-    answers: [
-      { text: '会很在意对方会不会因此难受。', scores: { tf: -2, warmth: 1 } },
-      { text: '会解释自己的处境，尽量让对方理解。', scores: { tf: -1, softness: 1 } },
-      { text: '我会说明边界和原因，保持清楚。', scores: { tf: 1 } },
-      { text: '不能做就是不能做，模糊反而更麻烦。', scores: { tf: 2, edge: 1 } }
-    ]
-  },
-  {
-    id: 19,
-    axis: 'jp',
-    title: '面对一个一周后的截止时间，你更安心的状态是？',
-    answers: [
-      { text: '先把结构和节奏定下来，再慢慢推进。', scores: { jp: 2, discipline: 1 } },
-      { text: '提前动手，给自己留修正空间。', scores: { jp: 1, discipline: 1 } },
-      { text: '先放在心里，等信息更多再集中处理。', scores: { jp: -1, softness: 1 } },
-      { text: '到后面灵感和效率会更高，我习惯那样做。', scores: { jp: -2, weirdness: 1 } }
-    ]
-  },
-  {
-    id: 20,
-    axis: 'jp',
-    title: '行程临时被打乱时，你更容易怎么反应？',
-    answers: [
-      { text: '先把新的安排快速重排出来。', scores: { jp: 2, discipline: 1 } },
-      { text: '我会先确认边界，再决定怎么调整。', scores: { jp: 1, edge: 1 } },
-      { text: '看情况顺着改，也许新版本会更有趣。', scores: { jp: -1, weirdness: 1 } },
-      { text: '既然变了，就先别急着控制它。', scores: { jp: -2, softness: 1 } }
-    ]
-  },
-  {
-    id: 21,
-    axis: 'jp',
-    title: '买东西之前，你通常更接近哪一种？',
-    answers: [
-      { text: '会先列标准，按标准筛掉不合适的。', scores: { jp: 2, discipline: 1 } },
-      { text: '大致比较一下，心里有一个范围。', scores: { jp: 1, edge: 1 } },
-      { text: '看当时状态和现场感觉，留一点弹性。', scores: { jp: -1, showmanship: 1 } },
-      { text: '常常会被临场出现的新选项带走。', scores: { jp: -2, weirdness: 1 } }
-    ]
-  },
-  {
-    id: 22,
-    axis: 'jp',
-    title: '你自己的工作区/书桌更像哪一种？',
-    answers: [
-      { text: '物品有明确位置，找东西很快。', scores: { jp: 2, discipline: 1 } },
-      { text: '整体算整齐，但会保留一点个人习惯。', scores: { jp: 1, warmth: 1 } },
-      { text: '看起来乱一点，但我自己知道怎么找。', scores: { jp: -1, weirdness: 1 } },
-      { text: '状态会变，桌面也跟着变。', scores: { jp: -2, softness: 1 } }
-    ]
-  },
-  {
-    id: 23,
-    axis: 'jp',
-    title: '别人突然说“现在就决定吧”，你更可能？',
-    answers: [
-      { text: '如果该定了，我会直接拍板。', scores: { jp: 2, edge: 1 } },
-      { text: '会先收束信息，然后尽快给出结论。', scores: { jp: 1, discipline: 1 } },
-      { text: '还想再看看，过早定下来容易错过别的可能。', scores: { jp: -1, weirdness: 1 } },
-      { text: '会本能地抗拒这种立刻定案的压力。', scores: { jp: -2, softness: 1 } }
-    ]
-  },
-  {
-    id: 24,
-    axis: 'jp',
-    title: '如果一天里突然多出两个空闲小时，你最可能怎么用？',
-    answers: [
-      { text: '补掉待办，顺便把后面几件事也排一排。', scores: { jp: 2, discipline: 1 } },
-      { text: '先处理最重要的一件，剩下的再看。', scores: { jp: 1, edge: 1 } },
-      { text: '看当下最想做什么，把时间留给状态。', scores: { jp: -1, softness: 1 } },
-      { text: '临时起意去试一个原本没计划的东西。', scores: { jp: -2, weirdness: 1 } }
-    ]
-  },
-  {
-    id: 25,
-    axis: 'sn',
-    title: '看完一段别人分享的旅行 vlog，你最容易记住哪一类内容？',
-    answers: [
-      { text: '它整体传达出的气氛和故事感。', scores: { sn: 2, showmanship: 1 } },
-      { text: '它让我联想到的另一种生活方式。', scores: { sn: 1, weirdness: 1 } },
-      { text: '路线、预算、交通这些是否讲清楚了。', scores: { sn: -1, edge: 1 } },
-      { text: '镜头里那些很具体的小细节和现场感。', scores: { sn: -2, softness: 1 } }
-    ]
-  },
-  {
-    id: 26,
-    axis: 'sn',
-    title: '别人丢给你一个还很粗糙的新点子时，你第一步更像？',
-    answers: [
-      { text: '先顺着它往外想，看看它还能长成什么样。', scores: { sn: 2, weirdness: 1 } },
-      { text: '先想它如果做出来，呈现会不会很抓人。', scores: { sn: 1, showmanship: 1 } },
-      { text: '先问现在手上有没有足够的信息支撑它。', scores: { sn: -1, edge: 1 } },
-      { text: '先确认对方最在意的是哪部分，避免一下子把热情压没。', scores: { sn: -2, softness: 1 } }
-    ]
-  },
-  {
-    id: 27,
-    axis: 'tf',
-    title: '朋友做了一个公开分享，效果不理想，你更自然会怎么反馈？',
-    answers: [
-      { text: '先接住情绪，别让对方在众人面前更难堪。', scores: { tf: -2, softness: 1 } },
-      { text: '先夸住亮点，再慢慢补建议。', scores: { tf: -1, showmanship: 1 } },
-      { text: '会直接指出最影响效果的那一环。', scores: { tf: 1, edge: 1 } },
-      { text: '先把结构拆开，告诉对方下次怎么更稳。', scores: { tf: 2, weirdness: 1 } }
-    ]
-  },
-  {
-    id: 28,
-    axis: 'tf',
-    title: '团队里有人提出一个风险很高但也很吸睛的方案，你更在意什么？',
-    answers: [
-      { text: '先看这会不会让参与的人背太大压力。', scores: { tf: -2, softness: 1 } },
-      { text: '如果它能让大家更有感觉，我愿意先保住那个火花。', scores: { tf: -1, showmanship: 1 } },
-      { text: '我会先看失败成本，别被表面效果带跑。', scores: { tf: 1, edge: 1 } },
-      { text: '只要逻辑成立、执行路径清楚，冒险也可以。', scores: { tf: 2, weirdness: 1 } }
-    ]
-  }
+  // ===== E / I =====
+  { id: 1, axis: 'ei', scene: '🎪 小聚会', title: '第一次去一个谁都不熟的小聚会，你通常会？', answers: [
+    { text: '主动找人搭话，十分钟内认识半个场子。', scores: { ei: 2, showmanship: 1 } },
+    { text: '先跟主办方打个招呼，弄清楚流程再融入。', scores: { ei: 1, discipline: 1 } },
+    { text: '跟着认识的人走，听大家聊，偶尔接一句。', scores: { ei: -1, softness: 1 } },
+    { text: '找个角落观察全场，心里给每个人起外号。', scores: { ei: -2, weirdness: 1 } }
+  ] },
+  { id: 2, axis: 'ei', scene: '🔋 充电', title: '忙完一整周，周五晚上你最想怎么充电？', answers: [
+    { text: '临时拉一群人去个从没去过的地方。', scores: { ei: 2, weirdness: 1 } },
+    { text: '叫一两个好朋友出来，边走边聊。', scores: { ei: 1, warmth: 1 } },
+    { text: '回家把清单上的小事做完，再舒服地躺下。', scores: { ei: -1, discipline: 1 } },
+    { text: '关掉通知，谁也别找我，电量回满再说。', scores: { ei: -2, softness: 1 } }
+  ] },
+  { id: 3, axis: 'ei', scene: '💬 群聊', title: '群里有人问了个问题，半天没人回，你会？', answers: [
+    { text: '直接 @ 几个人：“你们怎么看？”不让它冷着。', scores: { ei: 2, edge: 1 } },
+    { text: '先发个表情接住，再慢慢补一句。', scores: { ei: 1, warmth: 1 } },
+    { text: '先查清楚再回，不想说错。', scores: { ei: -1, discipline: 1 } },
+    { text: '在心里回了八百字，最后一个字也没发。', scores: { ei: -2, softness: 1 } }
+  ] },
+  { id: 4, axis: 'ei', scene: '🧩 分工', title: '小组任务分工时，你最想拿哪一块？', answers: [
+    { text: '对外汇报交给我，上台我不怕。', scores: { ei: 2, showmanship: 1 } },
+    { text: '我来拉群、对进度、催大家。', scores: { ei: 1, discipline: 1 } },
+    { text: '我做幕后，顺手帮卡住的人。', scores: { ei: -1, warmth: 1 } },
+    { text: '给我一块独立的活，少开会就行。', scores: { ei: -2, edge: 1 } }
+  ] },
+  { id: 5, axis: 'ei', scene: '🚶 路上', title: '路上远远看到一个半熟的人，你会？', answers: [
+    { text: '隔老远就挥手喊名字。', scores: { ei: 2, showmanship: 1 } },
+    { text: '走过去直接问：“最近在忙啥？”', scores: { ei: 1, edge: 1 } },
+    { text: '点头微笑，脚步不停。', scores: { ei: -1, discipline: 1 } },
+    { text: '假装看手机，祈祷对方没看见我。', scores: { ei: -2, softness: 1 } }
+  ] },
+
+  // ===== N / S =====
+  { id: 6, axis: 'sn', scene: '📋 新任务', title: '接到一个全新的任务，你脑子里最先冒出来的是？', answers: [
+    { text: '它最后能变成什么样？脑内已经出了三个版本。', scores: { sn: 2, weirdness: 1 } },
+    { text: '做出来要怎么让大家眼前一亮。', scores: { sn: 1, showmanship: 1 } },
+    { text: '有没有现成的模板和规则可以参考。', scores: { sn: -1, discipline: 1 } },
+    { text: '先问清楚：交什么、什么时候交、谁说了算。', scores: { sn: -2, edge: 1 } }
+  ] },
+  { id: 7, axis: 'sn', scene: '🗣️ 听故事', title: '朋友跟你讲一段经历，你更容易被什么抓住？', answers: [
+    { text: '这件事对 ta 来说意味着什么。', scores: { sn: 2, softness: 1 } },
+    { text: '它让我联想到另一件八竿子打不着的事。', scores: { sn: 1, weirdness: 1 } },
+    { text: '具体经过：然后呢？对方原话怎么说的？', scores: { sn: -1, warmth: 1 } },
+    { text: '时间、地点、谁做了什么，顺序要对得上。', scores: { sn: -2, discipline: 1 } }
+  ] },
+  { id: 8, axis: 'sn', scene: '🛍️ 小店', title: '逛一家有点特别的小店，你最先注意到什么？', answers: [
+    { text: '整体的概念和氛围，像走进一个故事。', scores: { sn: 2, weirdness: 1 } },
+    { text: '某个让我想起一段回忆的小物件。', scores: { sn: 1, softness: 1 } },
+    { text: '价格、材质、实不实用。', scores: { sn: -1, edge: 1 } },
+    { text: '陈列、动线和做工这些具体细节。', scores: { sn: -2, discipline: 1 } }
+  ] },
+  { id: 9, axis: 'sn', scene: '🎯 学技能', title: '开始学一个新技能，你更喜欢怎么入门？', answers: [
+    { text: '先搞懂底层原理，不懂原理不想动手。', scores: { sn: 2, edge: 1 } },
+    { text: '先看高手能玩出什么花样，给自己一个目标。', scores: { sn: 1, showmanship: 1 } },
+    { text: '找个会的人带一带，跟着做。', scores: { sn: -1, warmth: 1 } },
+    { text: '照着教程一步步来，先把基本功练稳。', scores: { sn: -2, discipline: 1 } }
+  ] },
+  { id: 10, axis: 'sn', scene: '🚌 发呆', title: '坐车发呆的时候，你脑子里通常在？', answers: [
+    { text: '构思一个平行世界的剧情。', scores: { sn: 2, weirdness: 1 } },
+    { text: '回放今天某个小瞬间的感受。', scores: { sn: 1, softness: 1 } },
+    { text: '过一遍明天要做的事。', scores: { sn: -1, discipline: 1 } },
+    { text: '看窗外：哪家店新开了，谁的包挺好看。', scores: { sn: -2, warmth: 1 } }
+  ] },
+
+  // ===== T / F =====
+  { id: 11, axis: 'tf', scene: '🫂 倾诉', title: '朋友半夜来找你倾诉，你的第一反应是？', answers: [
+    { text: '先接住情绪：“我在，你慢慢说。”', scores: { tf: -2, warmth: 1 } },
+    { text: '陪 ta 一起骂，骂得比 ta 还起劲。', scores: { tf: -1, edge: 1 } },
+    { text: '帮 ta 把问题拆开，一条条看。', scores: { tf: 1, discipline: 1 } },
+    { text: '直接说我的判断，哪怕不太好听。', scores: { tf: 2, edge: 1 } }
+  ] },
+  { id: 12, axis: 'tf', scene: '⚖️ 分歧', title: '团队意见僵住了，你更想怎么推进？', answers: [
+    { text: '先别伤和气，关系坏了事情更难做。', scores: { tf: -2, warmth: 1 } },
+    { text: '提一个两边都没想到的折中怪招。', scores: { tf: -1, weirdness: 1 } },
+    { text: '把标准写下来，按标准来定。', scores: { tf: 1, discipline: 1 } },
+    { text: '把分歧摆上台面，逐条辩到清楚为止。', scores: { tf: 2, showmanship: 1 } }
+  ] },
+  { id: 13, axis: 'tf', scene: '🎨 作品', title: '朋友把刚做完的作品发给你看，你会？', answers: [
+    { text: '先认真夸，把每个闪光点都找出来。', scores: { tf: -2, softness: 1 } },
+    { text: '先问 ta 自己最满意哪里。', scores: { tf: -1, warmth: 1 } },
+    { text: '提一个 ta 没想到的新角度。', scores: { tf: 1, weirdness: 1 } },
+    { text: '直接指出最影响效果的那一处。', scores: { tf: 2, edge: 1 } }
+  ] },
+  { id: 14, axis: 'tf', scene: '🙅 拒绝', title: '有人请你帮一个你其实不太想帮的忙，你会？', answers: [
+    { text: '很难开口，最后多半还是答应了。', scores: { tf: -2, softness: 1 } },
+    { text: '讲清自己的难处，再推荐别的办法。', scores: { tf: -1, warmth: 1 } },
+    { text: '说明边界和原因，干脆利落。', scores: { tf: 1, discipline: 1 } },
+    { text: '不行就是不行，含糊反而更麻烦。', scores: { tf: 2, edge: 1 } }
+  ] },
+  { id: 15, axis: 'tf', scene: '🔀 二选一', title: '两个选择各有道理，你最后靠什么拍板？', answers: [
+    { text: '哪个让我心里更踏实、更开心。', scores: { tf: -2, softness: 1 } },
+    { text: '哪个故事更有意思，以后讲起来更好玩。', scores: { tf: -1, weirdness: 1 } },
+    { text: '先想最坏情况，能接受就上。', scores: { tf: 1, edge: 1 } },
+    { text: '列表打分，算清成本和回报。', scores: { tf: 2, discipline: 1 } }
+  ] },
+
+  // ===== J / P =====
+  { id: 16, axis: 'jp', scene: '⏰ 截止日', title: '离截止还有一周，你更像哪一种？', answers: [
+    { text: '当天就拆好计划，每天推进一点。', scores: { jp: 2, discipline: 1 } },
+    { text: '先做完大半，留时间给队友兜底。', scores: { jp: 1, warmth: 1 } },
+    { text: '放在心里酝酿，状态来了一口气做。', scores: { jp: -1, softness: 1 } },
+    { text: '压线才是第一生产力，还能交得很精彩。', scores: { jp: -2, showmanship: 1 } }
+  ] },
+  { id: 17, axis: 'jp', scene: '🌧️ 计划有变', title: '安排好的行程突然被打乱，你会？', answers: [
+    { text: '立刻重排，顺便问清楚是谁打乱的。', scores: { jp: 2, edge: 1 } },
+    { text: '先确认还有哪些必须做，再调整。', scores: { jp: 1, discipline: 1 } },
+    { text: '顺着走，说不定新路线更好玩。', scores: { jp: -1, weirdness: 1 } },
+    { text: '那就不安排了，今天随缘。', scores: { jp: -2, softness: 1 } }
+  ] },
+  { id: 18, axis: 'jp', scene: '🗂️ 桌面', title: '你的书桌 / 工位通常是什么状态？', answers: [
+    { text: '每样东西都有固定位置，闭眼也能拿到。', scores: { jp: 2, discipline: 1 } },
+    { text: '整体整齐，但留着几样让我安心的小摆件。', scores: { jp: 1, softness: 1 } },
+    { text: '看着乱，但我知道每样东西在哪。', scores: { jp: -1, weirdness: 1 } },
+    { text: '整理？东西能用就行。', scores: { jp: -2, edge: 1 } }
+  ] },
+  { id: 19, axis: 'jp', scene: '🧳 旅行', title: '和朋友一起去旅行，你通常负责？', answers: [
+    { text: '做一份精美攻略，顺手发给全队。', scores: { jp: 2, showmanship: 1 } },
+    { text: '订好交通住宿，剩下边走边照顾大家。', scores: { jp: 1, warmth: 1 } },
+    { text: '只定目的地，到了看心情。', scores: { jp: -1, softness: 1 } },
+    { text: '买张最近出发的票，说走就走。', scores: { jp: -2, weirdness: 1 } }
+  ] },
+  { id: 20, axis: 'jp', scene: '⚡ 现在就定', title: '别人催你“现在就决定吧”，你会？', answers: [
+    { text: '该拍板就拍板，拖着更难受。', scores: { jp: 2, edge: 1 } },
+    { text: '快速收一下信息，然后给结论。', scores: { jp: 1, discipline: 1 } },
+    { text: '先问问大家的想法，不急着定。', scores: { jp: -1, warmth: 1 } },
+    { text: '能不能再多给我一个选项？', scores: { jp: -2, weirdness: 1 } }
+  ] },
+
+  // ===== 角色风格题（不计四维，只区分同类型角色） =====
+  { id: 21, axis: 'style', scene: '🍙 开小摊', title: '如果在 Chiikawa 的世界里开一家小摊，你会开？', answers: [
+    { text: '暖呼呼的饭团摊，记得每个熟客的口味。', scores: { warmth: 2, softness: 1 } },
+    { text: '只卖一种怪味饮料，配方绝对保密。', scores: { weirdness: 2, edge: 1 } },
+    { text: '边做边表演，排队的人比吃的人还开心。', scores: { showmanship: 2, warmth: 1 } },
+    { text: '菜单固定、出餐飞快，从来不出错。', scores: { discipline: 2 } }
+  ] },
+  { id: 22, axis: 'style', scene: '⚔️ 讨伐', title: '讨伐任务里遇到一只比想象中大很多的怪，你会？', answers: [
+    { text: '冲在最前面，先砍再说。', scores: { edge: 2, showmanship: 1 } },
+    { text: '先把队友护到身后。', scores: { warmth: 2, discipline: 1 } },
+    { text: '掏出一个谁都没见过的奇怪道具。', scores: { weirdness: 2, showmanship: 1 } },
+    { text: '腿在发抖，但还是握紧武器没有跑。', scores: { softness: 2, discipline: 1 } }
+  ] },
+  { id: 23, axis: 'style', scene: '📸 丑照', title: '朋友把你的一张丑照发到了群里，你会？', answers: [
+    { text: '发一张 ta 更丑的回敬，场面越乱越好。', scores: { showmanship: 2, weirdness: 1 } },
+    { text: '认真回：“哪里丑了？删掉！”', scores: { edge: 2 } },
+    { text: '默默难过一下，然后回个“哈哈”。', scores: { softness: 2, warmth: 1 } },
+    { text: '笑着收藏，顺便提醒大家发照片前先问一声。', scores: { discipline: 2, warmth: 1 } }
+  ] },
+  { id: 24, axis: 'style', scene: '🌙 睡前', title: '睡前最后十分钟，你最可能在？', answers: [
+    { text: '复盘今天，顺手写好明天的清单。', scores: { discipline: 2 } },
+    { text: '给重要的人发一句晚安。', scores: { warmth: 2, softness: 1 } },
+    { text: '刷到奇怪的冷知识，越看越精神。', scores: { weirdness: 2 } },
+    { text: '在脑内重新吵一遍白天没吵赢的架。', scores: { edge: 2, softness: 1 } }
+  ] }
 ];
+
+// Present options in a fixed but mixed order: a Latin square over the four
+// authored positions, so each pole appears in each slot equally often.
+const ANSWER_ORDERS = [[2, 0, 3, 1], [1, 3, 0, 2], [3, 2, 1, 0], [0, 1, 2, 3], [2, 3, 0, 1], [3, 0, 1, 2], [1, 2, 3, 0], [0, 3, 2, 1]];
+
+function shuffledAnswers(question, index) {
+  const order = ANSWER_ORDERS[index % ANSWER_ORDERS.length];
+  return { ...question, answers: order.map(i => question.answers[i]) };
+}
 
 const styleProfiles = {
   CHII: { warmth: 0.78, weirdness: 0.12, showmanship: 0.08, discipline: 0.42, edge: 0.08, softness: 0.98 },
@@ -390,9 +244,9 @@ function roundObject(obj) {
 function rebuildQuestions() {
   const payload = {
     meta: {
-      version: '3.0',
+      version: '4.0',
       total_questions: questions.length,
-      description: 'Chiikawa MBTI 娱乐向测试题目，使用 4 条 MBTI 主维度和 6 个角色风格副维度。',
+      description: 'Chiikawa MBTI 娱乐向测试：每条 MBTI 维度 5 题（强弱两档、两极各两项、选项乱序），另有 4 道只计角色风格的情境题。',
       axes_legend: {
         ei: '外向(E) <-> 内向(I)',
         sn: '直觉(N) <-> 实感(S)',
@@ -408,7 +262,7 @@ function rebuildQuestions() {
         softness: '脆弱、敏感和低刺激偏好'
       }
     },
-    questions
+    questions: questions.map(shuffledAnswers)
   };
 
   fs.writeFileSync(QUESTIONS_PATH, JSON.stringify(payload, null, 2) + '\n');
@@ -432,15 +286,20 @@ function rebuildCharacters() {
     };
   });
 
+  const { calibrate } = require('./quiz-sim');
+  const calibration = calibrate(questions, rebuilt);
+  rebuilt.forEach(character => { character.calibration = calibration[character.code]; });
+
   const payload = {
     sbt_legend: source.sbt_legend,
     meta: {
-      version: '4.0',
-      description: '22 个 Chiikawa 角色画像：保留原有角色文案，并新增 MBTI 四维原型与 6 个风格副维度。',
+      version: '5.0',
+      description: '22 个 Chiikawa 角色画像：MBTI 四维原型、6 个风格副维度和校准先验。',
       scoring_model: {
-        primary_axes_weight: 0.70,
-        style_weight: 0.30,
-        tie_breaker: '风格距离更近者优先'
+        method: '最近原型：四维平方距离 + 相对风格平方距离，加角色校准先验',
+        primary_axes_weight: 1,
+        style_weight: 2,
+        calibration: '用固定种子模拟的宽泛人群，使各角色的命中概率接近均匀'
       }
     },
     axes_legend: {
