@@ -46,7 +46,9 @@ async function main() {
       const attemptedExternal = [];
       page.on('pageerror', e => errors.push(e.message));
       page.on('console', m => {
-        if (/violates the following Content Security Policy/i.test(m.text())) violations.push(m.text());
+        // Cloudflare's edge may inject its own beacon on production; page code must not need it.
+        if (/violates the following Content Security Policy/i.test(m.text()) &&
+            !/static\.cloudflareinsights\.com/.test(m.text())) violations.push(m.text());
       });
       let failQuestions = 0;
       if (prepare) await page.addInitScript(prepare);

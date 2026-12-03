@@ -83,7 +83,6 @@ const questionTitle  = $("#questionTitle");
 const answersEl      = $("#answers");
 const backBtn        = $("#backBtn");
 const resultCard     = $("#resultCard");
-const posterEl       = $("#poster");
 const evidenceList   = $("#evidenceList");
 const evidenceTitle  = $("#evidenceTitle");
 const sbtIHeading    = $("#sbtIHeading");
@@ -272,6 +271,7 @@ function renderRoster() {
     <a class="roster-item" href="/characters/${encodeURIComponent(c.code)}/" data-code="${esc(c.code)}" aria-label="查看${esc(c.name)}详情">
       <div class="roster-avatar">${imgEl(c, 52)}</div>
       <span class="roster-name">${esc(c.name)}</span>
+      <span class="roster-mbti">${esc(c.mbti || "")}</span>
     </a>
   `).join("");
 
@@ -412,24 +412,6 @@ function computeAndShow() {
       <div class="result-image-wrap">
         <div class="result-image">${imgEl(primary, 140)}</div>
       </div>
-    `;
-
-    const posterColor = safeColor(primary.color, "#FFE6A0");
-    posterEl.style.background =
-      `radial-gradient(circle at top left, rgba(255,255,255,0.82), transparent 36%), ` +
-      `linear-gradient(160deg, ${posterColor}, #FFF2DB)`;
-    posterEl.innerHTML = `
-      <div class="poster-head">
-        <div class="poster-img">${imgEl(primary, 80)}</div>
-        <div>
-          <div class="poster-badges">
-            <span class="poster-badge">${esc(primary.typeCode)}</span>
-            <span class="poster-badge">${esc(mbtiGuess)}</span>
-          </div>
-          <p class="poster-title">${esc(primary.name)} · ${esc(primary.title)}</p>
-        </div>
-      </div>
-      <p class="poster-copy">"${esc(primary.oneLiner)}"</p>
     `;
 
     evidenceList.innerHTML = (primary.evidence || []).map(e => `<li>${esc(e)}</li>`).join("");
@@ -666,7 +648,10 @@ async function makePosterCanvas({ primary, secondary, matchRate, mbtiGuess }) {
   if (primary.image) {
     try {
       const img = await loadImage(primary.image);
-      ctx.drawImage(img, 232, 248, 252, 252);
+      const fit = Math.min(252 / img.naturalWidth, 252 / img.naturalHeight);
+      const w = img.naturalWidth * fit;
+      const h = img.naturalHeight * fit;
+      ctx.drawImage(img, 232 + (252 - w) / 2, 248 + (252 - h) / 2, w, h);
     } catch {
       drawInitialsFallback(ctx, primary.name, 232, 248, 252);
     }
@@ -675,7 +660,7 @@ async function makePosterCanvas({ primary, secondary, matchRate, mbtiGuess }) {
   }
 
   drawPill(ctx, 548, 232, primary.typeCode, "#FFF4CE", "#4A3113");
-  drawPill(ctx, 548, 316, mbtiGuess || primary.mbti, "#fff", "#4A3113");
+  drawPill(ctx, 548, 316, mbtiGuess || primary.mbti, "#E3F4EC", "#4A3113");
   if (Number.isFinite(matchRate)) drawPill(ctx, 548, 400, `趣味相似度 ${matchRate}/100`, "#FFE2D4", "#4A3113");
 
   ctx.fillStyle = "#3F280F";
@@ -699,9 +684,12 @@ async function makePosterCanvas({ primary, secondary, matchRate, mbtiGuess }) {
   ctx.font = "700 34px -apple-system, 'PingFang SC', sans-serif";
   ctx.fillText(secondary ? "为什么像" : "角色特点", 148, 1076);
   ctx.font = "500 30px -apple-system, 'PingFang SC', sans-serif";
-  wrapText(ctx, `1. ${(primary.evidence && primary.evidence[0]) || ""}`, 148, 1140, 780, 42);
-  wrapText(ctx, `2. ${(primary.evidence && primary.evidence[1]) || ""}`, 148, 1218, 780, 42);
-  wrapText(ctx, `3. ${(primary.evidence && primary.evidence[2]) || ""}`, 148, 1296, 780, 42);
+  let evidenceY = 1134;
+  (primary.evidence || []).slice(0, 3).forEach((item, i) => {
+    if (evidenceY > 1290) return;
+    const lines = evidenceY + 40 <= 1290 ? 2 : 1;
+    evidenceY = wrapText(ctx, `${i + 1}. ${item}`, 148, evidenceY, 780, 40, lines) + 50;
+  });
 
   ctx.fillStyle = "#FFF7ED";
   roundRect(ctx, 108, 1348, secondary ? 414 : 864, 192, 36);
@@ -718,7 +706,10 @@ async function makePosterCanvas({ primary, secondary, matchRate, mbtiGuess }) {
 
   ctx.fillStyle = "#7E6143";
   ctx.font = "500 28px -apple-system, 'PingFang SC', sans-serif";
-  wrapText(ctx, secondary ? `测出来了，我这次抽到的是 ${primary.name}。` : `好友分享的角色卡 · ${primary.name}`, 112, 1616, 856, 40);
+  wrapText(ctx, secondary ? `测出来了，我这次抽到的是 ${primary.name}。` : `好友分享的角色卡 · ${primary.name}`, 112, 1596, 856, 40, 1);
+  ctx.fillStyle = "#B0896A";
+  ctx.font = "600 24px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText(`你也来测：${location.host}`, 112, 1640);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(b => b ? resolve(b) : reject(new Error("canvas toBlob failed")), "image/png");
@@ -757,21 +748,27 @@ function drawPill(ctx, x, y, text, bg, color) {
   ctx.fillText(text, x + 21, y + 35);
 }
 
-function wrapText(ctx, text, x, y, maxW, lineH) {
-  const chars = Array.from(text || "");
+function wrapText(ctx, text, x, y, maxW, lineH, maxLines = Infinity) {
+  const lines = [];
   let line = "";
-  let ly = y;
-  chars.forEach(ch => {
+  for (const ch of Array.from(text || "")) {
     const test = line + ch;
     if (ctx.measureText(test).width > maxW && line) {
-      ctx.fillText(line, x, ly);
+      lines.push(line);
       line = ch;
-      ly += lineH;
     } else {
       line = test;
     }
-  });
-  if (line) ctx.fillText(line, x, ly);
+  }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) {
+    lines.length = maxLines;
+    let last = lines[maxLines - 1];
+    while (last && ctx.measureText(last + "…").width > maxW) last = last.slice(0, -1);
+    lines[maxLines - 1] = last + "…";
+  }
+  lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineH));
+  return y + Math.max(0, lines.length - 1) * lineH;
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -913,24 +910,6 @@ function showSharePreview(primary) {
     <div class="result-image-wrap">
       <div class="result-image">${imgEl(primary, 140)}</div>
     </div>
-  `;
-
-  const posterColor = safeColor(primary.color, "#FFE6A0");
-  posterEl.style.background =
-    `radial-gradient(circle at top left, rgba(255,255,255,0.82), transparent 36%), ` +
-    `linear-gradient(160deg, ${posterColor}, #FFF2DB)`;
-  posterEl.innerHTML = `
-    <div class="poster-head">
-      <div class="poster-img">${imgEl(primary, 80)}</div>
-      <div>
-        <div class="poster-badges">
-          <span class="poster-badge">${esc(primary.typeCode)}</span>
-          <span class="poster-badge">${esc(mbtiGuess)}</span>
-        </div>
-        <p class="poster-title">${esc(primary.name)} · ${esc(primary.title)}</p>
-      </div>
-    </div>
-    <p class="poster-copy">"${esc(primary.oneLiner)}"</p>
   `;
 
   evidenceList.innerHTML = (primary.evidence || []).map(e => `<li>${esc(e)}</li>`).join("");

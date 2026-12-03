@@ -163,12 +163,11 @@ function charPage(c, idx) {
   ${analytics('google,baidu')}
 </head>
 <body>
-  <nav class="topbar">
-    <span class="brand">CHTI</span>
-    <a class="ghost-btn" href="/">首页</a>
-  </nav>
-
   <div class="app-shell">
+    <nav class="topbar">
+      <a class="brand" href="/" style="text-decoration:none">CHTI</a>
+      <a class="ghost-btn" href="/characters/">角色</a>
+    </nav>
     <section class="screen active" style="display:grid">
       <div class="detail-shell">
         <a class="detail-back" href="/">
@@ -266,7 +265,7 @@ function charPage(c, idx) {
         </article>
 
         <div style="margin-top:20px;text-align:center">
-          <a class="btn-primary" href="/" style="display:block;text-decoration:none;text-align:center;max-width:400px;margin:0 auto">
+          <a class="btn-primary" href="/" style="width:100%;max-width:400px">
             开始测试，看看你像哪个角色
           </a>
         </div>
@@ -334,6 +333,10 @@ function sharePage(c) {
 </head>
 <body>
   <div class="app-shell">
+    <nav class="topbar">
+      <a class="brand" href="/" style="text-decoration:none">CHTI</a>
+      <a class="ghost-btn" href="/characters/">角色</a>
+    </nav>
     <section class="screen active" style="display:grid">
       <div class="detail-shell" style="max-width:720px">
         <div class="detail-hero" style="background:linear-gradient(145deg, ${safeColor(c.color, '#FFD0A0')}, #FFF2DB)">
@@ -357,10 +360,10 @@ function sharePage(c) {
         </div>
 
         <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-          <a class="btn-primary" href="/?quiz=new" style="display:inline-block;text-decoration:none;text-align:center;min-width:220px">
+          <a class="btn-primary" href="/?quiz=new" style="flex:1 1 220px">
             我也测测
           </a>
-          <a class="btn-secondary" href="/characters/${c.code}/" style="display:inline-block;text-decoration:none;text-align:center;min-width:220px">
+          <a class="btn-secondary" href="/characters/${c.code}/" style="flex:1 1 220px">
             查看角色详情
           </a>
         </div>
@@ -420,17 +423,16 @@ function indexPage() {
   })}</script>
 </head>
 <body>
-  <nav class="topbar">
-    <span class="brand">CHTI</span>
-    <a class="ghost-btn" href="/">首页</a>
-  </nav>
-
   <div class="app-shell">
+    <nav class="topbar">
+      <a class="brand" href="/" style="text-decoration:none">CHTI</a>
+      <a class="ghost-btn" href="/">首页</a>
+    </nav>
     <div class="hero" style="margin-bottom:16px">
       <h1 class="section-title" style="font-size:22px">Chiikawa 角色大全</h1>
       <p class="hero-desc">收录 ${characters.length} 个 Chiikawa（吉伊卡哇）角色，点击角色查看完整的性格分析、MBTI 类型、名场面和搭配建议。</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-        <a class="btn-primary" href="/" style="display:inline-block;text-decoration:none;text-align:center;padding:12px 24px;min-height:auto;width:auto;font-size:15px">
+        <a class="btn-primary" href="/" style="min-height:48px;width:auto;font-size:15px">
           开始性格测试
         </a>
       </div>

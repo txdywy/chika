@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="preload" href="quiz-questions.json" as="fetch" crossorigin>
   <link rel="preload" href="quiz-characters.json" as="fetch" crossorigin>
+  <link rel="preload" href="image-map.json" as="fetch" crossorigin>
   <link rel="preload" href="scoring-core.js" as="script">
   <script defer src="/analytics.js" data-providers="google,baidu"></script>
 </head>
@@ -127,10 +128,10 @@
       <div class="hero">
         <div class="hero-visual">
           <div class="hero-sticker">
-            <img src="images/01-Chiikawas/吉伊卡哇_chii.png" alt="Chiikawa" loading="eager">
+            <img src="images/01-Chiikawas/吉伊卡哇_chii.png" alt="Chiikawa" loading="eager" fetchpriority="high" width="383" height="396">
           </div>
           <div class="hero-text">
-            <h1>测你像哪个<br>Chiikawa 角色</h1>
+            <h1>测你像哪个<br>Chiikawa <span class="nowrap">角色</span></h1>
             <p class="hero-desc">28 道题，把你的四维偏好翻译成一张角色卡。</p>
           </div>
         </div>
@@ -339,9 +340,6 @@
       <div class="result-shell">
         <!-- Main result -->
         <div class="result-card" id="resultCard"></div>
-
-        <!-- Share poster preview -->
-        <div class="poster" id="poster"></div>
 
         <!-- Evidence -->
         <div class="info-card">
