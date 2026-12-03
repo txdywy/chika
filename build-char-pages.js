@@ -7,11 +7,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const { assignPolicy } = require('./scripts/site-policy');
 
 const SITE_URL = 'https://chika.hackx64.eu.org';
-const CHAR_DIR = path.join(__dirname, 'characters');
-const SHARE_DIR = path.join(__dirname, 'share');
-const BUILD_DATE = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+const OUTPUT_ROOT = process.env.CHTI_OUTPUT_DIR || __dirname;
+const CHAR_DIR = path.join(OUTPUT_ROOT, 'characters');
+const SHARE_DIR = path.join(OUTPUT_ROOT, 'share');
 
 // --- read data ---
 const data = JSON.parse(fs.readFileSync(path.join(__dirname, 'quiz-characters.json'), 'utf-8'));
@@ -29,6 +30,24 @@ function esc(s) {
 
 const IMAGE_MAP = require('./image-map.json');
 
+function jsonLd(value) {
+  return JSON.stringify(value).replace(/</g, '\\u003c');
+}
+
+const codes = new Set();
+for (const character of characters) {
+  const { code, mbti } = character;
+  if (!/^[A-Z]{4}$/.test(code) || codes.has(code)) throw new Error('Invalid or duplicate character code: ' + code);
+  if (!/^[EI][SN][TF][JP]$/.test(mbti)) throw new Error('Invalid MBTI: ' + code);
+  codes.add(code);
+  const image = IMAGE_MAP[code];
+  if (typeof image !== 'string' || !image.startsWith('images/') ||
+      image.split('/').some(part => !part || part === '.' || part === '..') ||
+      !fs.statSync(path.join(__dirname, image), { throwIfNoEntry: false })?.isFile()) {
+    throw new Error('Character image missing or invalid: ' + code);
+  }
+}
+
 function safeColor(c, fallback) {
   if (!c) return fallback;
   if (/^#[0-9A-Fa-f]{3,8}$/.test(c)) return c;
@@ -37,34 +56,17 @@ function safeColor(c, fallback) {
 }
 
 function imgPath(code) {
-  return IMAGE_MAP[code] || '';
+  return IMAGE_MAP[code].split('/').map(encodeURIComponent).join('/');
 }
 
-const baiduScript = `
-  <script>
-    var _hmt = _hmt || [];
-    (function() {
-      var hm = document.createElement("script");
-      hm.src = "https://hm.baidu.com/hm.js?e4927ea587a9254102d99bda8c375608";
-      var s = document.getElementsByTagName("script")[0];
-      s.parentNode.insertBefore(hm, s);
-    })();
-  </script>`;
-
-const gaScript = `
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DY71VXW75G"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-DY71VXW75G');
-  </script>`;
+function analytics(providers) {
+  return '<script defer src="/analytics.js" data-providers="' + providers + '"></script>';
+}
 
 function charPage(c, idx) {
   const d = c.detail || {};
   const img = imgPath(c.code);
   const charUrl = `${SITE_URL}/characters/${c.code}/`;
-  const coverUrl = `${SITE_URL}/og-cover.png`;
   const shareImageUrl = `${SITE_URL}/social/${c.code}.jpg`;
   const typeCode = c.typeCode || c.sbtI;
 
@@ -96,7 +98,7 @@ function charPage(c, idx) {
   const description = shortDescriptions[c.code] || `${c.name}：${c.sbtIFull}（${c.sbtI}）。${d.personality || ''}`;
 
   // Build name-to-code lookup for internal match links
-  const nameToCode = {};
+  const nameToCode = Object.create(null);
   for (const ch of characters) { nameToCode[ch.name] = ch.code; }
   function matchLink(name) {
     const code = nameToCode[name];
@@ -109,7 +111,7 @@ function charPage(c, idx) {
   const evidence = (c.evidence || []).map(e => `<li>${esc(e)}</li>`).join('\n        ');
 
   // BreadcrumbList JSON-LD
-  const breadcrumbJson = JSON.stringify({
+  const breadcrumbJson = jsonLd({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
@@ -124,7 +126,7 @@ function charPage(c, idx) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>${esc(c.name)} MBTI 是什么 | ${esc(c.name)}性格分析 | ${esc(typeCode)} ${c.mbti} | CHTI</title>
+  <title>${esc(c.name)} MBTI 是什么 | ${esc(c.name)}性格分析 | ${esc(typeCode)} ${esc(c.mbti)} | CHTI</title>
   <meta name="description" content="${esc(description)}">
   <meta property="og:title" content="${esc(c.name)} MBTI 是什么 | ${esc(c.name)}性格分析">
   <meta property="og:description" content="${esc(description)}">
@@ -143,7 +145,7 @@ function charPage(c, idx) {
   <link rel="stylesheet" href="/styles.css">
   <meta name="robots" content="index, follow">
 
-  <script type="application/ld+json">${JSON.stringify({
+  <script type="application/ld+json">${jsonLd({
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": `${c.name} MBTI 是什么 | ${c.name}性格分析`,
@@ -158,8 +160,7 @@ function charPage(c, idx) {
   })}</script>
 
   <script type="application/ld+json">${breadcrumbJson}</script>
-  ${baiduScript}
-  ${gaScript}
+  ${analytics('google,baidu')}
 </head>
 <body>
   <nav class="topbar">
@@ -178,8 +179,7 @@ function charPage(c, idx) {
         <div class="detail-hero" style="background:linear-gradient(145deg, ${safeColor(c.color, '#FFD0A0')}, #FFF2DB)">
           <div class="detail-hero-img">
             <img src="/${img}" alt="${esc(c.name)}" loading="eager"
-              style="width:100%;height:100%;object-fit:contain"
-              onerror="this.outerHTML=&#39;<span style=&quot;font-size:36px;font-weight:800;color:#fff&quot;>${esc(c.name.slice(0,2))}</span>&#39;">
+              style="width:100%;height:100%;object-fit:contain">
           </div>
           <div class="detail-hero-content">
             <div class="detail-hero-badges">
@@ -322,7 +322,7 @@ function sharePage(c) {
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐹</text></svg>">
   <link rel="stylesheet" href="/styles.css">
 
-  <script type="application/ld+json">${JSON.stringify({
+  <script type="application/ld+json">${jsonLd({
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": `我测出来是 ${c.name} | CHTI`,
@@ -330,8 +330,7 @@ function sharePage(c) {
     "url": shareUrl,
     "image": shareImageUrl
   })}</script>
-  ${baiduScript}
-  ${gaScript}
+  ${analytics('google,baidu')}
 </head>
 <body>
   <div class="app-shell">
@@ -358,7 +357,7 @@ function sharePage(c) {
         </div>
 
         <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-          <a class="btn-primary" href="/" style="display:inline-block;text-decoration:none;text-align:center;min-width:220px">
+          <a class="btn-primary" href="/?quiz=new" style="display:inline-block;text-decoration:none;text-align:center;min-width:220px">
             我也测测
           </a>
           <a class="btn-secondary" href="/characters/${c.code}/" style="display:inline-block;text-decoration:none;text-align:center;min-width:220px">
@@ -377,8 +376,7 @@ function indexPage() {
     <a class="roster-item" href="/characters/${c.code}/" style="text-decoration:none;color:inherit">
       <div class="roster-avatar">
         <img src="/${imgPath(c.code)}" alt="${esc(c.name)}" loading="lazy"
-          style="width:100%;height:100%;object-fit:contain"
-          onerror="this.outerHTML=&#39;<span style=&quot;font-size:14px;font-weight:800;color:#8B6D4E&quot;>${esc(c.name.slice(0,2))}</span>&#39;">
+          style="width:100%;height:100%;object-fit:contain">
       </div>
       <span class="roster-name">${esc(c.name)}</span>
       <span style="font-size:10px;color:var(--muted)">${esc(c.mbti)}</span>
@@ -390,7 +388,7 @@ function indexPage() {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Chiikawa 角色大全 | 22个角色分析与MBTI | CHTI</title>
-  <meta name="description" content="CHTI 收录 22 个 Chiikawa（吉伊卡哇）角色：${characters.map(c => c.name).join('、')}。查看每个角色的性格分析、MBTI、名场面和搭配建议。">
+  <meta name="description" content="CHTI 收录 22 个 Chiikawa（吉伊卡哇）角色：${esc(characters.map(c => c.name).join('、'))}。查看每个角色的性格分析、MBTI、名场面和搭配建议。">
   <meta property="og:title" content="Chiikawa 角色大全 | 22个角色分析">
   <meta property="og:description" content="收录吉伊卡哇全部 22 个角色的性格分析和 MBTI 匹配。">
   <meta property="og:type" content="website">
@@ -404,9 +402,9 @@ function indexPage() {
   <meta name="robots" content="index, follow">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐹</text></svg>">
   <link rel="stylesheet" href="/styles.css">
-  ${baiduScript}
+  ${analytics('baidu')}
 
-  <script type="application/ld+json">${JSON.stringify({
+  <script type="application/ld+json">${jsonLd({
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "name": "Chiikawa 角色大全",
@@ -471,41 +469,39 @@ for (let i = 0; i < characters.length; i++) {
   const c = characters[i];
   const dir = path.join(CHAR_DIR, c.code);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'index.html'), charPage(c, i), 'utf-8');
+  fs.writeFileSync(path.join(dir, 'index.html'), assignPolicy(charPage(c, i)), 'utf-8');
   console.log(`  ✓ ${c.code} — ${c.name}`);
 
   const shareDir = path.join(SHARE_DIR, c.code);
   fs.mkdirSync(shareDir, { recursive: true });
-  fs.writeFileSync(path.join(shareDir, 'index.html'), sharePage(c), 'utf-8');
+  fs.writeFileSync(path.join(shareDir, 'index.html'), assignPolicy(sharePage(c)), 'utf-8');
   console.log(`  ✓ share/${c.code} — ${c.name}`);
 }
 
-fs.writeFileSync(path.join(CHAR_DIR, 'index.html'), indexPage(), 'utf-8');
+fs.writeFileSync(path.join(CHAR_DIR, 'index.html'), assignPolicy(indexPage()), 'utf-8');
 console.log('  ✓ index — 角色列表页');
 
-// update sitemap with dynamic lastmod
+// Do not use deployment time as last modification time.
 const sitemapChars = characters.map(c =>
-  `  <url>\n    <loc>${SITE_URL}/characters/${c.code}/</loc>\n    <lastmod>${BUILD_DATE}</lastmod>\n    <priority>0.8</priority>\n  </url>`
+  `  <url>\n    <loc>${SITE_URL}/characters/${c.code}/</loc>\n    <priority>0.8</priority>\n  </url>`
 ).join('\n');
 
 const sitemapContent = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>${SITE_URL}/</loc>
-    <lastmod>${BUILD_DATE}</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>${SITE_URL}/characters/</loc>
-    <lastmod>${BUILD_DATE}</lastmod>
     <priority>0.9</priority>
   </url>
 ${sitemapChars}
 </urlset>
 `;
 
-fs.writeFileSync(path.join(__dirname, 'sitemap.xml'), sitemapContent, 'utf-8');
-console.log('  ✓ sitemap.xml 已更新（构建日期: ' + BUILD_DATE + '）');
+fs.writeFileSync(path.join(OUTPUT_ROOT, 'sitemap.xml'), sitemapContent, 'utf-8');
+console.log('  ✓ sitemap.xml 已更新');
 
 console.log(`\n✅ 已生成 22 个角色页 + 1 个列表页 + 22 个分享页，共 45 个文件`);
 console.log(`   输出目录: ${CHAR_DIR}, ${SHARE_DIR}`);

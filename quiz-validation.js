@@ -24,8 +24,8 @@ const {
 function makeRng(seed) {
   let rng = seed;
   return function rand() {
-    rng = (rng * 1103515245 + 12345) & 0x7fffffff;
-    return rng / 0x7fffffff;
+    rng = (Math.imul(rng, 1103515245) + 12345) >>> 0;
+    return rng / 0x100000000;
   };
 }
 

@@ -1,1 +1,21 @@
-# chika
+# CHTI · Chiikawa 角色性格测试
+
+这是一个无账号的娱乐测试。题目回答和评分留在浏览器，清空站点数据即可删除续答记录。对外分享链接只标识角色，不包含答案、分数或个人副卡；手动复制的文案和保存的海报由用户自行分享。网站使用 Google 和百度的访问统计，浏览器启用 GPC 或 DNT 时不加载统计脚本。
+
+## 本地验证
+
+需要 Node.js 20+ 与 FFmpeg；CI 使用 Node.js 22。浏览器端无需安装依赖。
+
+```sh
+npm ci
+npx playwright install chromium
+npm run build:data
+npm test
+npm run validate
+npm run build:site
+npm run test:browser
+```
+
+`npm run build:site` 从明确的静态文件清单、题库和角色图生成 `dist/`；用本地 HTTP 服务器预览，不要直接用文件协议打开。生成的站点包括每个角色的介绍页和分享页，以及校验文件 `build-info.json`。`npm run build:pages` 可刷新仓库里的静态页面快照；构建日期不会被当作内容更新时间重复写入 sitemap。
+
+GitHub Pages 应选择 **GitHub Actions** 为发布来源。PR 运行构建和回归测试；`main` 只部署通过校验的 `dist/`。

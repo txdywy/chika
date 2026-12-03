@@ -1,0 +1,6 @@
+/dist/
+/.site-stage-*/
+/.social-stage-*/
+/node_modules/
+/test-results/
+/playwright-report/
