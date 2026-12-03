@@ -89,6 +89,7 @@
 
 .field-guide-link {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 5px;
   min-width: 0;
@@ -100,7 +101,7 @@
   text-decoration: none;
 }
 
-.field-guide-art { min-height: 46px; aspect-ratio: 2; border-radius: var(--r-sm); }
+.field-guide-art { width: 100%; min-width: 0; min-height: 46px; aspect-ratio: 2; border-radius: var(--r-sm); }
 .field-guide-art[data-scene="night"] { background-position: center 10%; }
 .field-guide-art[data-scene="market"] { background-position: center 85%; }
 .field-guide-link strong { font-size: var(--fs-13); line-height: 1.4; }
@@ -119,7 +120,11 @@
 }
 
 @media (max-width: 360px) {
+  .quiz-head { gap: 7px; }
+  .q-stage { gap: 14px; }
   .q-card { padding: 10px; gap: 7px; }
+  .q-card .q-meta { margin-bottom: 8px; }
+  .q-art { width: 48px; height: 48px; }
   .field-guide-link { padding: 5px; }
 }
 

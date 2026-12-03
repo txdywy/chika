@@ -109,7 +109,7 @@
 
 /* ===== reset ===== */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 16px; background: var(--paper); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 16px; background: var(--paper); overscroll-behavior-x: none; }
 /* A classic desktop scrollbar must not shift centered layouts between screens. */
 @media (hover: hover) and (pointer: fine) { html { scrollbar-gutter: stable; } }
 /* Remove double-tap delays on controls, but preserve user zoom gestures. */
@@ -126,6 +126,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
   font-kerning: normal;
+  overflow-wrap: anywhere;
 }
 img { display: block; max-width: 100%; }
 button, textarea, input { font: inherit; color: inherit; }
@@ -156,8 +157,10 @@ p, li, dd { text-wrap: pretty; }
   font-variant-numeric: tabular-nums;
 }
 
-/* ===== shell ===== */
+/* Horizontal decoration cannot widen the layout. Clip is not a scroll
+   container, so vertical sticky controls and browser pinch zoom still work. */
 .shell {
+  overflow-x: clip;
   width: 100%;
   max-width: var(--shell);
   margin: 0 auto;
@@ -185,8 +188,8 @@ p, li, dd { text-wrap: pretty; }
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 64px;
-  margin-right: -12px;
+  min-height: 64px;
+  flex-wrap: wrap;
 }
 .brand {
   display: inline-flex;
@@ -950,11 +953,18 @@ p, li, dd { text-wrap: pretty; }
 @media (max-width: 359px) {
   :root { --gutter: 16px; }
   .roster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .topbar { column-gap: 0; }
+  .nav-link { padding-inline: 8px; }
+  .section-head { flex-wrap: wrap; row-gap: 2px; }
   .steps, .grid-2, .resume-actions { grid-template-columns: minmax(0, 1fr); }
   .grid-2 > .card + .card { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
   .dock { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: var(--r-lg); }
   .dock .btn:last-child { grid-column: 1 / -1; }
-  .r-hero-top { flex-direction: column; align-items: flex-start; }
+  .hero h1 .nowrap { white-space: normal; }
+  .r-hero { gap: 12px; padding: 16px; }
+  .r-hero .art { --size: clamp(64px, 23vw, 82px); }
+  .r-hero-top { gap: 10px; }
+  .r-hero-text { flex: 1; overflow-wrap: anywhere; }
   .r-hero-foot { flex-wrap: wrap; }
 }
 
