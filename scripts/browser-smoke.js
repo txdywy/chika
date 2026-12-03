@@ -140,7 +140,12 @@ async function main() {
     const guideArt = guide.getByRole('img', { name: /兔兔/ });
     await guideArt.evaluate(el => el.decode());
     assert.match(await guideArt.getAttribute('src'), /\/images\/companions\/usagi-cutout\.webp\?v=[0-9a-f]{10}$/);
-    assert.match(await guide.textContent(), /呀哈/);
+    const { getQuestionPostcard } = require('../quiz-art.js');
+    assert.equal(await guide.locator('#islandChapterLine').textContent(), getQuestionPostcard(1).line);
+    assert.equal(await guide.locator('#islandSpeaker').textContent(), getQuestionPostcard(1).speaker);
+    const postcardArt = guide.locator('#islandQuizProp img.is-ready');
+    await postcardArt.waitFor();
+    assert.equal(await postcardArt.getAttribute('src'), '/' + getQuestionPostcard(1).image);
     assert.equal(await p.locator('#backBtn').isVisible(), false);
     await answer(p, 1, 2);
     await progress(p, 3);
@@ -151,6 +156,7 @@ async function main() {
     await press(p, 'resumeContinue');
     await progress(p, 3);
     assert.equal(await guide.getAttribute('data-code'), 'USAG');
+    assert.equal(await guide.locator('#islandChapterLine').textContent(), getQuestionPostcard(3).line);
     await p.evaluate(() => {
       const old = document.querySelectorAll('.answer-btn')[1];
       document.querySelector('#backBtn').click();

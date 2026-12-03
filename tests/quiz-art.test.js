@@ -77,3 +77,15 @@ test('small, absent and invalid manifests preserve deterministic role art', () =
   assert.equal(art.restoreStickerPlan({version:1,ids:Array(24).fill('s:first')},24,roster),null);
   assert.equal(art.restoreStickerPlan({version:1,ids:Array(24).fill('r:ABCD')},24,roster),null);
 });
+
+test('every question has unique dialogue and an independent cutout', () => {
+  const art = require('../quiz-art');
+  const cards = questions.map(q => art.getQuestionPostcard(q.id));
+  const stickerImages = new Set(require('../quiz-stickers-v1.json').stickers.map(s => s.image));
+  assert.equal(art.postcards.length, questions.length);
+  assert.equal(new Set(cards.map(c => c.line)).size, questions.length);
+  assert.equal(new Set(cards.map(c => c.image)).size, questions.length);
+  assert.ok(cards.every((c, i) => c.speaker && c.id === questions[i].id &&
+    !stickerImages.has(c.image) && c.image.startsWith('images/quiz-dialogue-v1/')));
+  assert.equal(art.getQuestionPostcard(-1), undefined);
+});

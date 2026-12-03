@@ -88,7 +88,8 @@ try {
   fs.mkdirSync(path.dirname(path.join(stage, assetPreview)), { recursive: true });
   fs.copyFileSync(path.join(root, assetPreview), path.join(stage, assetPreview));
   const rawStickers = JSON.parse(fs.readFileSync(path.join(root, stickerManifest), 'utf8'));
-  const stickers = require('../quiz-art').normalizeStickerManifest(rawStickers);
+  const art = require('../quiz-art');
+  const stickers = art.normalizeStickerManifest(rawStickers);
   if (rawStickers?.version !== 1 || !Array.isArray(rawStickers.stickers) || stickers.length !== rawStickers.stickers.length) {
     throw new Error('Invalid, repeated or over-limit quiz sticker manifest entries');
   }
@@ -103,6 +104,19 @@ try {
     }
     const sha = crypto.createHash('sha256').update(bytes).digest('hex');
     if (stickerDigests.has(sha)) throw new Error('Quiz sticker duplicates an existing file: ' + image);
+    stickerDigests.add(sha);
+    copyImage(from, imagePath(stage, image));
+  }
+  for (const {image} of art.postcards) {
+    const from = imagePath(root, image);
+    const bytes = fs.readFileSync(from);
+    // VP8X alpha flag plus image size and a byte-level cross-deck duplicate check.
+    if (bytes.length < 30 || bytes.length > 26 * 1024 ||
+        bytes.toString('ascii', 8, 16) !== 'WEBPVP8X' || (bytes[20] & 0x10) === 0) {
+      throw new Error('Dialogue art must be a small transparent WebP: ' + image);
+    }
+    const sha = crypto.createHash('sha256').update(bytes).digest('hex');
+    if (stickerDigests.has(sha)) throw new Error('Dialogue art duplicates an existing file: ' + image);
     stickerDigests.add(sha);
     copyImage(from, imagePath(stage, image));
   }
