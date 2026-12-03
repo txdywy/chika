@@ -42,3 +42,7 @@ GitHub Pages 应选择 **GitHub Actions** 为发布来源。PR 运行构建和�
 - `images/companions/trio.webp` 来自 Liam（liamdotarts）的同人模型预览图，网页版已缩放。搭档头像 `chiikawa.webp`、`hachiware.webp`、`usagi.webp` 从该图裁切。[原作与署名](https://sketchfab.com/3d-models/ba9d7c0fe9dc4a4cbfcc57a9bb6e5e18) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - `images/companions/chii.webp` 来自 x2w-soda 的立体吉伊卡哇同人模型预览图，网页版已缩放。[原作与署名](https://sketchfab.com/3d-models/67171ba268ce4ab6a7f3f94db9c9a8eb) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - `images/companions/voxel.webp` 来自 adiobrick 的像素三人组同人模型预览图，网页版已缩放。角色由ナガノ创作，许可针对上述作者的同人作品。[原作与署名](https://sketchfab.com/3d-models/4a81693d72fe4e1eba4c906ffa306e5a) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+### 透明角色图
+
+`image-cutouts.json` 指定了 11 张原先带底色的角色图在答题卡、图鉴和海报中使用的透明 WebP。`images/companions/*-cutout.webp` 是 Liam 的三张搭档头像的去底版本。图片以原图作为内置 ImageGen 的编辑目标，分别提示「只移除纸底、边框或环境背景，保留原图角色轮廓、姿势、表情、浅色填充、配饰和可见署名，输出真实 RGBA 透明边缘」。压缩前清理近乎透明的杂点，并将接近不透明的像素归为不透明。原图和旧链接仍通过角色图片清单可用。

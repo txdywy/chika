@@ -102,6 +102,24 @@ async function main() {
       .filter(url => !/^https?:/.test(url) && /\.(?:js|css|json)(?:\?|$)/.test(url)));
     assert.ok(pinned.length >= 7 && pinned.every(url => /\?v=[0-9a-f]{10}$/.test(url)), pinned.join(', '));
     passes.push('code and data URLs are content-pinned against CDN version skew');
+    const cutout = p.locator('#rosterGrid [data-code="KABU"] img');
+    await cutout.scrollIntoViewIfNeeded();
+    assert.match(await cutout.getAttribute('src'), /\/images\/cutouts\/kabu-v1\.webp$/);
+    const matte = await cutout.evaluate(async image => {
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(image, 0, 0);
+      return {
+        corner: ctx.getImageData(0, 0, 1, 1).data[3],
+        center: ctx.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1).data[3],
+        blend: getComputedStyle(image).mixBlendMode
+      };
+    });
+    assert.deepEqual(matte, { corner: 0, center: 255, blend: 'normal' });
+    passes.push('character cutouts load with real transparent edges and opaque fill');
     assert.equal(await p.locator('#heroResume').isVisible(), false);
     const picker = p.locator('#companionPicker');
     const guide = p.locator('#quizCompanion');
@@ -119,7 +137,9 @@ async function main() {
     assert.equal(await picker.locator('input:checked').inputValue(), 'USAG');
     await press(p, 'startButton');
     assert.equal(await guide.getAttribute('data-code'), 'USAG');
-    await guide.getByRole('img', { name: /兔兔/ }).evaluate(el => el.decode());
+    const guideArt = guide.getByRole('img', { name: /兔兔/ });
+    await guideArt.evaluate(el => el.decode());
+    assert.match(await guideArt.getAttribute('src'), /\/images\/companions\/usagi-cutout\.webp\?v=[0-9a-f]{10}$/);
     assert.match(await guide.textContent(), /呀哈/);
     assert.equal(await p.locator('#backBtn').isVisible(), false);
     await answer(p, 1, 2);

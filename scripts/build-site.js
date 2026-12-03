@@ -11,14 +11,18 @@ const { assignPolicy } = require('./site-policy');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'dist');
 const stage = fs.mkdtempSync(path.join(root, '.site-stage-'));
+const data = ['quiz-questions.json', 'quiz-characters.json', 'image-map.json', 'image-cutouts.json'];
 const rootFiles = [
   'index.html', '404.html', 'CNAME', 'robots.txt', 'app.js', 'analytics.js',
-  'scoring-core.js', 'styles.css', 'quiz-art.js', 'quiz-art.css', 'quiz-questions.json', 'quiz-characters.json',
-  'image-map.json', 'og-cover.png', '094efadee5c4d5bc0d0b8a928ec436ff.txt'
+  'scoring-core.js', 'styles.css', 'quiz-art.js', 'quiz-art.css', 'og-cover.png', '094efadee5c4d5bc0d0b8a928ec436ff.txt',
+  ...data
 ];
 const sceneImages = ['meadow', 'night', 'market', 'morning'].map(name => `images/scenes/${name}.webp`);
 const quizPhoto = 'images/scenes/hong-kong-light-rail.webp';
-const companionImages = ['chiikawa', 'hachiware', 'usagi', 'trio', 'chii', 'voxel']
+const companionImages = [
+  'chiikawa', 'hachiware', 'usagi', 'trio', 'chii', 'voxel',
+  'chiikawa-cutout', 'hachiware-cutout', 'usagi-cutout'
+]
   .map(name => `images/companions/${name}.webp`);
 
 function git(args) {
@@ -79,6 +83,12 @@ try {
   const map = require('../image-map.json');
   const canonical = new Set(Object.values(map));
   for (const name of canonical) copyImage(imagePath(root, name), imagePath(stage, name));
+  for (const [code, name] of Object.entries(require('../image-cutouts.json'))) {
+    if (!Object.hasOwn(map, code) || typeof name !== 'string' || !/^images\/cutouts\/[a-z0-9-]+\.webp$/.test(name)) {
+      throw new Error('Invalid image cutout: ' + code);
+    }
+    copyImage(imagePath(root, name), imagePath(stage, name));
+  }
   for (const name of [...sceneImages, quizPhoto, ...companionImages]) copyImage(imagePath(root, name), imagePath(stage, name));
 
   // Previously published image URLs remain reachable for cached HTML and old embeds.
@@ -102,7 +112,6 @@ try {
   const pin = (text, names) => names.reduce((out, name) => out.replace(
     new RegExp('(["\'(/])' + name.replace(/[.]/g, '\\.') + '(?=["\')])', 'g'),
     '$1' + name + '?v=' + digest(name)), text);
-  const data = ['quiz-questions.json', 'quiz-characters.json', 'image-map.json'];
   const artCss = path.join(stage, 'quiz-art.css');
   fs.writeFileSync(artCss, pin(fs.readFileSync(artCss, 'utf8'), sceneImages));
   const appFile = path.join(stage, 'app.js');

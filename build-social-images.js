@@ -9,6 +9,7 @@ const ROOT = __dirname;
 const OUT = path.join(process.env.CHTI_OUTPUT_DIR || ROOT, 'social');
 const { characters } = require('./quiz-characters.json');
 const imageMap = require('./image-map.json');
+const cutouts = require('./image-cutouts.json');
 
 function imageFile(rootRelative) {
   if (typeof rootRelative !== 'string' || rootRelative.split('/').some(part => !part || part === '.' || part === '..')) {
@@ -44,7 +45,7 @@ try {
     const bg = /^#[0-9A-Fa-f]{6}$/.test(color) ? color.replace('#', '0x') : '0xFFF2DB';
     run(path.join(staging, code + '.jpg'), [
       '-f', 'lavfi', '-i', 'color=' + bg + ':s=1200x630',
-      '-i', imageFile(imageMap[code]),
+      '-i', imageFile(cutouts[code] || imageMap[code]),
       '-filter_complex', '[1:v]scale=420:420:force_original_aspect_ratio=decrease[char];[0:v][char]overlay=(W-w)/2:(H-h)/2-12:format=auto'
     ]);
   }

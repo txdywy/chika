@@ -29,6 +29,7 @@ function esc(s) {
 }
 
 const IMAGE_MAP = require('./image-map.json');
+const CUTOUTS = require('./image-cutouts.json');
 
 function jsonLd(value) {
   return JSON.stringify(value).replace(/</g, '\\u003c');
@@ -40,7 +41,7 @@ for (const character of characters) {
   if (!/^[A-Z]{4}$/.test(code) || codes.has(code)) throw new Error('Invalid or duplicate character code: ' + code);
   if (!/^[EI][SN][TF][JP]$/.test(mbti)) throw new Error('Invalid MBTI: ' + code);
   codes.add(code);
-  const image = IMAGE_MAP[code];
+  const image = CUTOUTS[code] || IMAGE_MAP[code];
   if (typeof image !== 'string' || !image.startsWith('images/') ||
       image.split('/').some(part => !part || part === '.' || part === '..') ||
       !fs.statSync(path.join(__dirname, image), { throwIfNoEntry: false })?.isFile()) {
@@ -56,7 +57,7 @@ function safeColor(c, fallback) {
 }
 
 function imgPath(code) {
-  return IMAGE_MAP[code].split('/').map(encodeURIComponent).join('/');
+  return (CUTOUTS[code] || IMAGE_MAP[code]).split('/').map(encodeURIComponent).join('/');
 }
 
 function analytics(providers) {

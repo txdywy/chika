@@ -369,7 +369,6 @@ p, li, dd { text-wrap: pretty; }
   width: 100%;
   height: 100%;
   object-fit: contain;
-  mix-blend-mode: multiply;
   border-radius: 8%;
 }
 .character-fallback { font-size: var(--character-fallback-size, 1.5rem); font-weight: 800; color: #8B6D4E; }

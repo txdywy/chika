@@ -305,8 +305,9 @@ async function loadData() {
     return response.json();
   };
   try {
-    const [qData, cData, imageMap] = await Promise.all([
-      read("quiz-questions.json"), read("quiz-characters.json"), read("image-map.json")
+    const [qData, cData, imageMap, cutouts] = await Promise.all([
+      read("quiz-questions.json"), read("quiz-characters.json"), read("image-map.json"),
+      read("image-cutouts.json").catch(() => ({}))
     ]);
     if (!Array.isArray(qData?.questions) || !qData.questions.length ||
         !qData.questions.every(q => q && typeof q.title === "string" && Array.isArray(q.answers) &&
@@ -321,7 +322,11 @@ async function loadData() {
     totalQuestions = questions.length;
     questionBank = bankSignature(questions);
     ({axisMax, styleMax} = SC.getQuestionMaxima(questions));
-    characters = cData.characters.map(c => ({...c, typeCode: c.typeCode || c.sbtI, image: safeImagePath(imageMap[c.code])}));
+    characters = cData.characters.map(c => ({
+      ...c,
+      typeCode: c.typeCode || c.sbtI,
+      image: safeImagePath(cutouts?.[c.code]) || safeImagePath(imageMap[c.code])
+    }));
     heroLength.textContent = `${totalQuestions} 题 · 约 ${Math.max(2, Math.round(totalQuestions * 8 / 60))} 分钟`;
   } finally {
     clearTimeout(timeout);
@@ -888,9 +893,7 @@ async function makePosterCanvas({ primary, secondary, matchRate, mbtiGuess, axes
     const img = await loadImage(primary.image);
     const fit = Math.min(box / img.naturalWidth, box / img.naturalHeight);
     const w = img.naturalWidth * fit, h = img.naturalHeight * fit;
-    ctx.globalCompositeOperation = "multiply";
     ctx.drawImage(img, MID - w / 2, by + (box - h) / 2, w, h);
-    ctx.globalCompositeOperation = "source-over";
   } catch {
     drawInitialsFallback(ctx, primary.name, bx, by, box);
   }
