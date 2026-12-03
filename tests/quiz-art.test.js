@@ -37,3 +37,43 @@ test('the 24 shipped questions visit four island postcards without changing the 
   assert.equal(getIslandChapter(-1, 24).key, 'dock');
   assert.equal(getIslandChapter(24, 24).key, 'starlight');
 });
+
+test('curated deck keeps 24 artworks unique, stable and different on a new attempt', () => {
+  const art = require('../quiz-art');
+  const raw = Array.from({length: 40}, (_, n) => {
+    const id = 'poster-' + n;
+    return {id, image: art.stickerPath(id)};
+  });
+  const inventory = art.normalizeStickerManifest({version: 1, stickers: raw});
+  const roles = art.createArtSequence(roster, 24, 1234);
+  const first = art.createStickerPlan(inventory, roles, 24, 1234);
+  assert.equal(new Set(first.ids).size, 24);
+  assert.ok(first.ids.every(id => id.startsWith('s:')));
+  assert.deepEqual(art.createStickerPlan(inventory, roles, 24, 1234), first);
+  assert.deepEqual(art.restoreStickerPlan(JSON.parse(JSON.stringify(first)), 24, roster), first);
+  const next = art.createStickerPlan(inventory, roles, 24, 7654, first.ids[0]);
+  assert.notDeepEqual(first.ids, next.ids);
+  assert.notEqual(first.ids[0], next.ids[0]);
+  const sameSeed = art.createStickerPlan(inventory, roles, 24, 1234, first.ids[0]);
+  assert.notEqual(first.ids[0], sameSeed.ids[0]);
+  assert.equal(new Set(sameSeed.ids).size, 24);
+});
+
+test('small, absent and invalid manifests preserve deterministic role art', () => {
+  const art = require('../quiz-art');
+  const a = {id:'first',image:'images/quiz-stickers/first.webp'};
+  const b = {id:'second',image:'images/quiz-stickers/second.webp'};
+  const v = art.normalizeStickerManifest({version:1,stickers:[a,a,b,
+    {id:'third',image:'https://example.test/third.webp'},
+    {id:'../../escape',image:'images/quiz-stickers/../../escape.webp'}, null]});
+  assert.deepEqual(v,[a,b]);
+  assert.deepEqual(art.normalizeStickerManifest({version:2,stickers:[a]}), []);
+  const roles = art.createArtSequence(roster, 24, 200);
+  const fallback = art.createStickerPlan([], roles, 24, 200);
+  assert.deepEqual(fallback.ids, roles.map(role => 'r:' + role.code));
+  const hybrid = art.createStickerPlan(v, roles, 24, 200);
+  assert.equal(new Set(hybrid.ids).size, 24);
+  assert.equal(hybrid.ids.filter(id => id.startsWith('s:')).length, 2);
+  assert.equal(art.restoreStickerPlan({version:1,ids:Array(24).fill('s:first')},24,roster),null);
+  assert.equal(art.restoreStickerPlan({version:1,ids:Array(24).fill('r:ABCD')},24,roster),null);
+});

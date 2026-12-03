@@ -45,6 +45,7 @@ jobs:
           npm run test:browser
           npm run test:compat
           node scripts/mobile-layout-smoke.js
+          node scripts/sticker-deck-smoke.js
       - name: Upload verified Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
