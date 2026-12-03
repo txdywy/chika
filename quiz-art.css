@@ -251,7 +251,7 @@
 
 .island-home-illustration { position: relative; min-width: 0; }
 .island-home-illustration .island-sprite { position: absolute; z-index: 1; }
-.island-home-shell { --island-prop-size: clamp(37px, 11vw, 58px); top: 6%; right: calc(100% - 7px); }
+.island-home-shell { --island-prop-size: clamp(42px, 13vw, 66px); top: 12%; right: calc(100% - 8px); }
 .island-home-boat { --island-prop-size: clamp(46px, 12vw, 72px); top: 52%; left: calc(100% - 10px); }
 
 .island-quiz-slot { display: block; width: 34px; height: 34px; flex: none; }

@@ -62,6 +62,8 @@ async function run(browser, engine, width, height, scale) {
     const bounds = await result('home');
     if (!baseline) {
       assert.equal(bounds.xOverscroll, 'none', 'mobile horizontal overscroll');
+      assert.equal(await page.locator('.island-home-shell').getAttribute('data-island-prop'), 'film-hachiware');
+      assert.equal(await page.locator('.island-home-boat').getAttribute('data-island-prop'), 'film-usagi');
       assert.notEqual(bounds.touch, 'none', 'root must preserve pinch zoom');
       const viewport = await page.locator('meta[name=viewport]').getAttribute('content');
       assert.doesNotMatch(viewport, /user-scalable|maximum-scale/);
