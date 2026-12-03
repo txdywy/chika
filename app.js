@@ -247,7 +247,11 @@ function init() {
   backBtn.addEventListener("click", goBack);
   startButton.addEventListener("click", onStart);
   companionPicker.addEventListener("change", saveState);
-  quizCompanion.addEventListener("animationend", () => quizCompanion.classList.remove("is-reacting"));
+  quizCompanion.addEventListener("animationend", (event) => {
+    if (event.animationName === "companion-reaction" && event.target.matches(".companion-avatar")) {
+      quizCompanion.classList.remove("is-reacting");
+    }
+  });
   restartTop.addEventListener("click", startFresh);
   restartButton.addEventListener("click", startFresh);
   copyButton.addEventListener("click", copyResult);

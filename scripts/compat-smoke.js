@@ -123,9 +123,12 @@ async function probe(browser, engine, name, device, colorScheme) {
         const status = document.querySelector('#progressCount');
         const origin = stage.getBoundingClientRect().left;
         window.__quizMotion = { origin, worstX: 0, worstOverflow: 0, scale: 1, frames: 0, transform: false, reacted: false, done: false };
-        document.querySelector('#quizCompanion').addEventListener('animationstart', event => {
-          if (event.animationName === 'companion-reaction') window.__quizMotion.reacted = true;
-        }, { once: true });
+        const companion = document.querySelector('#quizCompanion');
+        companion.addEventListener('animationstart', function onReaction(event) {
+          if (event.animationName !== 'companion-reaction' || !event.target.matches('.companion-avatar')) return;
+          window.__quizMotion.reacted = true;
+          companion.removeEventListener('animationstart', onReaction);
+        });
         let first;
         function frame(t) {
           const report = window.__quizMotion;
