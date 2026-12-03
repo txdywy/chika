@@ -471,7 +471,6 @@ function renderIslandChapter(index, id) {
   const chapter = art?.getIslandChapter(index, totalQuestions);
   const postcard = art?.getQuestionPostcard?.(id);
   const flag = String(id);
-  quizCompanion.classList.remove("is-reacting");
   if (quizCompanion.dataset.postcard === flag) return;
   quizCompanion.dataset.postcard = flag;
   screenQuiz.dataset.islandChapter = chapter?.key || "";
