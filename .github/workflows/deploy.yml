@@ -32,7 +32,7 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y ffmpeg
           fi
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit firefox
       - name: Check scoring and build
         run: |
           npm run build:data
@@ -41,16 +41,45 @@ jobs:
           npm run validate
           npm run build:site
       - name: Test packaged site
-        run: npm run test:browser
+        run: |
+          npm run test:browser
+          npm run test:compat
       - name: Upload verified Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
+  compat-platform:
+    name: Compatibility (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            install: webkit
+            engines: webkit
+          - os: windows-latest
+            install: chromium firefox
+            engines: chromium,firefox
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      CHTI_COMPAT_ENGINES: ${{ matrix.engines }}
+      CHTI_SITE: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install ${{ matrix.install }}
+      - run: npm run test:compat
+
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: verify
+    needs: [verify, compat-platform]
     permissions:
       pages: write
       id-token: write

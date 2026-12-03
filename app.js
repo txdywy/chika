@@ -124,6 +124,8 @@ const posterDownload = $("#posterDownload");
 const posterShare    = $("#posterShare");
 
 const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+const isAppleTouch = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 const reducedMotion = () => !!(motionQuery && motionQuery.matches);
 
@@ -327,7 +329,7 @@ function focusHeading(target) {
 
 function showScreen(target, focus = true) {
   screens.forEach(s => s.classList.toggle("active", s === target));
-  window.scrollTo({ top: 0, behavior: "auto" });
+  window.scrollTo(0, 0);
   if (focus) focusHeading(target);
 }
 
@@ -373,7 +375,17 @@ function renderQuestion(focus = false, direction = 0) {
     void qStage.offsetWidth;
     qStage.classList.add(direction > 0 ? "enter" : "enter-back");
   }
-  if (focus) focusHeading(screenQuiz);
+  if (focus) {
+    // Tapping the last choice on a short screen can leave the new title above view.
+    const bounds = questionTitle.getBoundingClientRect();
+    const view = window.visualViewport;
+    const top = view ? view.offsetTop : 0;
+    const bottom = top + (view ? view.height : window.innerHeight);
+    if (bounds.top < top || bounds.bottom > bottom) {
+      screenQuiz.scrollIntoView({ block: "start", behavior: "auto" });
+    }
+    focusHeading(screenQuiz);
+  }
 }
 
 function onAnswerClick(e) {
@@ -647,8 +659,8 @@ async function copyResult() {
     await navigator.clipboard.writeText(shareCopy.value);
     copyFeedback.textContent = "文案已复制，微信里直接粘贴就行。";
   } catch {
-    shareCopy.select();
-    copyFeedback.textContent = "长按上面的文字手动复制。";
+    shareCopy.scrollIntoView({ block: "nearest", behavior: "auto" });
+    copyFeedback.textContent = "无法自动复制，请长按文案框选中文字再复制。";
   }
 }
 
@@ -686,9 +698,9 @@ async function exportPoster() {
   copyFeedback.textContent = "正在生成海报…";
   try {
     const blob = await makePosterCanvas(result);
-    // A real PNG <img> is long-pressable. The data URL helps iOS WeChat
-    // where the system image menu may not save sandboxed blob URLs.
-    const preview = isWeChat ? await posterDataUrl(blob).catch(() => "") : "";
+    // Keep a real PNG preview that can be long-pressed on Apple and WeChat
+    // views, where the system image menu may not save blob URLs.
+    const preview = isWeChat || isAppleTouch ? await posterDataUrl(blob).catch(() => "") : "";
     if (generation !== posterEpoch) return;
     const name = `chti-${result.primary.code.toLowerCase()}.png`;
     const url = URL.createObjectURL(blob);
@@ -1020,6 +1032,7 @@ function saveState() {
 function updateResume() {
   const count = state.answers.length;
   heroResume.hidden = !count || count === totalQuestions;
+  startButton.hidden = !heroResume.hidden;
   resumeCount.textContent = String(count);
   resumeFill.style.transform = `scaleX(${totalQuestions ? count / totalQuestions : 0})`;
   updateDetailCTA();

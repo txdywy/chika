@@ -165,7 +165,7 @@ function charPage(c, idx) {
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#FBF6F0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#16120F" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
@@ -316,7 +316,7 @@ function sharePage(c) {
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#FBF6F0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#16120F" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
@@ -398,7 +398,7 @@ function indexPage() {
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#FBF6F0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#16120F" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
