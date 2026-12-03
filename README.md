@@ -51,3 +51,5 @@ GitHub Pages 应选择 **GitHub Actions** 为发布来源。PR 运行构建和�
 ### 素材观察室
 
 `/asset-preview/` 是一张独立的设计页，提供已发布的角色原图与透明 WebP 对照、背景切换，以及动画、电影海岛篇和季节造型的官方参考外链。未新增答题角色或评分数据。海岛配件图集 `images/scenes/island-props-v1.webp` 是为本站原创生成的透明 WebP（海浪、扇贝、海玻璃、珊瑚、珍珠贝与帆船），不是官方片中场景或角色图。
+
+海岛故事的 6 个透明贴纸位于 `images/scenes/film/`，根据[电影官方日历](https://chiikawa.toho-movie.jp/download.html)抠图并局部改绘，不是官方提供的分层素材。仅用于站内场景装饰，不改变题库、评分或分享卡。©ナガノ / 2026「映画ちいかわ」製作委員会。

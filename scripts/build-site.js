@@ -20,6 +20,8 @@ const rootFiles = [
 const sceneImages = ['meadow', 'night', 'market', 'morning'].map(name => `images/scenes/${name}.webp`);
 const assetPreview = 'asset-preview/index.html';
 const islandProps = 'images/scenes/island-props-v1.webp';
+const filmStickers = ['cave-boat', 'chiikawa', 'hachiware', 'shore-guest', 'shore-pair', 'usagi']
+  .map(name => `images/scenes/film/${name}.webp`);
 const quizPhoto = 'images/scenes/hong-kong-light-rail.webp';
 const companionImages = [
   'chiikawa', 'hachiware', 'usagi', 'trio', 'chii', 'voxel',
@@ -93,7 +95,7 @@ try {
     }
     copyImage(imagePath(root, name), imagePath(stage, name));
   }
-  for (const name of [...sceneImages, quizPhoto, islandProps, ...companionImages]) copyImage(imagePath(root, name), imagePath(stage, name));
+  for (const name of [...sceneImages, quizPhoto, islandProps, ...filmStickers, ...companionImages]) copyImage(imagePath(root, name), imagePath(stage, name));
 
   // Previously published image URLs remain reachable for cached HTML and old embeds.
   // Copy the canonical bytes; only new URLs advertise the accurate type on Pages.
@@ -117,13 +119,13 @@ try {
     new RegExp('(["\'(/])' + name.replace(/[.]/g, '\\.') + '(?=["\')])', 'g'),
     '$1' + name + '?v=' + digest(name)), text);
   const artCss = path.join(stage, 'quiz-art.css');
-  fs.writeFileSync(artCss, pin(fs.readFileSync(artCss, 'utf8'), sceneImages));
+  fs.writeFileSync(artCss, pin(fs.readFileSync(artCss, 'utf8'), [...sceneImages, islandProps, ...filmStickers]));
   const appFile = path.join(stage, 'app.js');
   const app = fs.readFileSync(appFile, 'utf8');
   const pinnedApp = pin(app, data);
   if (data.some(name => !pinnedApp.includes(name + '?v='))) throw new Error('Unpinned data fetch in app.js');
   fs.writeFileSync(appFile, pinnedApp);
-  const assets = [...data, 'app.js', 'scoring-core.js', 'analytics.js', 'styles.css', 'quiz-art.js', 'quiz-art.css', quizPhoto, islandProps, ...companionImages];
+  const assets = [...data, 'app.js', 'scoring-core.js', 'analytics.js', 'styles.css', 'quiz-art.js', 'quiz-art.css', quizPhoto, islandProps, ...filmStickers, ...companionImages];
 
   const files = list(stage);
   for (const f of files.filter(f => f.endsWith('.html'))) {

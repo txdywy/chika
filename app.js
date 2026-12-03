@@ -649,7 +649,7 @@ function computeAndShow() {
     setScreenTint(screenResult, primary);
     resultCard.innerHTML = heroHtml(primary, { eyebrow: "你的角色卡", pre: "你是", name: primary.name, score: matchRate, headingId: "resultName" });
     const companion = renderCompanion(resultCompanion);
-    $("#resultCompanionText").textContent = `${COMPANION_NAMES[companion]}陪你答完了 ${totalQuestions} 题。贝壳打开，这就是你带回的角色卡。`;
+    $("#resultCompanionText").textContent = `${COMPANION_NAMES[companion]}陪你答完了 ${totalQuestions} 题。岛上的小伙伴挥挥手，你带回了一张角色卡。`;
     resultCompanion.hidden = false;
     renderAxes(axes, "你的四维倾向", mbtiGuess);
     renderStyleTags(styleTags);

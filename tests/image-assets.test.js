@@ -34,3 +34,19 @@ test('previously public image aliases preserve their bytes and are not active im
     assert.ok(!html.includes(old), 'homepage still uses legacy image: ' + old);
   }
 });
+
+test('the six film stickers are small transparent WebPs used by the quiz stylesheet', () => {
+  const stickers = ['cave-boat', 'chiikawa', 'hachiware', 'shore-guest', 'shore-pair', 'usagi'];
+  const css = read('quiz-art.css').toString('utf8');
+  let totalSize = 0;
+  for (const name of stickers) {
+    const asset = `images/scenes/film/${name}.webp`;
+    const bytes = read(asset);
+    assert.equal(format(bytes), '.webp', asset);
+    assert.equal(bytes.subarray(12, 16).toString(), 'VP8X', asset);
+    assert.ok(bytes[20] & 0x10, `missing alpha: ${asset}`);
+    assert.ok(css.includes(asset), asset);
+    totalSize += bytes.length;
+  }
+  assert.ok(totalSize < 85_000, `film sticker weight: ${totalSize}`);
+});

@@ -31,10 +31,9 @@ test('missing and repeated images leave a usable decorative pool', () => {
 
 test('the 24 shipped questions visit four island postcards without changing the bank', () => {
   const sequence = questions.map((_, index) => getIslandChapter(index, questions.length).prop);
-  assert.deepEqual(sequence, ['boat', 'wave', 'coral', 'star'].flatMap(prop => Array(6).fill(prop)));
+  assert.deepEqual(sequence, ['film-chiikawa', 'wave', 'film-hachiware', 'film-cave-boat'].flatMap(prop => Array(6).fill(prop)));
   assert.equal(getIslandChapter(11, 24).key, 'shore');
   assert.equal(getIslandChapter(12, 24).key, 'reef');
-  assert.equal(getIslandChapter(11, 24).key, 'shore');
   assert.equal(getIslandChapter(-1, 24).key, 'dock');
   assert.equal(getIslandChapter(24, 24).key, 'starlight');
 });
