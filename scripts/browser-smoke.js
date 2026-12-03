@@ -83,6 +83,11 @@ async function main() {
 
     const { page: p, errors, violations, attemptedExternal } = await context();
     await startPage(p);
+    const pinned = await p.evaluate(() => [...document.querySelectorAll('script[src], link[href]')]
+      .map(el => el.getAttribute('src') || el.getAttribute('href'))
+      .filter(url => !/^https?:/.test(url) && /\.(?:js|css|json)(?:\?|$)/.test(url)));
+    assert.ok(pinned.length >= 7 && pinned.every(url => /\?v=[0-9a-f]{10}$/.test(url)), pinned.join(', '));
+    passes.push('code and data URLs are content-pinned against CDN version skew');
     assert.equal(await p.locator('#heroResume').isVisible(), false);
     await press(p, 'startButton');
     assert.equal(await p.locator('#backBtn').isVisible(), false);

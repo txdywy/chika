@@ -37,7 +37,7 @@ function audit(page, html) {
   for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
     const attrs = match[1];
     if (/\btype="application\/ld\+json"/i.test(attrs)) JSON.parse(match[2]);
-    else if (!/\bsrc="\/?[a-z0-9-]+\.js"/i.test(attrs) || match[2].trim()) {
+    else if (!/\bsrc="\/?[a-z0-9-]+\.js(?:\?v=[0-9a-f]{10})?"/i.test(attrs) || match[2].trim()) {
       throw new Error('Unexpected executable script: ' + page);
     }
   }
@@ -73,10 +73,24 @@ try {
     execFileSync(process.execPath, [f], { cwd: root, env: { ...process.env, CHTI_OUTPUT_DIR: stage }, stdio: 'inherit' });
   }
 
+  // Cloudflare caches static assets for hours while HTML is revalidated, so
+  // pin every code/data reference to its content hash to avoid version skew.
+  const digest = f => crypto.createHash('sha256').update(fs.readFileSync(path.join(stage, f))).digest('hex').slice(0, 10);
+  const pin = (text, names) => names.reduce((out, name) => out.replace(
+    new RegExp('(["\'(/])' + name.replace(/[.]/g, '\\.') + '(?=["\')])', 'g'),
+    '$1' + name + '?v=' + digest(name)), text);
+  const data = ['quiz-questions.json', 'quiz-characters.json', 'image-map.json'];
+  const appFile = path.join(stage, 'app.js');
+  const app = fs.readFileSync(appFile, 'utf8');
+  const pinnedApp = pin(app, data);
+  if (data.some(name => !pinnedApp.includes(name + '?v='))) throw new Error('Unpinned data fetch in app.js');
+  fs.writeFileSync(appFile, pinnedApp);
+  const assets = [...data, 'app.js', 'scoring-core.js', 'analytics.js', 'styles.css'];
+
   const files = list(stage);
   for (const f of files.filter(f => f.endsWith('.html'))) {
     const p = path.join(stage, f);
-    let html = fs.readFileSync(p, 'utf8');
+    let html = pin(fs.readFileSync(p, 'utf8'), assets);
     if (f === 'index.html') html = stampRelease(html, commitTimestamp());
     audit(f, html);
     fs.writeFileSync(p, assignPolicy(html));
