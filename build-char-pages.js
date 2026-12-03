@@ -76,6 +76,28 @@ function artHtml(c, size, eager = false) {
   return `<span class="art" style="--size:${size}px;--tint:${safeColor(c.color, '#FFD0A0')}"><img src="/${imgPath(c.code)}" alt="${eager ? esc(c.name) : ''}" width="${size}" height="${size}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></span>`;
 }
 
+function tintStyle(c) {
+  return `--tint:${safeColor(c.color, '#FFD0A0')}`;
+}
+
+function heroHtml(c, { eyebrow, pre = '', name }) {
+  const typeCode = c.typeCode || c.sbtI;
+  return `<div class="r-hero">
+        <div class="r-hero-top">
+          ${artHtml(c, 116, true)}
+          <div class="r-hero-text">
+            ${eyebrow ? `<p class="result-eyebrow">${esc(eyebrow)}</p>` : ''}
+            <h1 class="result-name">${pre ? `<span class="result-pre">${esc(pre)} </span>` : ''}${esc(name)}</h1>
+            <p class="result-title">${esc(c.title)}</p>
+          </div>
+        </div>
+        <p class="result-oneliner">${esc(c.oneLiner)}</p>
+        <div class="r-hero-foot">
+          <p class="r-meta"><span class="code" title="人格编码">${esc(typeCode)}</span><span class="code" title="MBTI">${esc(c.mbti)}</span>${c.groupRole ? `<span>${esc(c.groupRole)}</span>` : ''}</p>
+        </div>
+      </div>`;
+}
+
 const AXIS_LABELS = { ei: [['E', '外向'], ['I', '内向']], sn: [['N', '直觉'], ['S', '实感']], tf: [['T', '思考'], ['F', '情感']], jp: [['J', '判断'], ['P', '知觉']] };
 
 function axesHtml(c, title) {
@@ -87,17 +109,20 @@ function axesHtml(c, title) {
     const [[pl, pn], [nl, nn]] = AXIS_LABELS[axis];
     const pct = Math.round(50 + Math.abs(v) * 50);
     const leftOn = v >= 0.02, rightOn = v <= -0.02;
+    const mag = leftOn || rightOn ? Math.abs(v).toFixed(3) : '0';
+    const lean = leftOn ? pn : rightOn ? nn : '均衡';
     return `
-          <div class="axis">
-            <div class="axis-labels">
-              <span class="${leftOn ? 'on' : ''}">${pl} ${pn}${leftOn ? ` <span class="axis-pct">${pct}%</span>` : ''}</span>
-              <span class="${rightOn ? 'on' : ''}">${rightOn ? `<span class="axis-pct">${pct}%</span> ` : ''}${nn} ${nl}</span>
+          <div class="axis" role="img" aria-label="${pn}与${nn}：偏${lean} ${leftOn || rightOn ? pct : 50}%">
+            <div class="axis-labels" aria-hidden="true">
+              <span class="axis-pole left${leftOn ? ' on' : ''}"><span class="code">${pl}</span>${pn}</span>
+              ${leftOn || rightOn ? `<span class="axis-pct">${pct}<small>%</small></span>` : '<span class="axis-pct mid">均衡</span>'}
+              <span class="axis-pole right${rightOn ? ' on' : ''}">${nn}<span class="code">${nl}</span></span>
             </div>
-            <div class="axis-track"><span class="axis-fill${v > 0 ? ' left' : ''}" style="--v:${Math.abs(v).toFixed(3)}"></span></div>
+            <div class="axis-track" aria-hidden="true"><span class="axis-fill${v > 0 ? ' left' : ''}" style="--v:${mag}"></span><span class="axis-knob" style="--v:${mag};--d:${v > 0 ? -1 : 1}"></span></div>
           </div>`;
   }).join('');
-  return `<section class="card">
-          <h2 class="card-label">${esc(title)}</h2>
+  return `<section class="card sheet">
+          <h2 class="card-label">${esc(title)}<span class="label-note code">${esc(c.mbti)}</span></h2>
           <div class="axes">${rows}
           </div>
         </section>`;
@@ -208,33 +233,18 @@ function charPage(c, idx) {
 <body>
   <div class="shell">
     ${topbar('<a class="nav-link" href="/characters/">角色图鉴</a>')}
-    <main class="screen active">
+    <main class="screen active" style="${tintStyle(c)}">
       <div class="quiz-row">
         <a class="icon-btn" href="/characters/">${BACK_ICON}全部角色</a>
       </div>
 
-      <div class="r-hero" style="--tint:${safeColor(c.color, '#FFD0A0')}">
-        <div class="r-hero-top">
-          ${artHtml(c, 112, true)}
-          <div class="r-hero-text">
-            <p class="result-eyebrow">${esc(c.sbtI)} · ${esc(c.sbtIFull)}</p>
-            <h1 class="result-name">${esc(c.name)}</h1>
-            <p class="result-title">${esc(c.title)}</p>
-          </div>
-        </div>
-        <p class="result-oneliner">${esc(c.oneLiner)}</p>
-        <div class="chip-row">
-          <span class="chip">${esc(typeCode)}</span>
-          <span class="chip">${esc(c.mbti)}</span>
-          ${c.groupRole ? `<span class="chip">${esc(c.groupRole)}</span>` : ''}
-        </div>
-      </div>
+      ${heroHtml(c, { eyebrow: '角色档案', name: c.name })}
 
       <article class="detail-list">
         ${axesHtml(c, c.name + ' 的四维画像')}
 
         <section class="card">
-          <h2 class="card-label">${esc(c.sbtI)} 是什么</h2>
+          <h2 class="card-label"><span class="code">${esc(c.sbtI)}</span><span>是什么 · ${esc(c.sbtIFull)}</span></h2>
           <p class="card-text">${esc(c.sbtIReason || '')}</p>
         </section>
 
@@ -352,22 +362,8 @@ function sharePage(c) {
 <body>
   <div class="shell">
     ${topbar('<a class="nav-link" href="/characters/">角色图鉴</a>')}
-    <main class="screen active">
-      <div class="r-hero" style="--tint:${safeColor(c.color, '#FFD0A0')}">
-        <div class="r-hero-top">
-          ${artHtml(c, 112, true)}
-          <div class="r-hero-text">
-            <p class="result-eyebrow">好友的测试结果</p>
-            <h1 class="result-name">我测出来是 ${esc(c.name)}</h1>
-            <p class="result-title">${esc(c.title)}</p>
-          </div>
-        </div>
-        <p class="result-oneliner">${esc(c.oneLiner)}</p>
-        <div class="chip-row">
-          <span class="chip">${esc(c.typeCode || c.sbtI)}</span>
-          <span class="chip">${esc(c.mbti)}</span>
-        </div>
-      </div>
+    <main class="screen active" style="${tintStyle(c)}">
+      ${heroHtml(c, { eyebrow: '好友的测试结果', pre: '我测出来是', name: c.name })}
 
       <section class="card">
         <h2 class="card-label">结果总结</h2>
@@ -438,18 +434,19 @@ function indexPage() {
   <div class="shell">
     ${topbar('<a class="nav-link" href="/">开始测试</a>')}
     <main class="screen active">
-      <header class="hero" style="padding-top:16px">
+      <header class="page-head">
+        <p class="hero-kicker">Characters · ${characters.length}</p>
         <h1>Chiikawa 角色图鉴</h1>
-        <p class="hero-desc">收录 ${characters.length} 个 Chiikawa（吉伊卡哇）角色，点开看完整的性格分析、MBTI、名场面和搭配建议。</p>
+        <p>收录 ${characters.length} 个 Chiikawa（吉伊卡哇）角色，点开看完整的性格分析、MBTI、名场面和搭配建议。</p>
       </header>
 
       <div class="roster-grid">
         ${gridItems}
       </div>
 
-      <a class="btn btn-primary btn-block" href="/" style="margin-top:8px">测测你更像哪个角色</a>
+      <a class="btn btn-primary btn-block" href="/" style="margin-top:12px">测测你更像哪个角色</a>
 
-      <section class="card" style="margin-top:8px">
+      <section class="card" style="margin-top:12px">
         <h2 class="card-label">Chiikawa 角色简介</h2>
         <p class="card-text">Chiikawa（ちいかわ，吉伊卡哇）是日本漫画家ナガノ创作的漫画作品及其衍生动画的角色系列。CHTI 收录了包括主角团吉伊卡哇、小八、兔兔、飞鼠等在内的 ${characters.length} 个主要角色，每个角色都有独特的性格特征和 MBTI 类型。做一遍 CHTI 测试，就能看到自己在 MBTI 四维偏好和角色风格上最接近哪个角色。</p>
       </section>

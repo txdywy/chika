@@ -43,6 +43,8 @@ const PROGRESS_TIPS = [
   "最后几题，别回头修人设。"
 ];
 const FONT = "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif";
+const FONT_NUM = "'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif";
+const FONT_SERIF = "'Songti SC', 'STSong', 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif";
 
 /* ===== mutable state ===== */
 let questions = [];
@@ -350,7 +352,7 @@ function renderQuestion(focus = false, direction = 0) {
   const idx = state.answers.length;
   const q = questions[idx];
   const track = progressFill.parentElement;
-  progressCount.textContent = `第 ${idx + 1} / ${totalQuestions} 题`;
+  progressCount.innerHTML = `第 <b>${idx + 1}</b> / ${totalQuestions} 题`;
   progressFill.style.transform = `scaleX(${idx / totalQuestions})`;
   track.setAttribute("aria-valuemax", totalQuestions);
   track.setAttribute("aria-valuenow", idx);
@@ -360,7 +362,7 @@ function renderQuestion(focus = false, direction = 0) {
   const scene = typeof q.scene === "string" ? q.scene.trim() : "";
   questionScene.hidden = !scene;
   questionScene.textContent = scene;
-  questionIndex.textContent = `Q${idx + 1}`;
+  questionIndex.textContent = `Q${String(idx + 1).padStart(2, "0")}`;
   questionTitle.textContent = q.title;
   backBtn.hidden = idx === 0;
 
@@ -470,16 +472,21 @@ function heroHtml(c, { eyebrow, name, pre = "", score, headingId }) {
       </div>
     </div>
     <p class="result-oneliner">${esc(c.oneLiner)}</p>
-    <div class="chip-row">
-      <span class="chip">${esc(c.typeCode)}</span>
-      <span class="chip">${esc(c.mbti)}</span>
-      ${Number.isFinite(score) ? `<span class="chip chip-accent score-pill">相似度 <b>${score}</b>%</span>` : ""}
-      ${c.groupRole ? `<span class="chip">${esc(c.groupRole)}</span>` : ""}
+    <div class="r-hero-foot">
+      <p class="r-meta">
+        <span class="code" title="人格编码">${esc(c.typeCode)}</span><span class="code" title="MBTI">${esc(c.mbti)}</span>${c.groupRole ? `<span>${esc(c.groupRole)}</span>` : ""}
+      </p>
+      ${Number.isFinite(score) ? `<p class="r-score"><span class="r-score-num">${score}<small>%</small></span><span class="r-score-cap">相似度</span></p>` : ""}
     </div>`;
 }
 
 function setTint(el, c) {
   el.style.setProperty("--tint", safeColor(c.color, "#FFD0A0"));
+}
+
+/* The character colour tints the whole screen (hero, meters, list numerals). */
+function setScreenTint(screen, c) {
+  setTint(screen, c);
 }
 
 function axisLeanText(v, axis) {
@@ -489,10 +496,10 @@ function axisLeanText(v, axis) {
   return v > 0 ? { label: pn, pct, letter: pl } : { label: nn, pct, letter: nl };
 }
 
-function renderAxes(values, title) {
+function renderAxes(values, title, code) {
   axesCard.hidden = !values;
   if (!values) return;
-  axesTitle.textContent = title;
+  axesTitle.innerHTML = `${esc(title)}${code ? `<span class="label-note code">${esc(code)}</span>` : ""}`;
   axesList.innerHTML = axesMarkup(values);
 }
 
@@ -502,26 +509,27 @@ function axesMarkup(values) {
     const [[pl, pn], [nl, nn]] = AXIS_LABELS[axis];
     const lean = axisLeanText(v, axis);
     const leftOn = v >= 0.02, rightOn = v <= -0.02;
+    const mag = leftOn || rightOn ? Math.abs(v).toFixed(3) : "0";
     return `
       <div class="axis" role="img" aria-label="${esc(pn)}与${esc(nn)}：偏${esc(lean.label)} ${lean.pct}%">
-        <div class="axis-labels">
-          <span class="${leftOn ? "on" : ""}">${pl} ${pn}${leftOn ? ` <span class="axis-pct">${lean.pct}%</span>` : ""}</span>
-          ${!leftOn && !rightOn ? `<span class="mid">均衡</span>` : ""}
-          <span class="${rightOn ? "on" : ""}">${rightOn ? `<span class="axis-pct">${lean.pct}%</span> ` : ""}${nn} ${nl}</span>
+        <div class="axis-labels" aria-hidden="true">
+          <span class="axis-pole left${leftOn ? " on" : ""}"><span class="code">${pl}</span>${pn}</span>
+          ${leftOn || rightOn ? `<span class="axis-pct">${lean.pct}<small>%</small></span>` : `<span class="axis-pct mid">均衡</span>`}
+          <span class="axis-pole right${rightOn ? " on" : ""}">${nn}<span class="code">${nl}</span></span>
         </div>
-        <div class="axis-track"><span class="axis-fill${v > 0 ? " left" : ""}" style="--v:${Math.abs(v).toFixed(3)}"></span></div>
+        <div class="axis-track" aria-hidden="true"><span class="axis-fill${v > 0 ? " left" : ""}" style="--v:${mag}"></span><span class="axis-knob" style="--v:${mag};--d:${v > 0 ? -1 : 1}"></span></div>
       </div>`;
   }).join("");
 }
 
 function renderStyleTags(tags) {
-  styleTagsEl.innerHTML = tags.map((t, i) => `<span class="chip ${i === 0 ? "chip-accent" : ""}">${esc(t)}</span>`).join("");
+  styleTagsEl.innerHTML = tags.map((t, i) => `<span class="chip${i === 0 ? " chip-accent" : ""}">${esc(t)}</span>`).join("");
   styleTagsEl.hidden = !tags.length;
 }
 
 function renderCommon(c) {
   evidenceList.innerHTML = (c.evidence || []).map(e => `<li>${esc(e)}</li>`).join("");
-  sbtIHeading.textContent = `${c.sbtI} · ${c.sbtIFull}`;
+  sbtIHeading.innerHTML = `<span class="code">${esc(c.sbtI)}</span><span>${esc(c.sbtIFull)}</span>`;
   groupRole.textContent = c.groupRole || "";
   todayRemark.textContent = c.todayRemark || "";
   bestMatch.textContent = c.bestMatch || "";
@@ -556,9 +564,9 @@ function computeAndShow() {
     latestResult = { primary, secondary, matchRate, mbtiGuess, styleTags, shareUrl, axes };
     document.title = `我是 ${primary.name} | CHTI`;
 
-    setTint(resultCard, primary);
+    setScreenTint(screenResult, primary);
     resultCard.innerHTML = heroHtml(primary, { eyebrow: "你的角色卡", pre: "你是", name: primary.name, score: matchRate, headingId: "resultName" });
-    renderAxes(axes, `你的四维倾向 · ${mbtiGuess}`);
+    renderAxes(axes, "你的四维倾向", mbtiGuess);
     renderStyleTags(styleTags);
     renderCommon(primary);
     sbtIReasonEl.textContent =
@@ -606,13 +614,14 @@ function fallbackResult() {
 }
 
 function renderDeputy(c, score) {
+  setTint(deputyCard, c);
   deputyCard.innerHTML = `
-    <h3 class="card-label">副卡</h3>
+    <h3 class="card-label">副卡${Number.isFinite(score) ? `<span class="label-note">相似度 <b class="deputy-score">${score}%</b></span>` : ""}</h3>
     <div class="deputy">
-      ${artEl(c, 64)}
+      ${artEl(c, 72)}
       <div>
-        <div class="deputy-name">${esc(c.name)} <span class="chip" style="height:22px;font-size:11px;vertical-align:2px">${esc(c.typeCode)} · ${esc(c.mbti)}</span></div>
-        <div class="deputy-sub">${esc(c.title)}${Number.isFinite(score) ? ` · 相似度 ${score}%` : ""}</div>
+        <div class="deputy-name">${esc(c.name)}<span class="code">${esc(c.typeCode)} · ${esc(c.mbti)}</span></div>
+        <div class="deputy-sub">${esc(c.title)}</div>
         <div class="deputy-one">${esc(c.oneLiner)}</div>
       </div>
     </div>`;
@@ -624,19 +633,19 @@ function updateDetailCTA() {
   detailStartQuiz.textContent = done ? "查看我的结果" : state.answers.length ? "继续作答" : "开始测试";
 }
 
-function detailCard(label, body, cls = "card-text") {
-  return body ? `<section class="card"><h3 class="card-label">${esc(label)}</h3><p class="${cls}">${esc(body)}</p></section>` : "";
+function detailCard(label, body, cls = "card-text", labelHtml = esc(label)) {
+  return body ? `<section class="card"><h3 class="card-label">${labelHtml}</h3><p class="${cls}">${esc(body)}</p></section>` : "";
 }
 
 function renderDetail(c) {
   const d = c.detail || {};
-  setTint(detailHero, c);
-  detailHero.innerHTML = heroHtml(c, { eyebrow: `${c.sbtI} · ${c.sbtIFull}`, name: c.name, score: NaN, headingId: "detailName" });
+  setScreenTint(screenDetail, c);
+  detailHero.innerHTML = heroHtml(c, { eyebrow: "角色档案", name: c.name, score: NaN, headingId: "detailName" });
   const achievements = (d.achievements || []).map(a => `<li>${esc(a)}</li>`).join("");
   const axes = profileAxes(c);
   detailBody.innerHTML =
-    (axes ? `<section class="card"><h3 class="card-label">${esc(c.name)} 的四维画像</h3><div class="axes">${axesMarkup(axes)}</div></section>` : "") +
-    detailCard(`${c.sbtI} 是什么`, c.sbtIReason) +
+    (axes ? `<section class="card sheet"><h3 class="card-label">${esc(c.name)} 的四维画像<span class="label-note code">${esc(c.mbti)}</span></h3><div class="axes">${axesMarkup(axes)}</div></section>` : "") +
+    detailCard("", c.sbtIReason, "card-text", `<span class="code">${esc(c.sbtI)}</span><span>是什么 · ${esc(c.sbtIFull)}</span>`) +
     detailCard("性格", d.personality) +
     (achievements ? `<section class="card"><h3 class="card-label">名场面</h3><ol class="num-list">${achievements}</ol></section>` : "") +
     detailCard("搞笑分析", d.funnyAnalysis) +
@@ -734,7 +743,7 @@ async function sharePoster() {
   }
 }
 
-/* ===== canvas poster (always light theme) ===== */
+/* ===== canvas poster (always light theme, matches the paper + ink system) ===== */
 function hexRgb(hex) {
   let h = String(hex || "").replace("#", "");
   if (h.length === 3) h = h.split("").map(x => x + x).join("");
@@ -758,190 +767,246 @@ function fitFont(ctx, text, weight, size, maxW, min = 36) {
 }
 
 async function makePosterCanvas({ primary, secondary, matchRate, mbtiGuess, axes, styleTags }) {
-  const W = 1080, X = 72, CW = W - X * 2;
-  let H = 1900;
+  const W = 1080, X = 84, CW = W - X * 2, MID = W / 2;
   const canvas = document.createElement("canvas");
   canvas.width = W;
-  canvas.height = H;
+  canvas.height = 2600;
   const ctx = canvas.getContext("2d");
   const tint = safeColor(primary.color, "#FFD0A0");
-  const ink = "#2B2119", ink2 = "#66564A", ink3 = "#8C7B6D", accent = "#E8607F";
+  const paper = "#FAF6EF", ink = "#28211B", ink2 = "#5A5047", ink3 = "#74685D";
+  const rule = "rgba(40,33,27,0.12)", track = "#E8E0D3", accent = "#E05876";
+  const wash = mixRgb(tint, paper, 0.26);
+  const plate = mixRgb(tint, "#FFFCF6", 0.16);
+  const strong = mixRgb(tint, "#3A2E25", 0.42);
+  const tintInk = mixRgb(tint, "#3A2E25", 0.28);
+  const tintRule = mixRgb(tint, paper, 0.5);
+  const own = !!secondary;
 
-  // background
-  ctx.fillStyle = "#FBF6F0";
-  ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(W * 0.85, 0, 40, W * 0.85, 0, 900);
-  glow.addColorStop(0, mixRgb(tint, "#FBF6F0", 0.55));
-  glow.addColorStop(1, "rgba(251,246,240,0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = paper;
+  ctx.fillRect(0, 0, W, canvas.height);
 
-  // brand
+  // masthead
   ctx.fillStyle = accent;
   ctx.beginPath();
-  ctx.arc(X + 16, 92, 16, 0, Math.PI * 2);
+  ctx.arc(X + 9, 92, 9, 0, Math.PI * 2);
   ctx.fill();
+  drawText(ctx, "CHTI", X + 34, 103, { font: `800 30px ${FONT_NUM}`, color: ink, spacing: 6 });
+  drawText(ctx, own ? "我的 Chiikawa 角色卡" : "好友分享的角色卡", W - X, 102,
+    { font: `600 26px ${FONT}`, color: ink3, align: "right", spacing: 2 });
+
+  // character card
+  const top = 152, plateSize = 384, plateY = top + 64;
+  const nameY = plateY + plateSize + 178;
+  const titleY = nameY + 70;
+  const panelH = titleY + 64 - top;
+  ctx.fillStyle = wash;
+  roundRect(ctx, X, top, CW, panelH, 48);
+  ctx.fill();
+  ctx.strokeStyle = tintRule;
+  ctx.lineWidth = 2;
+  roundRect(ctx, X + 1, top + 1, CW - 2, panelH - 2, 47);
+  ctx.stroke();
+
+  const plateX = MID - plateSize / 2;
+  ctx.save();
+  ctx.shadowColor = "rgba(56,38,20,0.16)";
+  ctx.shadowBlur = 40;
+  ctx.shadowOffsetY = 18;
+  ctx.fillStyle = plate;
+  roundRect(ctx, plateX, plateY, plateSize, plateSize, plateSize * 0.3);
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  roundRect(ctx, plateX, plateY, plateSize, plateSize, plateSize * 0.3);
+  ctx.clip();
+  const box = plateSize * 0.76, bx = MID - box / 2, by = plateY + (plateSize - box) / 2;
+  try {
+    const img = await loadImage(primary.image);
+    const fit = Math.min(box / img.naturalWidth, box / img.naturalHeight);
+    const w = img.naturalWidth * fit, h = img.naturalHeight * fit;
+    ctx.globalCompositeOperation = "multiply";
+    ctx.drawImage(img, MID - w / 2, by + (box - h) / 2, w, h);
+    ctx.globalCompositeOperation = "source-over";
+  } catch {
+    drawInitialsFallback(ctx, primary.name, bx, by, box);
+  }
+  ctx.restore();
+  ctx.strokeStyle = "rgba(40,33,27,0.07)";
+  ctx.lineWidth = 2;
+  roundRect(ctx, plateX + 1, plateY + 1, plateSize - 2, plateSize - 2, plateSize * 0.3);
+  ctx.stroke();
+
+  drawText(ctx, own ? "我抽到的是" : "TA 抽到的是", MID, plateY + plateSize + 74,
+    { font: `600 30px ${FONT}`, color: tintInk, align: "center", spacing: 4 });
+  ctx.textAlign = "center";
   ctx.fillStyle = ink;
-  ctx.font = `800 34px ${FONT}`;
-  ctx.fillText("CHTI", X + 44, 104);
-  ctx.fillStyle = ink3;
-  ctx.font = `600 26px ${FONT}`;
-  ctx.textAlign = "right";
-  ctx.fillText(secondary ? "我的 Chiikawa 角色卡" : "好友分享的角色卡", W - X, 102);
+  fitFont(ctx, primary.name, 800, 100, CW - 120, 56);
+  ctx.fillText(primary.name, MID, nameY);
+  ctx.fillStyle = ink2;
+  ctx.font = `500 34px ${FONT}`;
+  wrapText(ctx, primary.title || "", MID, titleY, CW - 120, 44, 1);
   ctx.textAlign = "start";
 
-  // hero panel
-  let y = 150;
-  ctx.fillStyle = mixRgb(tint, "#FFFFFF", 0.32);
-  roundRect(ctx, X, y, CW, 420, 48);
-  ctx.fill();
-  const cx = X + 190, cy = y + 210, r = 150;
-  ctx.fillStyle = "#FFFBF6";
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fill();
-  const box = 216;
-  if (primary.image) {
-    try {
-      const img = await loadImage(primary.image);
-      const fit = Math.min(box / img.naturalWidth, box / img.naturalHeight);
-      const w = img.naturalWidth * fit, h = img.naturalHeight * fit;
-      ctx.globalCompositeOperation = "multiply";
-      ctx.drawImage(img, cx - w / 2, cy - h / 2, w, h);
-      ctx.globalCompositeOperation = "source-over";
-    } catch {
-      drawInitialsFallback(ctx, primary.name, cx - box / 2, cy - box / 2, box);
+  // stats row: code · MBTI · similarity
+  let y = top + panelH + 56;
+  const stats = [["人格编码", primary.typeCode, "code"], ["MBTI", mbtiGuess || primary.mbti, "code"]];
+  if (Number.isFinite(matchRate)) stats.push(["相似度", String(matchRate), "score"]);
+  const colW = CW / stats.length;
+  stats.forEach(([label, value, kind], i) => {
+    const cx = X + colW * i + colW / 2;
+    if (i) {
+      ctx.fillStyle = rule;
+      ctx.fillRect(X + colW * i - 1, y + 6, 2, 92);
     }
-  } else {
-    drawInitialsFallback(ctx, primary.name, cx - box / 2, cy - box / 2, box);
-  }
-  const tx = X + 380, tw = CW - 380 - 40;
-  ctx.fillStyle = ink2;
-  ctx.font = `700 28px ${FONT}`;
-  ctx.fillText(secondary ? "我抽到的是" : "TA 抽到的是", tx, y + 118);
-  ctx.fillStyle = ink;
-  fitFont(ctx, primary.name, 850, 76, tw);
-  ctx.fillText(primary.name, tx, y + 200);
-  ctx.fillStyle = ink2;
-  ctx.font = `700 32px ${FONT}`;
-  wrapText(ctx, primary.title, tx, y + 256, tw, 42, 2);
-  let px = tx;
-  const chips = [primary.typeCode, mbtiGuess || primary.mbti];
-  if (Number.isFinite(matchRate)) chips.push(`相似度 ${matchRate}%`);
-  chips.forEach((t, i) => { px += drawPill(ctx, px, y + 322, t, i === 2 ? "#FDE7EC" : "rgba(255,255,255,0.8)", i === 2 ? "#B83A5A" : ink) + 10; });
+    drawText(ctx, label, cx, y + 26, { font: `600 24px ${FONT}`, color: ink3, align: "center", spacing: 3 });
+    if (kind === "score") {
+      ctx.font = `300 72px ${FONT_NUM}`;
+      const nw = ctx.measureText(value).width;
+      ctx.font = `500 30px ${FONT_NUM}`;
+      const pw = ctx.measureText("%").width + 4;
+      const sx = cx - (nw + pw) / 2;
+      drawText(ctx, value, sx, y + 100, { font: `300 72px ${FONT_NUM}`, color: ink, spacing: -2 });
+      drawText(ctx, "%", sx + nw + 4, y + 100, { font: `500 30px ${FONT_NUM}`, color: ink2 });
+    } else {
+      drawText(ctx, value || "", cx, y + 96, { font: `600 46px ${FONT_NUM}`, color: ink, align: "center", spacing: 7 });
+    }
+  });
+  y += 128;
+  ctx.fillStyle = rule;
+  ctx.fillRect(X, y, CW, 2);
 
   // one-liner
-  y += 470;
+  y += 92;
+  ctx.textAlign = "center";
   ctx.fillStyle = ink;
-  ctx.font = `700 40px ${FONT}`;
-  const quoteEnd = wrapText(ctx, `“${primary.oneLiner}”`, X, y + 20, CW, 56, 2);
-  y = quoteEnd + 70;
+  ctx.font = `600 42px ${FONT_SERIF}`;
+  y = wrapText(ctx, `“${primary.oneLiner || ""}”`, MID, y, CW - 40, 64, 2);
+  ctx.textAlign = "start";
+  y += 64;
 
-  // axes
+  // four-axis instrument
   if (axes) {
-    ctx.fillStyle = ink3;
-    ctx.font = `700 26px ${FONT}`;
-    ctx.fillText(secondary ? "四维倾向" : "四维画像", X, y);
-    y += 30;
-    const colW = (CW - 40) / 2;
+    y = sectionLabel(ctx, own ? `四维倾向 · ${mbtiGuess}` : "四维画像", X, y, ink3, rule, CW);
+    const gap = 72, aw = (CW - gap) / 2;
     AXES.forEach((axis, i) => {
       const v = axes[i];
-      const col = i % 2, row = Math.floor(i / 2);
-      const ax = X + col * (colW + 40), ay = y + row * 92;
+      const ax = X + (i % 2) * (aw + gap), ay = y + Math.floor(i / 2) * 118;
       const [[pl, pn], [nl, nn]] = AXIS_LABELS[axis];
       const lean = axisLeanText(v, axis);
-      ctx.font = `700 26px ${FONT}`;
-      ctx.fillStyle = v > 0.02 ? ink : ink3;
-      ctx.fillText(`${pn}${v > 0.02 ? " " + lean.pct + "%" : ""}`, ax, ay + 32);
-      ctx.textAlign = "right";
-      ctx.fillStyle = v < -0.02 ? ink : ink3;
-      ctx.fillText(`${v < -0.02 ? lean.pct + "% " : ""}${nn}`, ax + colW, ay + 32);
-      ctx.textAlign = "start";
-      ctx.fillStyle = "#EFE5DA";
-      roundRect(ctx, ax, ay + 48, colW, 14, 7);
+      const leftOn = v >= 0.02, rightOn = v <= -0.02;
+      drawText(ctx, `${pl} ${pn}`, ax, ay + 30, { font: `${leftOn ? 700 : 500} 27px ${FONT}`, color: leftOn ? ink : ink3 });
+      drawText(ctx, `${nn} ${nl}`, ax + aw, ay + 30, { font: `${rightOn ? 700 : 500} 27px ${FONT}`, color: rightOn ? ink : ink3, align: "right" });
+      drawText(ctx, leftOn || rightOn ? `${lean.pct}%` : "均衡", ax + aw / 2, ay + 31,
+        { font: leftOn || rightOn ? `600 30px ${FONT_NUM}` : `600 26px ${FONT}`, color: ink, align: "center" });
+      const ty = ay + 62, half = aw / 2, len = (leftOn || rightOn) ? Math.abs(v) * half : 0;
+      ctx.fillStyle = track;
+      roundRect(ctx, ax, ty, aw, 10, 5);
       ctx.fill();
-      const half = colW / 2, len = Math.max(6, Math.abs(v) * half);
-      ctx.fillStyle = accent;
-      roundRect(ctx, v > 0 ? ax + half - len : ax + half, ay + 48, len, 14, 7);
+      if (len > 0) {
+        ctx.fillStyle = strong;
+        roundRect(ctx, v > 0 ? ax + half - len : ax + half, ty, Math.max(len, 10), 10, 5);
+        ctx.fill();
+      }
+      ctx.fillStyle = "rgba(116,104,93,0.55)";
+      ctx.fillRect(ax + half - 1, ty - 8, 2, 26);
+      const kx = ax + half + (v > 0 ? -len : len);
+      ctx.beginPath();
+      ctx.arc(kx, ty + 5, 12, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFFDF9";
       ctx.fill();
-      ctx.fillStyle = "#FBF6F0";
-      ctx.fillRect(ax + half - 1.5, ay + 46, 3, 18);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = strong;
+      ctx.stroke();
     });
-    y += 2 * 92 + 40;
+    y += 2 * 118 + 36;
   }
 
-  // evidence card
+  // evidence
   const ev = (primary.evidence || []).slice(0, 3);
-  const evH = 96 + ev.length * 54;
-  ctx.fillStyle = "#FFFFFF";
-  roundRect(ctx, X, y, CW, evH, 36);
-  ctx.fill();
-  ctx.fillStyle = ink3;
-  ctx.font = `700 26px ${FONT}`;
-  ctx.fillText(secondary ? "为什么像" : "角色特点", X + 40, y + 58);
-  ctx.font = `500 30px ${FONT}`;
-  ev.forEach((item, i) => {
-    const iy = y + 112 + i * 54;
-    ctx.fillStyle = "#FDE7EC";
-    ctx.beginPath();
-    ctx.arc(X + 56, iy - 10, 16, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#B83A5A";
-    ctx.font = `800 20px ${FONT}`;
-    ctx.textAlign = "center";
-    ctx.fillText(String(i + 1), X + 56, iy - 3);
-    ctx.textAlign = "start";
-    ctx.fillStyle = ink2;
-    ctx.font = `500 30px ${FONT}`;
-    wrapText(ctx, item, X + 90, iy, CW - 130, 40, 1);
-  });
-  y += evH + 24;
+  if (ev.length) {
+    y = sectionLabel(ctx, own ? "为什么像" : "角色特点", X, y, ink3, rule, CW);
+    ev.forEach((item, i) => {
+      if (i) {
+        ctx.fillStyle = rule;
+        ctx.fillRect(X + 72, y - 4, CW - 72, 2);
+      }
+      drawText(ctx, String(i + 1).padStart(2, "0"), X, y + 42, { font: `600 26px ${FONT_NUM}`, color: tintInk, spacing: 2 });
+      ctx.fillStyle = ink;
+      ctx.font = `500 31px ${FONT}`;
+      y = wrapText(ctx, item, X + 72, y + 42, CW - 72, 46, 2) + 30;
+    });
+    y += 20;
+  }
 
-  // bottom tiles
+  // closing pair
   const tiles = [["群聊职位", primary.groupRole || ""]];
   if (secondary) tiles.push(["副卡", `${secondary.name} · ${secondary.typeCode}`]);
   else if (styleTags && styleTags.length) tiles.push(["风格", styleTags.join(" / ")]);
-  const tW = (CW - 24 * (tiles.length - 1)) / tiles.length;
+  ctx.fillStyle = rule;
+  ctx.fillRect(X, y, CW, 2);
+  const tw = CW / tiles.length;
   tiles.forEach(([label, value], i) => {
-    const bx = X + i * (tW + 24);
-    ctx.fillStyle = "#FFFFFF";
-    roundRect(ctx, bx, y, tW, 130, 32);
-    ctx.fill();
-    ctx.fillStyle = ink3;
-    ctx.font = `700 24px ${FONT}`;
-    ctx.fillText(label, bx + 32, y + 50);
+    const tx = X + i * tw + (i ? 40 : 0);
+    if (i) {
+      ctx.fillStyle = rule;
+      ctx.fillRect(X + i * tw, y + 34, 2, 104);
+    }
+    drawText(ctx, label, tx, y + 72, { font: `600 24px ${FONT}`, color: ink3, spacing: 3 });
     ctx.fillStyle = ink;
-    ctx.font = `800 32px ${FONT}`;
-    wrapText(ctx, value, bx + 32, y + 100, tW - 64, 40, 1);
+    ctx.font = `700 34px ${FONT}`;
+    wrapText(ctx, value, tx, y + 124, tw - 48, 44, 1);
   });
+  y += 172;
 
   // crop to content, then footer
-  H = Math.round(y + 130 + 150);
+  const H = Math.round(y + 150);
   const out = document.createElement("canvas");
   out.width = W;
   out.height = H;
   const octx = out.getContext("2d");
   octx.drawImage(canvas, 0, 0);
-  octx.fillStyle = "#FBF6F0";
-  octx.fillRect(0, y + 130, W, H - y - 130);
-  return finishPoster(out, octx, W, H, X, ink3, accent);
+  octx.fillStyle = paper;
+  octx.fillRect(0, y, W, H - y);
+  return finishPoster(out, octx, W, H, X, { ink, ink2, rule, accent });
 }
 
-function finishPoster(canvas, ctx, W, H, X, ink3, accent) {
-  ctx.fillStyle = "rgba(64,42,24,0.08)";
-  ctx.fillRect(X, H - 122, W - X * 2, 2);
-  ctx.fillStyle = ink3;
-  ctx.font = `600 26px ${FONT}`;
-  ctx.fillText(`你也来测测 → ${location.host}`, X, H - 64);
-  ctx.textAlign = "right";
+function finishPoster(canvas, ctx, W, H, X, { ink, ink2, rule, accent }) {
+  ctx.fillStyle = rule;
+  ctx.fillRect(X, H - 132, W - X * 2, 2);
+  drawText(ctx, `你也来测测 → ${location.host}`, X, H - 66, { font: `500 26px ${FONT}`, color: ink2 });
+  drawText(ctx, "Chiikawa 性格测试", W - X, H - 66, { font: `700 26px ${FONT}`, color: ink, align: "right" });
+  ctx.font = `700 26px ${FONT}`;
+  const tw = ctx.measureText("Chiikawa 性格测试").width;
   ctx.fillStyle = accent;
-  ctx.font = `800 26px ${FONT}`;
-  ctx.fillText("CHTI · Chiikawa 性格测试", W - X, H - 64);
-  ctx.textAlign = "start";
+  ctx.beginPath();
+  ctx.arc(W - X - tw - 22, H - 75, 7, 0, Math.PI * 2);
+  ctx.fill();
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(b => b ? resolve(b) : reject(new Error("canvas toBlob failed")), "image/png");
   });
+}
+
+function sectionLabel(ctx, text, x, y, color, rule, width) {
+  drawText(ctx, text, x, y + 28, { font: `650 25px ${FONT}`, color, spacing: 3 });
+  ctx.fillStyle = rule;
+  ctx.font = `650 25px ${FONT}`;
+  const lw = ctx.measureText(text).width + text.length * 3 + 24;
+  ctx.fillRect(x + lw, y + 19, width - lw, 2);
+  return y + 64;
+}
+
+function drawText(ctx, text, x, y, { font, color, align = "start", spacing = 0 }) {
+  ctx.font = font;
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  const tracked = spacing && "letterSpacing" in ctx;
+  if (tracked) ctx.letterSpacing = `${spacing}px`;
+  // Trailing tracking would push centred/right text off its anchor.
+  const shift = tracked ? (align === "center" ? spacing / 2 : align === "right" ? spacing : 0) : 0;
+  ctx.fillText(text, x + shift, y);
+  if (tracked) ctx.letterSpacing = "0px";
+  ctx.textAlign = "start";
 }
 
 /* ===== canvas helpers ===== */
@@ -964,17 +1029,6 @@ function drawInitialsFallback(ctx, name, x, y, size) {
   ctx.fillText(name.slice(0, 2), x + size / 2, y + size / 2);
   ctx.textAlign = "start";
   ctx.textBaseline = "alphabetic";
-}
-
-function drawPill(ctx, x, y, text, bg, color) {
-  ctx.font = `700 26px ${FONT}`;
-  const w = ctx.measureText(text).width + 40;
-  ctx.fillStyle = bg;
-  roundRect(ctx, x, y, w, 52, 26);
-  ctx.fill();
-  ctx.fillStyle = color;
-  ctx.fillText(text, x + 20, y + 35);
-  return w;
 }
 
 function wrapText(ctx, text, x, y, maxW, lineH, maxLines = Infinity) {
@@ -1127,9 +1181,9 @@ function showSharePreview(primary) {
   document.title = `${primary.name}的分享角色卡 | CHTI`;
   restartButton.textContent = "我也测测";
 
-  setTint(resultCard, primary);
+  setScreenTint(screenResult, primary);
   resultCard.innerHTML = heroHtml(primary, { eyebrow: "好友分享的角色卡", name: primary.name, score: NaN, headingId: "resultName" });
-  renderAxes(axes, `${primary.name} 的四维画像`);
+  renderAxes(axes, `${primary.name} 的四维画像`, primary.mbti);
   renderStyleTags(styleTags);
   renderCommon(primary);
   sbtIReasonEl.textContent = primary.sbtIReason || "";
