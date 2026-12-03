@@ -5,6 +5,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com https://hm.baidu.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com https://hm.baidu.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://hm.baidu.com; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF6F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16120F" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <title>飞鼠 MBTI 是什么 | 飞鼠性格分析 | GRAB ESTP | CHTI</title>
   <meta name="description" content="飞鼠（ESTP / GRAB）：自恋爱出风头但本质不坏的行动派。查看完整性格分析、名场面和角色搭配。">
   <meta property="og:title" content="飞鼠 MBTI 是什么 | 飞鼠性格分析">
@@ -30,131 +33,138 @@
   <script defer src="/analytics.js" data-providers="google,baidu"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <nav class="topbar">
-      <a class="brand" href="/" style="text-decoration:none">CHTI</a>
-      <a class="ghost-btn" href="/characters/">角色</a>
+  <div class="shell">
+    <nav class="topbar" aria-label="主导航">
+      <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>CHTI</a>
+      <a class="nav-link" href="/characters/">角色图鉴</a>
     </nav>
-    <section class="screen active" style="display:grid">
-      <div class="detail-shell">
-        <a class="detail-back" href="/">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-          返回首页
-        </a>
+    <main class="screen active">
+      <div class="quiz-row">
+        <a class="icon-btn" href="/characters/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>全部角色</a>
+      </div>
 
-        <div class="detail-hero" style="background:linear-gradient(145deg, #D5C6E6, #FFF2DB)">
-          <div class="detail-hero-img">
-            <img src="/images/01-Chiikawas/%E9%A3%9E%E9%BC%A0_momo.png" alt="飞鼠" loading="eager"
-              style="width:100%;height:100%;object-fit:contain">
-          </div>
-          <div class="detail-hero-content">
-            <div class="detail-hero-badges">
-              <span class="detail-hero-badge">GRAB</span>
-              <span class="detail-hero-badge">ESTP</span>
-              <span class="detail-hero-badge">GRAB · Grab-Attention · 抢镜行动型</span>
-            </div>
-            <h1 class="detail-hero-name">飞鼠</h1>
-            <p class="detail-hero-title">行动力满分的冒险家</p>
-            <p class="detail-hero-oneliner">"你不是作，你是在认真经营存在感。"</p>
+      <div class="r-hero" style="--tint:#D5C6E6">
+        <div class="r-hero-top">
+          <span class="art" style="--size:112px;--tint:#D5C6E6"><img src="/images/01-Chiikawas/%E9%A3%9E%E9%BC%A0_momo.png" alt="飞鼠" width="112" height="112" fetchpriority="high" decoding="async"></span>
+          <div class="r-hero-text">
+            <p class="result-eyebrow">GRAB · Grab-Attention · 抢镜行动型</p>
+            <h1 class="result-name">飞鼠</h1>
+            <p class="result-title">行动力满分的冒险家</p>
           </div>
         </div>
+        <p class="result-oneliner">你不是作，你是在认真经营存在感。</p>
+        <div class="chip-row">
+          <span class="chip">GRAB</span>
+          <span class="chip">ESTP</span>
+          <span class="chip">镜头自动追踪对象</span>
+        </div>
+      </div>
 
-        <article>
-          <div class="info-card detail-sbti-card">
-            <h3 class="info-title">GRAB · Grab-Attention · 抢镜行动型</h3>
-            <p class="info-body">GRAB = Grab-Attention 抢镜行动型。不是作，是在认真经营存在感。ESTP？更像是ES-Please-Look-At-Me。有人看就满电，没人看就关机——舞台灯式人格。</p>
+      <article class="detail-list">
+        <section class="card">
+          <h2 class="card-label">飞鼠 的四维画像</h2>
+          <div class="axes">
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">E 外向 <span class="axis-pct">96%</span></span>
+              <span class="">内向 I</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.920"></span></div>
           </div>
-
-          <div class="info-card">
-            <h3 class="info-title">性格</h3>
-            <p class="info-body">自恋、爱出风头、行动派、有点小任性但本质不坏。非常在意别人怎么看自己，所以会做出各种夸张行为。虽然表面上很自信但其实内心也有脆弱的一面。</p>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="">N 直觉</span>
+              <span class="on"><span class="axis-pct">83%</span> 实感 S</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill" style="--v:0.660"></span></div>
           </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">T 思考 <span class="axis-pct">74%</span></span>
+              <span class="">情感 F</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.480"></span></div>
+          </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="">J 判断</span>
+              <span class="on"><span class="axis-pct">76%</span> 知觉 P</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill" style="--v:0.520"></span></div>
+          </div>
+          </div>
+        </section>
 
-          <div class="info-card">
-            <h3 class="info-title">名场面</h3>
-            <ol class="evidence-list"><li>凭借飞鼠能力可以在空中滑翔，移动方式本身就很有戏剧性</li>
+        <section class="card">
+          <h2 class="card-label">GRAB 是什么</h2>
+          <p class="card-text">GRAB = Grab-Attention 抢镜行动型。不是作，是在认真经营存在感。ESTP？更像是ES-Please-Look-At-Me。有人看就满电，没人看就关机——舞台灯式人格。</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">性格</h2>
+          <p class="card-text">自恋、爱出风头、行动派、有点小任性但本质不坏。非常在意别人怎么看自己，所以会做出各种夸张行为。虽然表面上很自信但其实内心也有脆弱的一面。</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">名场面</h2>
+          <ol class="num-list"><li>凭借飞鼠能力可以在空中滑翔，移动方式本身就很有戏剧性</li>
         <li>经常制造出令人印象深刻的场面（不管好的还是尴尬的）</li>
         <li>被大家记住很大程度上是因为他实在太高调了</li>
         <li>在危机时刻也有勇敢的一面</li>
-            </ol>
-          </div>
+          </ol>
+        </section>
 
-          <div class="info-card detail-funny">
-            <h3 class="info-title">搞笑分析</h3>
-            <p class="info-body">飞鼠的社交账号一定是那种一天发十条动态、每条都要最佳角度、没人点赞会删除重发的人。ESFP 在他身上不是性格是一种运营策略。 ESTP？更像是 ES-Please-Look-At-Me。</p>
-          </div>
+        <section class="card">
+          <h2 class="card-label">搞笑分析</h2>
+          <p class="card-text">飞鼠的社交账号一定是那种一天发十条动态、每条都要最佳角度、没人点赞会删除重发的人。ESFP 在他身上不是性格是一种运营策略。 ESTP？更像是 ES-Please-Look-At-Me。</p>
+        </section>
 
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">喜欢</h3>
-              <p class="info-body">被关注、飞、摆造型、当主角、别人夸他可爱</p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">讨厌</h3>
-              <p class="info-body">被忽视、当背景板、无聊的场面</p>
-            </div>
-          </div>
-
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">压力反应</h3>
-              <p class="info-body">更加戏剧化。越崩溃越要崩出氛围感。</p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">电量</h3>
-              <p class="info-body">舞台灯模式。有人看就满电，没人看就关机。</p>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">口头禅</h3>
-            <p class="info-body detail-signature">快看我！！！（然后做出一个华丽的滑翔动作）</p>
-          </div>
-
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">最搭</h3>
-              <p class="info-body"><a href="/characters/MUCH/" style="color:var(--accent-dark);text-decoration:underline;text-underline-offset:2px">营业超人</a></p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">最怕遇到</h3>
-              <p class="info-body"><a href="/characters/KURI/" style="color:var(--accent-dark);text-decoration:underline;text-underline-offset:2px">栗子馒头</a></p>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">为什么像</h3>
-            <ol class="evidence-list"><li>你不甘心当背景板。</li>
-        <li>你对行动、效果、结果这类东西很有自觉。</li>
-        <li>你会把想法变成一种可被看见的行动。</li>
-            </ol>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">角色总结</h3>
-            <p class="info-body">你行动力强、直接现实、爱冒险。你不太纠结，也不太等待，想到了就会去做。</p>
-          </div>
-        </article>
-
-        <div style="margin-top:20px;text-align:center">
-          <a class="btn-primary" href="/" style="width:100%;max-width:400px">
-            开始测试，看看你像哪个角色
-          </a>
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">喜欢</h2><p class="card-text">被关注、飞、摆造型、当主角、别人夸他可爱</p></section>
+          <section class="card"><h2 class="card-label">讨厌</h2><p class="card-text">被忽视、当背景板、无聊的场面</p></section>
         </div>
 
-        <nav aria-label="角色导航" style="display:flex;justify-content:space-between;margin-top:16px;padding:12px 0;font-size:14px">
-          <a href="/characters/USAG/" style="color:var(--accent-dark);text-decoration:none">&larr; 兔兔</a>
-          <a href="/characters/" style="color:var(--muted);text-decoration:none">角色列表</a>
-          <a href="/characters/KURI/" style="color:var(--accent-dark);text-decoration:none">栗子馒头 &rarr;</a>
-        </nav>
-      </div>
-    </section>
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">压力反应</h2><p class="card-text">更加戏剧化。越崩溃越要崩出氛围感。</p></section>
+          <section class="card"><h2 class="card-label">电量</h2><p class="card-text">舞台灯模式。有人看就满电，没人看就关机。</p></section>
+        </div>
 
-    <nav aria-label="breadcrumb" style="font-size:13px;color:var(--muted);text-align:center;padding:16px 0 0">
-      <a href="/">CHTI</a> ›
-      <a href="/characters/">角色列表</a> ›
-      <span>飞鼠</span>
-    </nav>
+        <section class="card">
+          <h2 class="card-label">口头禅</h2>
+          <p class="quote">快看我！！！（然后做出一个华丽的滑翔动作）</p>
+        </section>
+
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">最搭</h2><span class="match-name"><a href="/characters/MUCH/">营业超人 →</a></span><p class="match-reason">两个戏剧化人格的巅峰合作——飞鼠想当主角，营业超人会递话筒。ESFP+ENFJ的舞台感叠加，全场自动变成演唱会。</p></section>
+          <section class="card"><h2 class="card-label">最怕遇到</h2><span class="match-name"><a href="/characters/KURI/">栗子馒头 →</a></span><p class="match-reason">飞鼠需要观众和掌声，但栗子馒头的反应是&#x27;……嗯。（喝一口）&#x27;。对飞鼠来说，没有反馈就是最大的酷刑。</p></section>
+        </div>
+
+        <section class="card">
+          <h2 class="card-label">为什么像</h2>
+          <ol class="num-list"><li>你不甘心当背景板。</li>
+        <li>你对行动、效果、结果这类东西很有自觉。</li>
+        <li>你会把想法变成一种可被看见的行动。</li>
+          </ol>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">角色总结</h2>
+          <p class="card-text">你行动力强、直接现实、爱冒险。你不太纠结，也不太等待，想到了就会去做。</p>
+        </section>
+      </article>
+
+      <a class="btn btn-primary btn-block" href="/">测测你更像哪个角色</a>
+
+      <nav class="pager" aria-label="角色导航">
+        <a class="prev" href="/characters/USAG/">← 兔兔</a>
+        <a href="/characters/">角色列表</a>
+        <a class="next" href="/characters/KURI/">栗子馒头 →</a>
+      </nav>
+
+      <nav class="crumbs" aria-label="breadcrumb">
+        <a href="/">CHTI</a><span>›</span><a href="/characters/">角色列表</a><span>›</span><span>飞鼠</span>
+      </nav>
+    </main>
   </div>
 </body>
 </html>

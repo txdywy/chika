@@ -5,6 +5,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com https://hm.baidu.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com https://hm.baidu.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://hm.baidu.com; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF6F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16120F" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <title>我测出来是 大强 | CHTI</title>
   <meta name="description" content="我测出来最像 大强。看着很能打，心里其实早有规划。 来测测你像哪个 Chiikawa 角色。">
   <meta property="og:title" content="我测出来是 大强 | CHTI">
@@ -28,43 +31,72 @@
   <script defer src="/analytics.js" data-providers="google,baidu"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <nav class="topbar">
-      <a class="brand" href="/" style="text-decoration:none">CHTI</a>
-      <a class="ghost-btn" href="/characters/">角色</a>
+  <div class="shell">
+    <nav class="topbar" aria-label="主导航">
+      <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>CHTI</a>
+      <a class="nav-link" href="/characters/">角色图鉴</a>
     </nav>
-    <section class="screen active" style="display:grid">
-      <div class="detail-shell" style="max-width:720px">
-        <div class="detail-hero" style="background:linear-gradient(145deg, #A8B5C4, #FFF2DB)">
-          <div class="detail-hero-img">
-            <img src="/images/03-Chimera/%E5%A4%A7%E5%BC%BA_deka.webp" alt="大强" loading="eager" style="width:100%;height:100%;object-fit:contain">
-          </div>
-          <div class="detail-hero-content">
-            <div class="detail-hero-badges">
-              <span class="detail-hero-badge">GIGA</span>
-              <span class="detail-hero-badge">INTJ</span>
-            </div>
-            <h1 class="detail-hero-name">我测出来是 大强</h1>
-            <p class="detail-hero-title">冷静策略的规划者</p>
-            <p class="detail-hero-oneliner">"看着很能打，心里其实早有规划。"</p>
+    <main class="screen active">
+      <div class="r-hero" style="--tint:#A8B5C4">
+        <div class="r-hero-top">
+          <span class="art" style="--size:112px;--tint:#A8B5C4"><img src="/images/03-Chimera/%E5%A4%A7%E5%BC%BA_deka.webp" alt="大强" width="112" height="112" fetchpriority="high" decoding="async"></span>
+          <div class="r-hero-text">
+            <p class="result-eyebrow">好友的测试结果</p>
+            <h1 class="result-name">我测出来是 大强</h1>
+            <p class="result-title">冷静策略的规划者</p>
           </div>
         </div>
-
-        <div class="info-card" style="margin-top:16px">
-          <h3 class="info-title">结果总结</h3>
-          <p class="info-body">你冷静策略、规划能力强、理性压制情绪。你给人的第一感受是体量和强度，但细看会发现你每一步都是算好的。</p>
-        </div>
-
-        <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-          <a class="btn-primary" href="/?quiz=new" style="flex:1 1 220px">
-            我也测测
-          </a>
-          <a class="btn-secondary" href="/characters/DEKA/" style="flex:1 1 220px">
-            查看角色详情
-          </a>
+        <p class="result-oneliner">看着很能打，心里其实早有规划。</p>
+        <div class="chip-row">
+          <span class="chip">GIGA</span>
+          <span class="chip">INTJ</span>
         </div>
       </div>
-    </section>
+
+      <section class="card">
+        <h2 class="card-label">结果总结</h2>
+        <p class="card-text">你冷静策略、规划能力强、理性压制情绪。你给人的第一感受是体量和强度，但细看会发现你每一步都是算好的。</p>
+      </section>
+
+      <section class="card">
+          <h2 class="card-label">大强 的四维画像</h2>
+          <div class="axes">
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="">E 外向</span>
+              <span class="on"><span class="axis-pct">77%</span> 内向 I</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill" style="--v:0.540"></span></div>
+          </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">N 直觉 <span class="axis-pct">81%</span></span>
+              <span class="">实感 S</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.620"></span></div>
+          </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">T 思考 <span class="axis-pct">96%</span></span>
+              <span class="">情感 F</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.920"></span></div>
+          </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">J 判断 <span class="axis-pct">91%</span></span>
+              <span class="">知觉 P</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.820"></span></div>
+          </div>
+          </div>
+        </section>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/?quiz=new">我也测测</a>
+        <a class="btn btn-soft" href="/characters/DEKA/">查看角色详情</a>
+      </div>
+    </main>
   </div>
 </body>
 </html>

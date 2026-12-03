@@ -5,6 +5,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com https://hm.baidu.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com https://hm.baidu.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://hm.baidu.com; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF6F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16120F" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <title>黑星 MBTI 是什么 | 黑星性格分析 | WISH INTP | CHTI</title>
   <meta name="description" content="黑星（INTP / WISH）：冷幽默荒诞大师，偏要往另一个方向实现的阴间角色。查看完整性格分析、名场面和角色搭配。">
   <meta property="og:title" content="黑星 MBTI 是什么 | 黑星性格分析">
@@ -30,131 +33,138 @@
   <script defer src="/analytics.js" data-providers="google,baidu"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <nav class="topbar">
-      <a class="brand" href="/" style="text-decoration:none">CHTI</a>
-      <a class="ghost-btn" href="/characters/">角色</a>
+  <div class="shell">
+    <nav class="topbar" aria-label="主导航">
+      <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>CHTI</a>
+      <a class="nav-link" href="/characters/">角色图鉴</a>
     </nav>
-    <section class="screen active" style="display:grid">
-      <div class="detail-shell">
-        <a class="detail-back" href="/">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-          返回首页
-        </a>
+    <main class="screen active">
+      <div class="quiz-row">
+        <a class="icon-btn" href="/characters/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>全部角色</a>
+      </div>
 
-        <div class="detail-hero" style="background:linear-gradient(145deg, #4A3113, #FFF2DB)">
-          <div class="detail-hero-img">
-            <img src="/images/04-Miscellaneous/%E9%BB%91%E6%98%9F_blac.jpg" alt="黑星" loading="eager"
-              style="width:100%;height:100%;object-fit:contain">
-          </div>
-          <div class="detail-hero-content">
-            <div class="detail-hero-badges">
-              <span class="detail-hero-badge">WISH</span>
-              <span class="detail-hero-badge">INTP</span>
-              <span class="detail-hero-badge">WISH · Wish-Twisted · 阴间实现型</span>
-            </div>
-            <h1 class="detail-hero-name">黑星</h1>
-            <p class="detail-hero-title">黑色许愿反噬体</p>
-            <p class="detail-hero-oneliner">"你理解需求，但不保证按善意执行。"</p>
+      <div class="r-hero" style="--tint:#4A3113">
+        <div class="r-hero-top">
+          <span class="art" style="--size:112px;--tint:#4A3113"><img src="/images/04-Miscellaneous/%E9%BB%91%E6%98%9F_blac.jpg" alt="黑星" width="112" height="112" fetchpriority="high" decoding="async"></span>
+          <div class="r-hero-text">
+            <p class="result-eyebrow">WISH · Wish-Twisted · 阴间实现型</p>
+            <h1 class="result-name">黑星</h1>
+            <p class="result-title">黑色许愿反噬体</p>
           </div>
         </div>
+        <p class="result-oneliner">你理解需求，但不保证按善意执行。</p>
+        <div class="chip-row">
+          <span class="chip">WISH</span>
+          <span class="chip">INTP</span>
+          <span class="chip">阴间许愿实现器</span>
+        </div>
+      </div>
 
-        <article>
-          <div class="info-card detail-sbti-card">
-            <h3 class="info-title">WISH · Wish-Twisted · 阴间实现型</h3>
-            <p class="info-body">WISH = Wish-Twisted 阴间实现型。INTP+许愿=研究三天完美实现方案然后发现方案比原来更糟。WISH = Will-Ironically-Screw-Humans。不是故意的，只是觉得这样更有意思。黑洞模式人格。</p>
+      <article class="detail-list">
+        <section class="card">
+          <h2 class="card-label">黑星 的四维画像</h2>
+          <div class="axes">
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="">E 外向</span>
+              <span class="on"><span class="axis-pct">96%</span> 内向 I</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill" style="--v:0.920"></span></div>
           </div>
-
-          <div class="info-card">
-            <h3 class="info-title">性格</h3>
-            <p class="info-body">冷、荒诞、黑色幽默大师。黑星是 Chiikawa 世界里那种「你说什么他都懂但偏要往另一个方向实现」的存在。INTP 的黑暗面完全体。</p>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">N 直觉 <span class="axis-pct">96%</span></span>
+              <span class="">实感 S</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.920"></span></div>
           </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">T 思考 <span class="axis-pct">62%</span></span>
+              <span class="">情感 F</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.240"></span></div>
+          </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="">J 判断</span>
+              <span class="on"><span class="axis-pct">62%</span> 知觉 P</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill" style="--v:0.240"></span></div>
+          </div>
+          </div>
+        </section>
 
-          <div class="info-card">
-            <h3 class="info-title">名场面</h3>
-            <ol class="evidence-list"><li>是 Chiikawa 宇宙最接近「许愿机」但永远不按你预期实现的存在</li>
+        <section class="card">
+          <h2 class="card-label">WISH 是什么</h2>
+          <p class="card-text">WISH = Wish-Twisted 阴间实现型。INTP+许愿=研究三天完美实现方案然后发现方案比原来更糟。WISH = Will-Ironically-Screw-Humans。不是故意的，只是觉得这样更有意思。黑洞模式人格。</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">性格</h2>
+          <p class="card-text">冷、荒诞、黑色幽默大师。黑星是 Chiikawa 世界里那种「你说什么他都懂但偏要往另一个方向实现」的存在。INTP 的黑暗面完全体。</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">名场面</h2>
+          <ol class="num-list"><li>是 Chiikawa 宇宙最接近「许愿机」但永远不按你预期实现的存在</li>
         <li>和山姥的组合是 Chiikawa 宇宙最阴间智囊团</li>
         <li>把黑色幽默提升到了艺术层面</li>
         <li>流星的克星——两个「星」系角色的正面对决</li>
-            </ol>
-          </div>
+          </ol>
+        </section>
 
-          <div class="info-card detail-funny">
-            <h3 class="info-title">搞笑分析</h3>
-            <p class="info-body">INTP + 许愿 = 你把愿望给他，他用三天的时间研究了一个完美的实现方案，然后发现方案本身比原来更糟。WISH = Will-Ironically-Screw-Humans。他不是故意的，他只是觉得这样更有意思。</p>
-          </div>
+        <section class="card">
+          <h2 class="card-label">搞笑分析</h2>
+          <p class="card-text">INTP + 许愿 = 你把愿望给他，他用三天的时间研究了一个完美的实现方案，然后发现方案本身比原来更糟。WISH = Will-Ironically-Screw-Humans。他不是故意的，他只是觉得这样更有意思。</p>
+        </section>
 
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">喜欢</h3>
-              <p class="info-body">黑色幽默、扭曲愿望的实现方式、和山姥讨论阴间方案</p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">讨厌</h3>
-              <p class="info-body">流星（太正面了）、直来直去的愿望、无聊的好人剧本</p>
-            </div>
-          </div>
-
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">压力反应</h3>
-              <p class="info-body">更冷了。更荒诞了。更黑色幽默了。</p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">电量</h3>
-              <p class="info-body">黑洞模式。吸入愿望，输出荒诞。</p>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">口头禅</h3>
-            <p class="info-body detail-signature">……你说的我都理解了。（然后以一种谁都意想不到的方式实现了）</p>
-          </div>
-
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">最搭</h3>
-              <p class="info-body"><a href="/characters/MAJO/" style="color:var(--accent-dark);text-decoration:underline;text-underline-offset:2px">山姥</a></p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">最怕遇到</h3>
-              <p class="info-body"><a href="/characters/SHOO/" style="color:var(--accent-dark);text-decoration:underline;text-underline-offset:2px">流星</a></p>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">为什么像</h3>
-            <ol class="evidence-list"><li>你很会把愿望翻译成代价。</li>
-        <li>你对黑色幽默有天然适配度。</li>
-        <li>你的问题不是不理解，是理解得太歪。</li>
-            </ol>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">角色总结</h3>
-            <p class="info-body">你不是常规意义的坏，而是会把事情往黑色幽默方向实现。你身上有种很冷的荒诞感。</p>
-          </div>
-        </article>
-
-        <div style="margin-top:20px;text-align:center">
-          <a class="btn-primary" href="/" style="width:100%;max-width:400px">
-            开始测试，看看你像哪个角色
-          </a>
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">喜欢</h2><p class="card-text">黑色幽默、扭曲愿望的实现方式、和山姥讨论阴间方案</p></section>
+          <section class="card"><h2 class="card-label">讨厌</h2><p class="card-text">流星（太正面了）、直来直去的愿望、无聊的好人剧本</p></section>
         </div>
 
-        <nav aria-label="角色导航" style="display:flex;justify-content:space-between;margin-top:16px;padding:12px 0;font-size:14px">
-          <a href="/characters/GOBL/" style="color:var(--accent-dark);text-decoration:none">&larr; 哥布林</a>
-          <a href="/characters/" style="color:var(--muted);text-decoration:none">角色列表</a>
-          <a href="/characters/SHOO/" style="color:var(--accent-dark);text-decoration:none">流星 &rarr;</a>
-        </nav>
-      </div>
-    </section>
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">压力反应</h2><p class="card-text">更冷了。更荒诞了。更黑色幽默了。</p></section>
+          <section class="card"><h2 class="card-label">电量</h2><p class="card-text">黑洞模式。吸入愿望，输出荒诞。</p></section>
+        </div>
 
-    <nav aria-label="breadcrumb" style="font-size:13px;color:var(--muted);text-align:center;padding:16px 0 0">
-      <a href="/">CHTI</a> ›
-      <a href="/characters/">角色列表</a> ›
-      <span>黑星</span>
-    </nav>
+        <section class="card">
+          <h2 class="card-label">口头禅</h2>
+          <p class="quote">……你说的我都理解了。（然后以一种谁都意想不到的方式实现了）</p>
+        </section>
+
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">最搭</h2><span class="match-name"><a href="/characters/MAJO/">山姥 →</a></span><p class="match-reason">INTP+INTJ=阴间智囊团的终极形态。黑星负责扭曲愿望，山姥负责偏门方案。两个阴间天才的合作效率比正面强一万倍。</p></section>
+          <section class="card"><h2 class="card-label">最怕遇到</h2><span class="match-name"><a href="/characters/SHOO/">流星 →</a></span><p class="match-reason">流星的ENTJ强势掌控和黑星的INTP反向实现是两个极端的方向感。一个要按计划发光，一个偏要反向实现——同一个星系的死对头。</p></section>
+        </div>
+
+        <section class="card">
+          <h2 class="card-label">为什么像</h2>
+          <ol class="num-list"><li>你很会把愿望翻译成代价。</li>
+        <li>你对黑色幽默有天然适配度。</li>
+        <li>你的问题不是不理解，是理解得太歪。</li>
+          </ol>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">角色总结</h2>
+          <p class="card-text">你不是常规意义的坏，而是会把事情往黑色幽默方向实现。你身上有种很冷的荒诞感。</p>
+        </section>
+      </article>
+
+      <a class="btn btn-primary btn-block" href="/">测测你更像哪个角色</a>
+
+      <nav class="pager" aria-label="角色导航">
+        <a class="prev" href="/characters/GOBL/">← 哥布林</a>
+        <a href="/characters/">角色列表</a>
+        <a class="next" href="/characters/SHOO/">流星 →</a>
+      </nav>
+
+      <nav class="crumbs" aria-label="breadcrumb">
+        <a href="/">CHTI</a><span>›</span><a href="/characters/">角色列表</a><span>›</span><span>黑星</span>
+      </nav>
+    </main>
   </div>
 </body>
 </html>

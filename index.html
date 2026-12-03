@@ -5,14 +5,15 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com https://hm.baidu.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com https://hm.baidu.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://hm.baidu.com; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#FFF6E5">
+  <meta name="theme-color" content="#FBF6F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16120F" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Chiikawa MBTI 测试 | 测你像哪个吉伊卡哇角色</title>
-  <meta name="description" content="免费在线 Chiikawa 人格测试，28 道题衡量 MBTI 四维偏好与角色风格，匹配 22 个角色，看看你更像吉伊卡哇、小八还是兔兔。">
+  <meta name="description" content="免费在线 Chiikawa 人格测试，几分钟测出你的 MBTI 四维偏好与角色风格，在 22 个角色里找到最像你的那一只：吉伊卡哇、小八还是兔兔？">
   <meta name="keywords" content="Chiikawa,吉伊卡哇,MBTI,性格测试,角色测试,CHTI,小八,兔兔,飞鼠,ちいかわ">
   <meta property="og:title" content="Chiikawa MBTI 测试 | 测你像哪个吉伊卡哇角色">
-  <meta property="og:description" content="免费在线 Chiikawa 人格测试，28 道题衡量 MBTI 四维偏好与角色风格，匹配 22 个角色，看看你更像吉伊卡哇、小八还是兔兔。">
+  <meta property="og:description" content="免费在线 Chiikawa 人格测试，几分钟测出你的 MBTI 四维偏好与角色风格，在 22 个角色里找到最像你的那一只。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://chika.hackx64.eu.org/">
   <meta property="og:image" content="https://chika.hackx64.eu.org/social/home.jpg">
@@ -22,7 +23,7 @@
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Chiikawa MBTI 测试 | 测你像哪个吉伊卡哇角色">
-  <meta name="twitter:description" content="免费在线 Chiikawa 人格测试，28 道题衡量 MBTI 四维偏好与角色风格，匹配 22 个角色，看看你更像吉伊卡哇、小八还是兔兔。">
+  <meta name="twitter:description" content="免费在线 Chiikawa 人格测试，几分钟测出你的 MBTI 四维偏好与角色风格，在 22 个角色里找到最像你的那一只。">
   <meta name="twitter:image" content="https://chika.hackx64.eu.org/social/home.jpg">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://chika.hackx64.eu.org/">
@@ -36,9 +37,9 @@
 </head>
 <body>
   <noscript>
-    <div style="max-width:680px;margin:0 auto;padding:40px 16px;font-family:-apple-system,sans-serif;text-align:center;">
+    <div style="max-width:600px;margin:0 auto;padding:40px 16px;text-align:center">
       <h1>CHTI · 测你像哪个 Chiikawa 角色</h1>
-      <p>28 道题，结合 MBTI 四维偏好和角色风格，测出你现在最像的 Chiikawa 角色。请启用 JavaScript 以继续测试。</p>
+      <p>结合 MBTI 四维偏好和角色风格，测出你现在最像的 Chiikawa 角色。请启用 JavaScript 以继续测试。</p>
     </div>
   </noscript>
 
@@ -47,7 +48,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "CHTI",
-    "description": "28道题，结合 MBTI 四维偏好和角色风格，测出你现在最像的 Chiikawa 角色。",
+    "description": "结合 MBTI 四维偏好和角色风格，几分钟测出你现在最像的 Chiikawa 角色。",
     "url": "https://chika.hackx64.eu.org/",
     "image": "https://chika.hackx64.eu.org/og-cover.png",
     "applicationCategory": "Entertainment",
@@ -65,369 +66,233 @@
       {
         "@type": "Question",
         "name": "CHTI 和 MBTI 有什么关系？",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "CHTI 借用了 MBTI 的 16 种人格类型框架，但做了娱乐化改编，加入了搞笑的 SBTI 编码（如 CRYF = Cry-Freak 开哭型人格），让测试更轻松有趣。"
-        }
+        "acceptedAnswer": { "@type": "Answer", "text": "CHTI 借用了 MBTI 的四维偏好框架，再叠加角色风格做娱乐化匹配，并给每个角色配了一个搞笑的 SBTI 编码（如 CRYF = Cry-Freak 开哭型人格）。" }
       },
       {
         "@type": "Question",
         "name": "测出来的结果准确吗？",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "这是一个娱乐向测试，结果仅供参考和分享，不是专业的心理测评工具。"
-        }
+        "acceptedAnswer": { "@type": "Answer", "text": "这是一个娱乐向测试，结果仅供参考和分享，不是专业的心理测评工具。" }
       },
       {
         "@type": "Question",
         "name": "可以重新测试吗？",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "可以。点击再测一次或重新开始即可清除记录重新答题。不同时间测可能会得到不同结果。"
-        }
+        "acceptedAnswer": { "@type": "Answer", "text": "可以。点击再测一次或重新开始即可清除记录重新答题。不同时间测可能会得到不同结果。" }
       },
       {
         "@type": "Question",
         "name": "支持哪些角色？",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "目前收录了 22 个 Chiikawa 角色，包括吉伊卡哇、小八、兔兔、飞鼠、栗子馒头、海獭、狮萨、古本、劳动铠甲人、口袋铠甲人、拉面铠甲人、摊贩铠甲人、那个孩子、大强、欧德、哥布林、黑星、流星、山姥、吉伊卡菇、营业超人和睡衣派对组。"
-        }
+        "acceptedAnswer": { "@type": "Answer", "text": "目前收录了 22 个 Chiikawa 角色，包括吉伊卡哇、小八、兔兔、飞鼠、栗子馒头、海獭、狮萨、古本、劳动铠甲人、口袋铠甲人、拉面铠甲人、摊贩铠甲人、那个孩子、大强、欧德、哥布林、黑星、流星、山姥、吉伊卡菇、营业超人和睡衣派对组。" }
       }
     ]
   }
   </script>
 
-  <div class="app-shell">
-
-    <!-- WeChat tip -->
-    <div class="wechat-tip" id="wechatTip" hidden>
-      微信里长按结果区域截图，发群或发给朋友。
-    </div>
-
-    <!-- Top bar -->
-    <nav class="topbar">
-      <span class="brand">CHTI</span>
-      <a class="ghost-btn" href="/characters/">角色</a>
-      <button class="ghost-btn" id="restartTop" hidden aria-label="重新测试">重测</button>
+  <div class="shell">
+    <nav class="topbar" aria-label="主导航">
+      <a class="brand" href="/" id="brandLink"><span class="brand-dot" aria-hidden="true"></span>CHTI</a>
+      <a class="nav-link" href="/characters/">角色图鉴</a>
+      <button class="nav-link" type="button" id="restartTop" hidden>重新测</button>
     </nav>
 
-    <!-- ========== HOME ========== -->
-    <!-- Error state -->
-    <section class="screen" id="screenError">
+    <div class="wechat-tip" id="wechatTip" hidden>在微信里：生成海报后长按图片即可保存或发给朋友。</div>
+
+    <!-- ========== ERROR ========== -->
+    <section class="screen" id="screenError" aria-labelledby="errorTitle">
       <div class="error-shell">
-        <div class="error-icon">!</div>
-        <h2 class="error-title">数据加载失败</h2>
-        <p class="error-desc">网络问题，请检查连接后重试。</p>
-        <button class="btn-primary" id="errorRetry" aria-label="重新加载数据">重新加载</button>
+        <div class="error-icon" aria-hidden="true">!</div>
+        <h2 id="errorTitle">数据加载失败</h2>
+        <p>网络有点不稳定，检查连接后再试一次。</p>
+        <button class="btn btn-primary" type="button" id="errorRetry">重新加载</button>
       </div>
     </section>
 
     <!-- ========== HOME ========== -->
-    <section class="screen active" id="screenHome">
+    <section class="screen home active" id="screenHome" aria-labelledby="homeTitle">
       <div class="hero">
-        <div class="hero-visual">
-          <div class="hero-sticker">
-            <img src="images/01-Chiikawas/吉伊卡哇_chii.png" alt="Chiikawa" loading="eager" fetchpriority="high" width="383" height="396">
-          </div>
-          <div class="hero-text">
-            <h1>测你像哪个<br>Chiikawa <span class="nowrap">角色</span></h1>
-            <p class="hero-desc">28 道题，把你的四维偏好翻译成一张角色卡。</p>
-          </div>
+        <div class="art">
+          <img src="images/01-Chiikawas/吉伊卡哇_chii.png" alt="吉伊卡哇" width="383" height="396" fetchpriority="high" decoding="async">
         </div>
-        <div class="hero-tags">
-          <span class="tag">MBTI 娱乐向</span>
-          <span class="tag">22 张角色卡</span>
-          <span class="tag">适合手机测</span>
+        <h1 id="homeTitle">测测你是<br>哪只 <em class="nowrap">Chiikawa</em></h1>
+        <p class="hero-desc">用 MBTI 四维偏好 + 角色风格，几分钟抽出一张属于你的角色卡。</p>
+        <div class="chip-row hero-meta">
+          <span class="chip" id="heroLength">约 3 分钟</span>
+          <span class="chip">22 个角色</span>
+          <span class="chip">本机计分 · 无需登录</span>
         </div>
-        <button class="btn-primary" id="startButton" disabled aria-label="开始测试">开始测</button>
-        <div class="hero-resume" id="heroResume" hidden>
-          <p>已答 <strong id="resumeCount">0</strong> 题</p>
-          <div class="resume-actions">
-            <button class="btn-continue" id="resumeContinue" aria-label="继续测试">继续测试</button>
-            <button class="btn-restart" id="resumeRestart" aria-label="重新开始">重新开始</button>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-block" type="button" id="startButton" disabled>开始测试</button>
+          <div class="resume" id="heroResume" hidden>
+            <div class="resume-top">
+              <span>上次答到一半</span>
+              <span>已答 <strong id="resumeCount">0</strong> 题</span>
+            </div>
+            <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="resumeFill"></div></div>
+            <div class="resume-actions">
+              <button class="btn btn-primary" type="button" id="resumeContinue">继续测试</button>
+              <button class="btn btn-text" type="button" id="resumeRestart">重新开始</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="roster">
-        <h2 class="section-title">热门角色</h2>
-        <div class="roster-grid" id="rosterGrid" style="grid-template-columns:repeat(4,1fr);gap:10px">
-          <a class="roster-item" href="/characters/CHII/" style="text-decoration:none;color:inherit">
-            <div class="roster-avatar"><img src="images/01-Chiikawas/吉伊卡哇_chii.png" alt="吉伊卡哇" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
-            <span class="roster-name">吉伊卡哇</span>
-            <span style="font-size:10px;color:var(--muted)">INFP</span>
-          </a>
-          <a class="roster-item" href="/characters/HACH/" style="text-decoration:none;color:inherit">
-            <div class="roster-avatar"><img src="images/01-Chiikawas/小八_hachi.png" alt="小八" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
-            <span class="roster-name">小八</span>
-            <span style="font-size:10px;color:var(--muted)">ESFJ</span>
-          </a>
-          <a class="roster-item" href="/characters/USAG/" style="text-decoration:none;color:inherit">
-            <div class="roster-avatar"><img src="images/01-Chiikawas/兔兔_usagi.png" alt="兔兔" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
-            <span class="roster-name">兔兔</span>
-            <span style="font-size:10px;color:var(--muted)">ENTP</span>
-          </a>
-          <a class="roster-item" href="/characters/MOMO/" style="text-decoration:none;color:inherit">
-            <div class="roster-avatar"><img src="images/01-Chiikawas/飞鼠_momo.png" alt="飞鼠" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
-            <span class="roster-name">飞鼠</span>
-            <span style="font-size:10px;color:var(--muted)">ESTP</span>
-          </a>
-          <a class="roster-item" href="/characters/KURI/" style="text-decoration:none;color:inherit">
-            <div class="roster-avatar"><img src="images/01-Chiikawas/栗子馒头_kuri.png" alt="栗子馒头" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
-            <span class="roster-name">栗子馒头</span>
-            <span style="font-size:10px;color:var(--muted)">ISTP</span>
-          </a>
-          <a class="roster-item" href="/characters/RAKK/" style="text-decoration:none;color:inherit">
-            <div class="roster-avatar"><img src="images/01-Chiikawas/海獭_rakko.png" alt="海獭" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
-            <span class="roster-name">海獭</span>
-            <span style="font-size:10px;color:var(--muted)">ENFP</span>
-          </a>
-          <a class="roster-item" href="/characters/SHIS/" style="text-decoration:none;color:inherit">
-            <div class="roster-avatar"><img src="images/01-Chiikawas/狮萨_shisa.png" alt="狮萨" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
-            <span class="roster-name">狮萨</span>
-            <span style="font-size:10px;color:var(--muted)">ISFJ</span>
-          </a>
-          <a class="roster-item" href="/characters/FURU/" style="text-decoration:none;color:inherit">
-            <div class="roster-avatar"><img src="images/01-Chiikawas/古本_furu.png" alt="古本" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
-            <span class="roster-name">古本</span>
-            <span style="font-size:10px;color:var(--muted)">INFJ</span>
-          </a>
-        </div>
-        <p style="text-align:center;font-size:13px;margin-top:8px">
-          <a href="/characters/" style="color:var(--accent-dark);font-weight:600;text-decoration:none">查看全部 22 个角色详情 →</a>
-        </p>
+      <div class="section-head">
+        <h2 class="section-title">角色图鉴</h2>
+        <a class="section-link" href="/characters/">全部角色 →</a>
+      </div>
+      <div class="roster-grid" id="rosterGrid">
+        <a class="roster-item" href="/characters/CHII/"><span class="art"><img src="images/01-Chiikawas/吉伊卡哇_chii.png" alt="" width="383" height="396" loading="lazy" decoding="async"></span><span class="roster-name">吉伊卡哇</span><span class="roster-mbti">INFP</span></a>
+        <a class="roster-item" href="/characters/HACH/"><span class="art"><img src="images/01-Chiikawas/小八_hachi.png" alt="" width="383" height="396" loading="lazy" decoding="async"></span><span class="roster-name">小八</span><span class="roster-mbti">ESFJ</span></a>
+        <a class="roster-item" href="/characters/USAG/"><span class="art"><img src="images/01-Chiikawas/兔兔_usagi.png" alt="" width="383" height="396" loading="lazy" decoding="async"></span><span class="roster-name">兔兔</span><span class="roster-mbti">ENTP</span></a>
+        <a class="roster-item" href="/characters/MOMO/"><span class="art"><img src="images/01-Chiikawas/飞鼠_momo.png" alt="" width="383" height="396" loading="lazy" decoding="async"></span><span class="roster-name">飞鼠</span><span class="roster-mbti">ESTP</span></a>
+        <a class="roster-item" href="/characters/KURI/"><span class="art"><img src="images/01-Chiikawas/栗子馒头_kuri.png" alt="" width="383" height="396" loading="lazy" decoding="async"></span><span class="roster-name">栗子馒头</span><span class="roster-mbti">ISTP</span></a>
+        <a class="roster-item" href="/characters/RAKK/"><span class="art"><img src="images/01-Chiikawas/海獭_rakko.png" alt="" width="383" height="396" loading="lazy" decoding="async"></span><span class="roster-name">海獭</span><span class="roster-mbti">ENFP</span></a>
+        <a class="roster-item" href="/characters/SHIS/"><span class="art"><img src="images/01-Chiikawas/狮萨_shisa.png" alt="" width="383" height="396" loading="lazy" decoding="async"></span><span class="roster-name">狮萨</span><span class="roster-mbti">ISFJ</span></a>
+        <a class="roster-item" href="/characters/FURU/"><span class="art"><img src="images/01-Chiikawas/古本_furu.png" alt="" width="383" height="396" loading="lazy" decoding="async"></span><span class="roster-name">古本</span><span class="roster-mbti">INFJ</span></a>
       </div>
 
-      <!-- SEO: static content sections -->
-      <div class="seo-sections">
-        <div class="info-card">
-          <h3 class="info-title">CHTI 是什么</h3>
-          <p class="info-body seo-body">
-            CHTI 是一个 Chiikawa（吉伊卡哇 / ちいかわ）人格测试，通过 28 道趣味选择题衡量 MBTI 四维偏好与角色风格，再匹配你现在最像的角色。收录了吉伊卡哇、小八、兔兔、飞鼠、栗子馒头、海獭、狮萨、古本、劳动铠甲人等 22 个角色的完整性格分析，包括 MBTI 类型、搞笑 SBTI 编码、压力反应、口头禅和最搭角色推荐。
-          </p>
+      <div class="seo">
+        <div class="steps" aria-label="测试流程">
+          <div class="step"><b aria-hidden="true">1</b><strong>凭直觉作答</strong><span>每题 4 个选项，没有对错</span></div>
+          <div class="step"><b aria-hidden="true">2</b><strong>四维 + 风格</strong><span>算出你的偏好和角色气质</span></div>
+          <div class="step"><b aria-hidden="true">3</b><strong>抽出角色卡</strong><span>主卡、副卡和分享海报</span></div>
         </div>
 
-        <div class="info-card">
-          <h3 class="info-title">22 个角色怎么匹配</h3>
-          <p class="info-body seo-body">
-            每道题有 4 个选项，主测 MBTI 的四条核心维度：外向与内向、直觉与实感、思考与情感、判断与知觉。28 道题完成后，系统会先得到你的四维偏好，再叠加 6 个轻量角色风格指标，与 22 个角色画像逐一匹配，找出相似度最高的主角色卡和副角色卡。
-          </p>
-        </div>
+        <section class="card">
+          <h2 class="card-label">CHTI 是什么</h2>
+          <p class="card-text">CHTI 是一个 Chiikawa（吉伊卡哇 / ちいかわ）人格测试：用一组生活化的选择题衡量你的 MBTI 四维偏好与角色风格，再匹配你现在最像的角色。收录吉伊卡哇、小八、兔兔、飞鼠、栗子馒头、海獭、狮萨、古本、劳动铠甲人等 22 个角色的完整性格分析，包括 MBTI 类型、搞笑 SBTI 编码、压力反应、口头禅和最搭角色。</p>
+        </section>
 
-        <div class="info-card">
-          <h3 class="info-title">常见问题</h3>
-          <dl class="faq-list">
-            <dt>CHTI 和 MBTI 有什么关系？</dt>
-            <dd>CHTI 借用了 MBTI 的 16 种人格类型框架，但做了娱乐化改编，加入了搞笑的 SBTI 编码（如 CRYF = Cry-Freak 开哭型人格），让测试更轻松有趣。</dd>
-            <dt>测出来的结果准确吗？</dt>
-            <dd>这是一个娱乐向测试，结果仅供参考和分享，不是专业的心理测评工具。</dd>
-            <dt>可以重新测试吗？</dt>
-            <dd>可以。点击"再测一次"或"重新开始"即可清除记录重新答题。不同时间测可能会得到不同结果哦。</dd>
-            <dt>支持哪些角色？</dt>
-            <dd>目前收录了 22 个 Chiikawa 角色，包括吉伊卡哇、小八、兔兔、飞鼠、栗子馒头、海獭、狮萨、古本、劳动铠甲人、口袋铠甲人、拉面铠甲人、摊贩铠甲人、那个孩子、大强、欧德、哥布林、黑星、流星、山姥、吉伊卡菇、营业超人和睡衣派对组。</dd>
-          </dl>
-        </div>
-      </div>
+        <section class="card">
+          <h2 class="card-label">怎么匹配</h2>
+          <p class="card-text">题目主测 MBTI 的四条维度：外向与内向、直觉与实感、思考与情感、判断与知觉。答完后先得到你在每条维度上的倾向强度，再叠加 6 个轻量角色风格指标，与每个角色的画像逐一比较，找出最接近的主角色卡和副角色卡。</p>
+        </section>
 
-      <p class="privacy-note" style="text-align:center;color:var(--text-soft);font-size:13px">答题和计分在本机完成；分享链接只包含角色。本站使用访问统计。</p>
-      <div class="release-meta" id="releaseMeta" style="margin-top:18px;padding:0 4px 8px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7">
-        <div>CHTI 发布版本：<strong id="releaseVersion">v2026.04.14.1155</strong></div>
-        <div>最新发布日期：<time id="releasePublished" datetime="2026-04-14T11:55:00+08:00">2026-04-14 11:55（中国时间）</time></div>
+        <section class="card faq">
+          <h2 class="card-label">常见问题</h2>
+          <details><summary>CHTI 和 MBTI 有什么关系？</summary><p>CHTI 借用了 MBTI 的四维偏好框架，再叠加角色风格做娱乐化匹配，并给每个角色配了一个搞笑的 SBTI 编码（如 CRYF = Cry-Freak 开哭型人格）。</p></details>
+          <details><summary>测出来的结果准确吗？</summary><p>这是一个娱乐向测试，结果仅供参考和分享，不是专业的心理测评工具。</p></details>
+          <details><summary>可以重新测试吗？</summary><p>可以。点击“再测一次”或“重新开始”即可清除记录重新答题。不同时间测可能会得到不同结果。</p></details>
+          <details><summary>支持哪些角色？</summary><p>目前收录了 22 个 Chiikawa 角色，包括吉伊卡哇、小八、兔兔、飞鼠、栗子馒头、海獭、狮萨、古本、劳动铠甲人、口袋铠甲人、拉面铠甲人、摊贩铠甲人、那个孩子、大强、欧德、哥布林、黑星、流星、山姥、吉伊卡菇、营业超人和睡衣派对组。</p></details>
+        </section>
+
+        <footer class="footer">
+          <p>答题和计分在本机完成；分享链接只包含角色。本站使用访问统计。</p>
+          <p id="releaseMeta">版本 <strong id="releaseVersion">v2026.04.14.1155</strong> · <time id="releasePublished" datetime="2026-04-14T11:55:00+08:00">2026-04-14 11:55（中国时间）</time></p>
+        </footer>
       </div>
     </section>
 
     <!-- ========== QUIZ ========== -->
-    <section class="screen" id="screenQuiz">
-      <div class="quiz-shell">
-        <div class="progress-shell">
-          <div class="progress-top">
-            <button class="back-btn" id="backBtn" hidden aria-label="上一题">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-              上一题
-            </button>
-            <span class="progress-count" id="progressCount" aria-live="polite" aria-atomic="true"></span>
-          </div>
-          <div class="progress-tip" id="progressTip"></div>
-          <div class="progress-track" role="progressbar" aria-label="答题进度" aria-valuemin="0" aria-valuenow="0">
-            <div class="progress-fill" id="progressFill"></div>
-          </div>
+    <section class="screen quiz" id="screenQuiz" aria-labelledby="questionTitle">
+      <div class="quiz-head">
+        <div class="quiz-row">
+          <button class="icon-btn" type="button" id="backBtn" hidden aria-label="上一题">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>上一题
+          </button>
+          <span class="progress-count" id="progressCount" aria-live="polite" aria-atomic="true"></span>
         </div>
+        <div class="progress-track" role="progressbar" aria-label="答题进度" aria-valuemin="0" aria-valuenow="0">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <p class="progress-tip" id="progressTip"></p>
+      </div>
 
-        <div class="question-card">
-          <span class="question-index" id="questionIndex"></span>
+      <div class="q-stage" id="qStage">
+        <div class="q-card">
+          <p class="q-meta"><span class="q-scene" id="questionScene" hidden></span><span id="questionIndex"></span></p>
           <h2 class="question-title" id="questionTitle"></h2>
         </div>
-
-        <div class="answers" id="answers"></div>
+        <div class="answers" id="answers" role="group" aria-labelledby="questionTitle"></div>
       </div>
+      <p class="kbd-hint">键盘 1–4 选择，← 返回上一题</p>
     </section>
 
     <!-- ========== DETAIL ========== -->
-    <section class="screen" id="screenDetail">
-      <div class="detail-shell">
-        <button class="detail-back" id="detailBack" aria-label="返回首页">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-          返回
+    <section class="screen" id="screenDetail" aria-labelledby="detailName">
+      <div class="quiz-row">
+        <button class="icon-btn" type="button" id="detailBack">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>返回
         </button>
-
-        <div class="detail-hero" id="detailHero"></div>
-
-        <div class="info-card detail-sbti-card">
-          <h3 class="info-title" id="detailSbtITitle"></h3>
-          <p class="info-body" id="detailSbtIReason"></p>
-        </div>
-
-        <div class="info-card">
-          <h3 class="info-title">性格</h3>
-          <p class="info-body" id="detailPersonality"></p>
-        </div>
-
-        <div class="info-card">
-          <h3 class="info-title">名场面</h3>
-          <ul class="evidence-list" id="detailAchievements"></ul>
-        </div>
-
-        <div class="info-card detail-funny">
-          <h3 class="info-title">搞笑分析</h3>
-          <p class="info-body" id="detailFunny"></p>
-        </div>
-
-        <div class="info-dual">
-          <div class="info-card">
-            <h3 class="info-title">喜欢</h3>
-            <p class="info-body" id="detailLikes"></p>
-          </div>
-          <div class="info-card">
-            <h3 class="info-title">讨厌</h3>
-            <p class="info-body" id="detailDislikes"></p>
-          </div>
-        </div>
-
-        <div class="info-dual">
-          <div class="info-card">
-            <h3 class="info-title">压力反应</h3>
-            <p class="info-body" id="detailStress"></p>
-          </div>
-          <div class="info-card">
-            <h3 class="info-title">电量</h3>
-            <p class="info-body" id="detailEnergy"></p>
-          </div>
-        </div>
-
-        <div class="info-card">
-          <h3 class="info-title">口头禅</h3>
-          <p class="info-body detail-signature" id="detailSignature"></p>
-        </div>
-
-        <div class="info-dual">
-          <div class="info-card">
-            <h3 class="info-title">最搭</h3>
-            <p class="info-body" id="detailBest"></p>
-          </div>
-          <div class="info-card">
-            <h3 class="info-title">最怕遇到</h3>
-            <p class="info-body" id="detailWorst"></p>
-          </div>
-        </div>
-
-        <button class="btn-primary" id="detailStartQuiz" aria-label="开始测试">开始测试</button>
       </div>
+      <div class="r-hero" id="detailHero"></div>
+      <div class="detail-list" id="detailBody"></div>
+      <button class="btn btn-primary btn-block" type="button" id="detailStartQuiz">开始测试</button>
     </section>
 
     <!-- ========== RESULT ========== -->
-    <section class="screen" id="screenResult">
-      <div class="result-shell">
-        <!-- Main result -->
-        <div class="result-card" id="resultCard"></div>
+    <section class="screen" id="screenResult" aria-labelledby="resultName">
+      <div class="r-hero" id="resultCard"></div>
 
-        <!-- Evidence -->
-        <div class="info-card">
-          <h3 class="info-title" id="evidenceTitle">为什么像</h3>
-          <ul class="evidence-list" id="evidenceList"></ul>
-        </div>
+      <section class="card" id="axesCard">
+        <h3 class="card-label" id="axesTitle">你的四维倾向</h3>
+        <div class="axes" id="axesList"></div>
+        <div class="chip-row" id="styleTags" style="margin-top:16px"></div>
+      </section>
 
-        <!-- SBTI personality reason -->
-        <div class="info-card sbti-card">
-          <h3 class="info-title" id="sbtIHeading"></h3>
-          <p class="info-body" id="sbtIReason"></p>
-        </div>
+      <section class="card">
+        <h3 class="card-label" id="evidenceTitle">为什么像</h3>
+        <ol class="num-list" id="evidenceList"></ol>
+      </section>
 
-        <!-- Group role + today remark -->
-        <div class="info-dual">
-          <div class="info-card">
-            <h3 class="info-title">群聊职位</h3>
-            <p class="info-body" id="groupRole"></p>
+      <section class="card">
+        <h3 class="card-label" id="sbtIHeading"></h3>
+        <p class="card-text" id="sbtIReason"></p>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <h3 class="card-label">群聊职位</h3>
+          <p class="card-strong" id="groupRole"></p>
+        </section>
+        <section class="card">
+          <h3 class="card-label">今日状态</h3>
+          <p class="card-strong" id="todayRemark"></p>
+        </section>
+      </div>
+
+      <div class="grid-2" id="matchCard">
+        <section class="card">
+          <h3 class="card-label">最搭</h3>
+          <span class="match-name" id="bestMatch"></span>
+          <p class="match-reason" id="bestMatchReason"></p>
+        </section>
+        <section class="card">
+          <h3 class="card-label">最怕遇到</h3>
+          <span class="match-name" id="worstMatch"></span>
+          <p class="match-reason" id="worstMatchReason"></p>
+        </section>
+      </div>
+
+      <section class="card">
+        <h3 class="card-label">角色小档案</h3>
+        <dl class="kv">
+          <div class="kv-item"><dt>口头禅</dt><dd class="quote" id="traitSignature"></dd></div>
+          <div class="kv-item"><dt>电量</dt><dd id="traitEnergy"></dd></div>
+          <div class="kv-item"><dt>压力反应</dt><dd id="traitStress"></dd></div>
+        </dl>
+      </section>
+
+      <section class="card" id="deputyCard"></section>
+
+      <section class="card share" aria-labelledby="shareTitle">
+        <h3 class="card-label" id="shareTitle">分享文案</h3>
+        <textarea id="shareCopy" aria-label="分享文案" readonly></textarea>
+        <p class="copy-feedback" id="copyFeedback" role="status"></p>
+        <section class="poster-output" id="posterOutput" aria-label="海报预览与下载" hidden>
+          <img id="posterImage" width="1080" height="1620" alt="已生成的角色卡海报，可长按保存" tabindex="-1">
+          <div class="poster-actions">
+            <a class="btn btn-soft btn-sm" id="posterDownload" download>下载 PNG</a>
+            <button class="btn btn-soft btn-sm" type="button" id="posterShare" hidden>系统分享</button>
           </div>
-          <div class="info-card">
-            <h3 class="info-title">今日状态</h3>
-            <p class="info-body" id="todayRemark"></p>
-          </div>
-        </div>
+        </section>
+      </section>
 
-        <!-- Best / Worst match -->
-        <div class="info-card match-card" id="matchCard">
-          <h3 class="info-title">角色关系</h3>
-          <div class="match-pair">
-            <div class="match-item">
-              <span class="match-label">最搭</span>
-              <span class="match-name" id="bestMatch"></span>
-              <p class="match-reason" id="bestMatchReason"></p>
-            </div>
-            <div class="match-divider"></div>
-            <div class="match-item">
-              <span class="match-label">最怕遇到</span>
-              <span class="match-name" id="worstMatch"></span>
-              <p class="match-reason" id="worstMatchReason"></p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Character traits: signature + energy + stress -->
-        <div class="info-card trait-card">
-          <h3 class="info-title">角色小档案</h3>
-          <div class="trait-grid">
-            <div class="trait-item">
-              <span class="trait-label">口头禅</span>
-              <p class="trait-value trait-quote" id="traitSignature"></p>
-            </div>
-            <div class="trait-divider"></div>
-            <div class="trait-item">
-              <span class="trait-label">电量</span>
-              <p class="trait-value" id="traitEnergy"></p>
-            </div>
-            <div class="trait-divider"></div>
-            <div class="trait-item">
-              <span class="trait-label">压力反应</span>
-              <p class="trait-value" id="traitStress"></p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Deputy card -->
-        <div class="info-card" id="deputyCard"></div>
-
-        <!-- Share copy -->
-        <div class="share-section">
-          <h3 class="section-title">分享文案</h3>
-          <textarea id="shareCopy" aria-label="分享文案" readonly></textarea>
-          <div class="action-row">
-            <button class="btn-secondary" id="copyButton" aria-label="复制分享文案">复制文案</button>
-            <button class="btn-secondary" id="downloadButton" aria-label="生成海报">生成海报</button>
-            <button class="btn-ghost" id="restartButton" aria-label="重新测试">再测一次</button>
-          </div>
-          <p class="copy-feedback" id="copyFeedback" role="status"></p>
-          <section class="poster-output" id="posterOutput" aria-label="海报预览与下载" hidden>
-            <img id="posterImage" width="1080" height="1740" alt="已生成的角色卡海报，可长按保存" tabindex="-1">
-            <div class="poster-actions">
-              <a class="btn-secondary" id="posterDownload" download>下载 PNG</a>
-              <button class="btn-ghost" type="button" id="posterShare" hidden>系统分享</button>
-            </div>
-          </section>
-        </div>
+      <div class="dock" role="toolbar" aria-label="结果操作">
+        <button class="btn btn-primary" type="button" id="downloadButton">生成海报</button>
+        <button class="btn btn-soft" type="button" id="copyButton">复制文案</button>
+        <button class="btn btn-text" type="button" id="restartButton">再测一次</button>
       </div>
     </section>
-
   </div>
 
   <script src="scoring-core.js"></script>

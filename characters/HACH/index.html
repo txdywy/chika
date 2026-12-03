@@ -5,6 +5,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com https://hm.baidu.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com https://hm.baidu.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://hm.baidu.com; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF6F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16120F" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <title>小八 MBTI 是什么 | 小八性格分析 | HUGS ESFJ | CHTI</title>
   <meta name="description" content="小八（ESFJ / HUGS）：外向热心善于表达，是 Chiikawa 世界里最会说人话的角色。查看完整性格分析、名场面和角色搭配。">
   <meta property="og:title" content="小八 MBTI 是什么 | 小八性格分析">
@@ -30,131 +33,138 @@
   <script defer src="/analytics.js" data-providers="google,baidu"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <nav class="topbar">
-      <a class="brand" href="/" style="text-decoration:none">CHTI</a>
-      <a class="ghost-btn" href="/characters/">角色</a>
+  <div class="shell">
+    <nav class="topbar" aria-label="主导航">
+      <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>CHTI</a>
+      <a class="nav-link" href="/characters/">角色图鉴</a>
     </nav>
-    <section class="screen active" style="display:grid">
-      <div class="detail-shell">
-        <a class="detail-back" href="/">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-          返回首页
-        </a>
+    <main class="screen active">
+      <div class="quiz-row">
+        <a class="icon-btn" href="/characters/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>全部角色</a>
+      </div>
 
-        <div class="detail-hero" style="background:linear-gradient(145deg, #B8DEF0, #FFF2DB)">
-          <div class="detail-hero-img">
-            <img src="/images/01-Chiikawas/%E5%B0%8F%E5%85%AB_hachi.png" alt="小八" loading="eager"
-              style="width:100%;height:100%;object-fit:contain">
-          </div>
-          <div class="detail-hero-content">
-            <div class="detail-hero-badges">
-              <span class="detail-hero-badge">HUGS</span>
-              <span class="detail-hero-badge">ESFJ</span>
-              <span class="detail-hero-badge">HUGS · Hug-Seeking · 求抱抱型人格</span>
-            </div>
-            <h1 class="detail-hero-name">小八</h1>
-            <p class="detail-hero-title">体贴细心的社交担当</p>
-            <p class="detail-hero-oneliner">"别人还没开口，你已经准备接住了。"</p>
+      <div class="r-hero" style="--tint:#B8DEF0">
+        <div class="r-hero-top">
+          <span class="art" style="--size:112px;--tint:#B8DEF0"><img src="/images/01-Chiikawas/%E5%B0%8F%E5%85%AB_hachi.png" alt="小八" width="112" height="112" fetchpriority="high" decoding="async"></span>
+          <div class="r-hero-text">
+            <p class="result-eyebrow">HUGS · Hug-Seeking · 求抱抱型人格</p>
+            <h1 class="result-name">小八</h1>
+            <p class="result-title">体贴细心的社交担当</p>
           </div>
         </div>
+        <p class="result-oneliner">别人还没开口，你已经准备接住了。</p>
+        <div class="chip-row">
+          <span class="chip">HUGS</span>
+          <span class="chip">ESFJ</span>
+          <span class="chip">情绪缓冲垫</span>
+        </div>
+      </div>
 
-        <article>
-          <div class="info-card detail-sbti-card">
-            <h3 class="info-title">HUGS · Hug-Seeking · 求抱抱型人格</h3>
-            <p class="info-body">HUGS = Hug-Seeking 求抱抱型人格。别人还没开口，你已经递上拥抱了。ESFJ的极致表达：Extroverted Support Feeling Juggler。如果团队是手机，你就是10000mAh的充电宝。</p>
+      <article class="detail-list">
+        <section class="card">
+          <h2 class="card-label">小八 的四维画像</h2>
+          <div class="axes">
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">E 外向 <span class="axis-pct">93%</span></span>
+              <span class="">内向 I</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.860"></span></div>
           </div>
-
-          <div class="info-card">
-            <h3 class="info-title">性格</h3>
-            <p class="info-body">外向、热心、善于表达、共情能力超强。是 Chiikawa 世界里最会说人话（字面意思）的角色，也是唯一一个能流利说话的主角。天生就是团队的粘合剂。</p>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="">N 直觉</span>
+              <span class="on"><span class="axis-pct">61%</span> 实感 S</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill" style="--v:0.220"></span></div>
           </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="">T 思考</span>
+              <span class="on"><span class="axis-pct">96%</span> 情感 F</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill" style="--v:0.920"></span></div>
+          </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">J 判断 <span class="axis-pct">79%</span></span>
+              <span class="">知觉 P</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.580"></span></div>
+          </div>
+          </div>
+        </section>
 
-          <div class="info-card">
-            <h3 class="info-title">名场面</h3>
-            <ol class="evidence-list"><li>会说话——在 Chiikawa 宇宙里这已经是超能力了</li>
+        <section class="card">
+          <h2 class="card-label">HUGS 是什么</h2>
+          <p class="card-text">HUGS = Hug-Seeking 求抱抱型人格。别人还没开口，你已经递上拥抱了。ESFJ的极致表达：Extroverted Support Feeling Juggler。如果团队是手机，你就是10000mAh的充电宝。</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">性格</h2>
+          <p class="card-text">外向、热心、善于表达、共情能力超强。是 Chiikawa 世界里最会说人话（字面意思）的角色，也是唯一一个能流利说话的主角。天生就是团队的粘合剂。</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">名场面</h2>
+          <ol class="num-list"><li>会说话——在 Chiikawa 宇宙里这已经是超能力了</li>
         <li>经常帮吉伊卡哇翻译和解释情况，堪称官方翻译官</li>
         <li>照顾朋友无微不至，是所有人默认的「那个会兜底的人」</li>
         <li>经济条件一般但依然乐观积极，住山洞也能乐呵呵</li>
-            </ol>
-          </div>
+          </ol>
+        </section>
 
-          <div class="info-card detail-funny">
-            <h3 class="info-title">搞笑分析</h3>
-            <p class="info-body">小八的存在证明了「会说话」在某些情况下确实是最强的超能力。如果团队是手机，小八就是那个 10000mAh 的充电宝——你以为不需要，但没他真的会关机。ESFJ 的极致代表：Extroverted Support Feeling Juggler。</p>
-          </div>
+        <section class="card">
+          <h2 class="card-label">搞笑分析</h2>
+          <p class="card-text">小八的存在证明了「会说话」在某些情况下确实是最强的超能力。如果团队是手机，小八就是那个 10000mAh 的充电宝——你以为不需要，但没他真的会关机。ESFJ 的极致代表：Extroverted Support Feeling Juggler。</p>
+        </section>
 
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">喜欢</h3>
-              <p class="info-body">交朋友、聊天、帮助大家、弹吉他、唱歌</p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">讨厌</h3>
-              <p class="info-body">朋友难过、冷场、看到别人受苦</p>
-            </div>
-          </div>
-
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">压力反应</h3>
-              <p class="info-body">先安慰别人再处理自己的情绪。自己的难受总是排最后。</p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">电量</h3>
-              <p class="info-body">充电宝体质。给别人充电 80%，自己还剩 20%。</p>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">口头禅</h3>
-            <p class="info-body detail-signature">没关系！有我在呢！（然后真的在）</p>
-          </div>
-
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">最搭</h3>
-              <p class="info-body"><a href="/characters/CHII/" style="color:var(--accent-dark);text-decoration:underline;text-underline-offset:2px">吉伊卡哇</a></p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">最怕遇到</h3>
-              <p class="info-body"><a href="/characters/MAJO/" style="color:var(--accent-dark);text-decoration:underline;text-underline-offset:2px">山姥</a></p>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">为什么像</h3>
-            <ol class="evidence-list"><li>你是那种会记住每个人喜好和忌口的人。</li>
-        <li>你总能敏锐地察觉到谁被冷落了。</li>
-        <li>你有一种很难彻底摆烂的善良。</li>
-            </ol>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">角色总结</h3>
-            <p class="info-body">你体贴细心，社交能力强，很会照顾他人。你是群体里那个让每个人都觉得被在乎的人。</p>
-          </div>
-        </article>
-
-        <div style="margin-top:20px;text-align:center">
-          <a class="btn-primary" href="/" style="width:100%;max-width:400px">
-            开始测试，看看你像哪个角色
-          </a>
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">喜欢</h2><p class="card-text">交朋友、聊天、帮助大家、弹吉他、唱歌</p></section>
+          <section class="card"><h2 class="card-label">讨厌</h2><p class="card-text">朋友难过、冷场、看到别人受苦</p></section>
         </div>
 
-        <nav aria-label="角色导航" style="display:flex;justify-content:space-between;margin-top:16px;padding:12px 0;font-size:14px">
-          <a href="/characters/CHII/" style="color:var(--accent-dark);text-decoration:none">&larr; 吉伊卡哇</a>
-          <a href="/characters/" style="color:var(--muted);text-decoration:none">角色列表</a>
-          <a href="/characters/USAG/" style="color:var(--accent-dark);text-decoration:none">兔兔 &rarr;</a>
-        </nav>
-      </div>
-    </section>
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">压力反应</h2><p class="card-text">先安慰别人再处理自己的情绪。自己的难受总是排最后。</p></section>
+          <section class="card"><h2 class="card-label">电量</h2><p class="card-text">充电宝体质。给别人充电 80%，自己还剩 20%。</p></section>
+        </div>
 
-    <nav aria-label="breadcrumb" style="font-size:13px;color:var(--muted);text-align:center;padding:16px 0 0">
-      <a href="/">CHTI</a> ›
-      <a href="/characters/">角色列表</a> ›
-      <span>小八</span>
-    </nav>
+        <section class="card">
+          <h2 class="card-label">口头禅</h2>
+          <p class="quote">没关系！有我在呢！（然后真的在）</p>
+        </section>
+
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">最搭</h2><span class="match-name"><a href="/characters/CHII/">吉伊卡哇 →</a></span><p class="match-reason">小八天生的ESFJ照顾欲在吉伊卡哇身上得到了最大释放——有人需要被理解，有人恰好擅长倾听，这是完美的互助闭环。</p></section>
+          <section class="card"><h2 class="card-label">最怕遇到</h2><span class="match-name"><a href="/characters/MAJO/">山姥 →</a></span><p class="match-reason">山姥的邪门方案和ESFJ的温暖底色天然冲突。小八想暖化一切，但山姥的阴间思路是小八唯一兜不住的能量场。</p></section>
+        </div>
+
+        <section class="card">
+          <h2 class="card-label">为什么像</h2>
+          <ol class="num-list"><li>你是那种会记住每个人喜好和忌口的人。</li>
+        <li>你总能敏锐地察觉到谁被冷落了。</li>
+        <li>你有一种很难彻底摆烂的善良。</li>
+          </ol>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">角色总结</h2>
+          <p class="card-text">你体贴细心，社交能力强，很会照顾他人。你是群体里那个让每个人都觉得被在乎的人。</p>
+        </section>
+      </article>
+
+      <a class="btn btn-primary btn-block" href="/">测测你更像哪个角色</a>
+
+      <nav class="pager" aria-label="角色导航">
+        <a class="prev" href="/characters/CHII/">← 吉伊卡哇</a>
+        <a href="/characters/">角色列表</a>
+        <a class="next" href="/characters/USAG/">兔兔 →</a>
+      </nav>
+
+      <nav class="crumbs" aria-label="breadcrumb">
+        <a href="/">CHTI</a><span>›</span><a href="/characters/">角色列表</a><span>›</span><span>小八</span>
+      </nav>
+    </main>
   </div>
 </body>
 </html>

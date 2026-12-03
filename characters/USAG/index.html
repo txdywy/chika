@@ -5,6 +5,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com https://hm.baidu.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com https://hm.baidu.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://hm.baidu.com; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF6F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16120F" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <title>兔兔 MBTI 是什么 | 兔兔性格分析 | WILD ENTP | CHTI</title>
   <meta name="description" content="兔兔（ENTP / WILD）：疯狂自由不按套路出牌，是 Chiikawa 世界的混沌引擎。查看完整性格分析、名场面和角色搭配。">
   <meta property="og:title" content="兔兔 MBTI 是什么 | 兔兔性格分析">
@@ -30,131 +33,138 @@
   <script defer src="/analytics.js" data-providers="google,baidu"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <nav class="topbar">
-      <a class="brand" href="/" style="text-decoration:none">CHTI</a>
-      <a class="ghost-btn" href="/characters/">角色</a>
+  <div class="shell">
+    <nav class="topbar" aria-label="主导航">
+      <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>CHTI</a>
+      <a class="nav-link" href="/characters/">角色图鉴</a>
     </nav>
-    <section class="screen active" style="display:grid">
-      <div class="detail-shell">
-        <a class="detail-back" href="/">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-          返回首页
-        </a>
+    <main class="screen active">
+      <div class="quiz-row">
+        <a class="icon-btn" href="/characters/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>全部角色</a>
+      </div>
 
-        <div class="detail-hero" style="background:linear-gradient(145deg, #F5C0D8, #FFF2DB)">
-          <div class="detail-hero-img">
-            <img src="/images/01-Chiikawas/%E5%85%94%E5%85%94_usagi.png" alt="兔兔" loading="eager"
-              style="width:100%;height:100%;object-fit:contain">
-          </div>
-          <div class="detail-hero-content">
-            <div class="detail-hero-badges">
-              <span class="detail-hero-badge">WILD</span>
-              <span class="detail-hero-badge">ENTP</span>
-              <span class="detail-hero-badge">WILD · Wild-Imagination · 脑洞野生型</span>
-            </div>
-            <h1 class="detail-hero-name">兔兔</h1>
-            <p class="detail-hero-title">脑洞大开搞怪王</p>
-            <p class="detail-hero-oneliner">"计划可以没有，但脑洞必须先有。"</p>
+      <div class="r-hero" style="--tint:#F5C0D8">
+        <div class="r-hero-top">
+          <span class="art" style="--size:112px;--tint:#F5C0D8"><img src="/images/01-Chiikawas/%E5%85%94%E5%85%94_usagi.png" alt="兔兔" width="112" height="112" fetchpriority="high" decoding="async"></span>
+          <div class="r-hero-text">
+            <p class="result-eyebrow">WILD · Wild-Imagination · 脑洞野生型</p>
+            <h1 class="result-name">兔兔</h1>
+            <p class="result-title">脑洞大开搞怪王</p>
           </div>
         </div>
+        <p class="result-oneliner">计划可以没有，但脑洞必须先有。</p>
+        <div class="chip-row">
+          <span class="chip">WILD</span>
+          <span class="chip">ENTP</span>
+          <span class="chip">混乱推进器</span>
+        </div>
+      </div>
 
-        <article>
-          <div class="info-card detail-sbti-card">
-            <h3 class="info-title">WILD · Wild-Imagination · 脑洞野生型</h3>
-            <p class="info-body">WILD = Wild-Imagination 脑洞野生型。一个「呀哈」已经驳倒了你全部论点。ENTP用行动辩论的典范——混乱也是一种秩序，只是你理解不了而已。电量显示永远是∞%。</p>
+      <article class="detail-list">
+        <section class="card">
+          <h2 class="card-label">兔兔 的四维画像</h2>
+          <div class="axes">
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">E 外向 <span class="axis-pct">96%</span></span>
+              <span class="">内向 I</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.920"></span></div>
           </div>
-
-          <div class="info-card">
-            <h3 class="info-title">性格</h3>
-            <p class="info-body">疯狂、自由、不按套路出牌。说话永远是「呀哈！」级别，脑回路是所有人里最跳脱的。看似疯癫但偶尔展现出惊人的能力。是 Chiikawa 世界的混沌引擎。</p>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">N 直觉 <span class="axis-pct">98%</span></span>
+              <span class="">实感 S</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.960"></span></div>
           </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">T 思考 <span class="axis-pct">61%</span></span>
+              <span class="">情感 F</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.220"></span></div>
+          </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="">J 判断</span>
+              <span class="on"><span class="axis-pct">98%</span> 知觉 P</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill" style="--v:0.960"></span></div>
+          </div>
+          </div>
+        </section>
 
-          <div class="info-card">
-            <h3 class="info-title">名场面</h3>
-            <ol class="evidence-list"><li>拥有超常的身体能力——能飞、能跳、能做出违背物理学的操作</li>
+        <section class="card">
+          <h2 class="card-label">WILD 是什么</h2>
+          <p class="card-text">WILD = Wild-Imagination 脑洞野生型。一个「呀哈」已经驳倒了你全部论点。ENTP用行动辩论的典范——混乱也是一种秩序，只是你理解不了而已。电量显示永远是∞%。</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">性格</h2>
+          <p class="card-text">疯狂、自由、不按套路出牌。说话永远是「呀哈！」级别，脑回路是所有人里最跳脱的。看似疯癫但偶尔展现出惊人的能力。是 Chiikawa 世界的混沌引擎。</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">名场面</h2>
+          <ol class="num-list"><li>拥有超常的身体能力——能飞、能跳、能做出违背物理学的操作</li>
         <li>经常以完全不可预测的方式出现和消失</li>
         <li>虽然行为疯狂但关键时刻意外地靠谱</li>
         <li>是狮萨最好的朋友，两个疯子的化学反应绝了</li>
-            </ol>
-          </div>
+          </ol>
+        </section>
 
-          <div class="info-card detail-funny">
-            <h3 class="info-title">搞笑分析</h3>
-            <p class="info-body">如果 ENTP 是「辩论家」，那兔兔就是「用行动辩论」的类型——不需要说话，一个「呀哈！」就已经驳倒了你全部论点。他的存在本身就证明了「混乱也是一种秩序，只是你理解不了」。</p>
-          </div>
+        <section class="card">
+          <h2 class="card-label">搞笑分析</h2>
+          <p class="card-text">如果 ENTP 是「辩论家」，那兔兔就是「用行动辩论」的类型——不需要说话，一个「呀哈！」就已经驳倒了你全部论点。他的存在本身就证明了「混乱也是一种秩序，只是你理解不了」。</p>
+        </section>
 
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">喜欢</h3>
-              <p class="info-body">自由、搞事、飞、吓唬人、说「呀哈！」</p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">讨厌</h3>
-              <p class="info-body">被限制、无聊的规则、等别人慢慢来</p>
-            </div>
-          </div>
-
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">压力反应</h3>
-              <p class="info-body">更疯了。压力越大行为越离谱。</p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">电量</h3>
-              <p class="info-body">永动机。电量显示永远是 ∞%。</p>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">口头禅</h3>
-            <p class="info-body detail-signature">呀哈！！！（伴随着违背物理学的飞行）</p>
-          </div>
-
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">最搭</h3>
-              <p class="info-body"><a href="/characters/SHIS/" style="color:var(--accent-dark);text-decoration:underline;text-underline-offset:2px">狮萨</a></p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">最怕遇到</h3>
-              <p class="info-body"><a href="/characters/LABO/" style="color:var(--accent-dark);text-decoration:underline;text-underline-offset:2px">劳动铠甲人</a></p>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">为什么像</h3>
-            <ol class="evidence-list"><li>你的人生哲学里先整点不一样的权重很高。</li>
-        <li>你不怕把场面弄乱，因为你觉得乱中有序也是一种序。</li>
-        <li>你不是无序，你是高维度的序。</li>
-            </ol>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">角色总结</h3>
-            <p class="info-body">你脑洞大、自由奔放、跳脱搞怪。别人还在犹豫时，你已经想出了三个完全不按套路出牌的方案。</p>
-          </div>
-        </article>
-
-        <div style="margin-top:20px;text-align:center">
-          <a class="btn-primary" href="/" style="width:100%;max-width:400px">
-            开始测试，看看你像哪个角色
-          </a>
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">喜欢</h2><p class="card-text">自由、搞事、飞、吓唬人、说「呀哈！」</p></section>
+          <section class="card"><h2 class="card-label">讨厌</h2><p class="card-text">被限制、无聊的规则、等别人慢慢来</p></section>
         </div>
 
-        <nav aria-label="角色导航" style="display:flex;justify-content:space-between;margin-top:16px;padding:12px 0;font-size:14px">
-          <a href="/characters/HACH/" style="color:var(--accent-dark);text-decoration:none">&larr; 小八</a>
-          <a href="/characters/" style="color:var(--muted);text-decoration:none">角色列表</a>
-          <a href="/characters/MOMO/" style="color:var(--accent-dark);text-decoration:none">飞鼠 &rarr;</a>
-        </nav>
-      </div>
-    </section>
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">压力反应</h2><p class="card-text">更疯了。压力越大行为越离谱。</p></section>
+          <section class="card"><h2 class="card-label">电量</h2><p class="card-text">永动机。电量显示永远是 ∞%。</p></section>
+        </div>
 
-    <nav aria-label="breadcrumb" style="font-size:13px;color:var(--muted);text-align:center;padding:16px 0 0">
-      <a href="/">CHTI</a> ›
-      <a href="/characters/">角色列表</a> ›
-      <span>兔兔</span>
-    </nav>
+        <section class="card">
+          <h2 class="card-label">口头禅</h2>
+          <p class="quote">呀哈！！！（伴随着违背物理学的飞行）</p>
+        </section>
+
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">最搭</h2><span class="match-name"><a href="/characters/SHIS/">狮萨 →</a></span><p class="match-reason">ENTP和ISFJ是经典的互补搭——兔兔负责疯，狮萨负责收。一个放火一个善后，化学反应好到连宇宙都嫉妒。</p></section>
+          <section class="card"><h2 class="card-label">最怕遇到</h2><span class="match-name"><a href="/characters/LABO/">劳动铠甲人 →</a></span><p class="match-reason">劳动铠甲人的流程洁癖遇上兔兔的反物理操作，简直是ISTJ最恐怖的噩梦场景。&#x27;呀哈&#x27;这两个字足够让他加班一整晚。</p></section>
+        </div>
+
+        <section class="card">
+          <h2 class="card-label">为什么像</h2>
+          <ol class="num-list"><li>你的人生哲学里先整点不一样的权重很高。</li>
+        <li>你不怕把场面弄乱，因为你觉得乱中有序也是一种序。</li>
+        <li>你不是无序，你是高维度的序。</li>
+          </ol>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">角色总结</h2>
+          <p class="card-text">你脑洞大、自由奔放、跳脱搞怪。别人还在犹豫时，你已经想出了三个完全不按套路出牌的方案。</p>
+        </section>
+      </article>
+
+      <a class="btn btn-primary btn-block" href="/">测测你更像哪个角色</a>
+
+      <nav class="pager" aria-label="角色导航">
+        <a class="prev" href="/characters/HACH/">← 小八</a>
+        <a href="/characters/">角色列表</a>
+        <a class="next" href="/characters/MOMO/">飞鼠 →</a>
+      </nav>
+
+      <nav class="crumbs" aria-label="breadcrumb">
+        <a href="/">CHTI</a><span>›</span><a href="/characters/">角色列表</a><span>›</span><span>兔兔</span>
+      </nav>
+    </main>
   </div>
 </body>
 </html>

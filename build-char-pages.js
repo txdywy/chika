@@ -63,6 +63,46 @@ function analytics(providers) {
   return '<script defer src="/analytics.js" data-providers="' + providers + '"></script>';
 }
 
+const BACK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
+
+function topbar(right) {
+  return `<nav class="topbar" aria-label="主导航">
+      <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>CHTI</a>
+      ${right}
+    </nav>`;
+}
+
+function artHtml(c, size, eager = false) {
+  return `<span class="art" style="--size:${size}px;--tint:${safeColor(c.color, '#FFD0A0')}"><img src="/${imgPath(c.code)}" alt="${eager ? esc(c.name) : ''}" width="${size}" height="${size}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></span>`;
+}
+
+const AXIS_LABELS = { ei: [['E', '外向'], ['I', '内向']], sn: [['N', '直觉'], ['S', '实感']], tf: [['T', '思考'], ['F', '情感']], jp: [['J', '判断'], ['P', '知觉']] };
+
+function axesHtml(c, title) {
+  const p = c.profile;
+  const axes = ['ei', 'sn', 'tf', 'jp'];
+  if (!p || axes.some(axis => !Number.isFinite(p[axis]))) return '';
+  const rows = axes.map(axis => {
+    const v = Math.max(-1, Math.min(1, p[axis]));
+    const [[pl, pn], [nl, nn]] = AXIS_LABELS[axis];
+    const pct = Math.round(50 + Math.abs(v) * 50);
+    const leftOn = v >= 0.02, rightOn = v <= -0.02;
+    return `
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="${leftOn ? 'on' : ''}">${pl} ${pn}${leftOn ? ` <span class="axis-pct">${pct}%</span>` : ''}</span>
+              <span class="${rightOn ? 'on' : ''}">${rightOn ? `<span class="axis-pct">${pct}%</span> ` : ''}${nn} ${nl}</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill${v > 0 ? ' left' : ''}" style="--v:${Math.abs(v).toFixed(3)}"></span></div>
+          </div>`;
+  }).join('');
+  return `<section class="card">
+          <h2 class="card-label">${esc(title)}</h2>
+          <div class="axes">${rows}
+          </div>
+        </section>`;
+}
+
 function charPage(c, idx) {
   const d = c.detail || {};
   const img = imgPath(c.code);
@@ -103,7 +143,7 @@ function charPage(c, idx) {
   function matchLink(name) {
     const code = nameToCode[name];
     return code
-      ? `<a href="/characters/${code}/" style="color:var(--accent-dark);text-decoration:underline;text-underline-offset:2px">${esc(name)}</a>`
+      ? `<a href="/characters/${code}/">${esc(name)} →</a>`
       : esc(name);
   }
 
@@ -126,6 +166,9 @@ function charPage(c, idx) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF6F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16120F" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <title>${esc(c.name)} MBTI 是什么 | ${esc(c.name)}性格分析 | ${esc(typeCode)} ${esc(c.mbti)} | CHTI</title>
   <meta name="description" content="${esc(description)}">
   <meta property="og:title" content="${esc(c.name)} MBTI 是什么 | ${esc(c.name)}性格分析">
@@ -163,130 +206,102 @@ function charPage(c, idx) {
   ${analytics('google,baidu')}
 </head>
 <body>
-  <div class="app-shell">
-    <nav class="topbar">
-      <a class="brand" href="/" style="text-decoration:none">CHTI</a>
-      <a class="ghost-btn" href="/characters/">角色</a>
-    </nav>
-    <section class="screen active" style="display:grid">
-      <div class="detail-shell">
-        <a class="detail-back" href="/">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-          返回首页
-        </a>
-
-        <div class="detail-hero" style="background:linear-gradient(145deg, ${safeColor(c.color, '#FFD0A0')}, #FFF2DB)">
-          <div class="detail-hero-img">
-            <img src="/${img}" alt="${esc(c.name)}" loading="eager"
-              style="width:100%;height:100%;object-fit:contain">
-          </div>
-          <div class="detail-hero-content">
-            <div class="detail-hero-badges">
-              <span class="detail-hero-badge">${esc(typeCode)}</span>
-              <span class="detail-hero-badge">${esc(c.mbti)}</span>
-              <span class="detail-hero-badge">${esc(c.sbtI)} · ${esc(c.sbtIFull)}</span>
-            </div>
-            <h1 class="detail-hero-name">${esc(c.name)}</h1>
-            <p class="detail-hero-title">${esc(c.title)}</p>
-            <p class="detail-hero-oneliner">"${esc(c.oneLiner)}"</p>
-          </div>
-        </div>
-
-        <article>
-          <div class="info-card detail-sbti-card">
-            <h3 class="info-title">${esc(c.sbtI)} · ${esc(c.sbtIFull)}</h3>
-            <p class="info-body">${esc(c.sbtIReason || '')}</p>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">性格</h3>
-            <p class="info-body">${esc(d.personality || '')}</p>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">名场面</h3>
-            <ol class="evidence-list">${achievements || '<li>暂无</li>'}
-            </ol>
-          </div>
-
-          <div class="info-card detail-funny">
-            <h3 class="info-title">搞笑分析</h3>
-            <p class="info-body">${esc(d.funnyAnalysis || '')}</p>
-          </div>
-
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">喜欢</h3>
-              <p class="info-body">${esc(d.likes || '')}</p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">讨厌</h3>
-              <p class="info-body">${esc(d.dislikes || '')}</p>
-            </div>
-          </div>
-
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">压力反应</h3>
-              <p class="info-body">${esc(d.stressBehavior || '')}</p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">电量</h3>
-              <p class="info-body">${esc(d.energyLevel || '')}</p>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">口头禅</h3>
-            <p class="info-body detail-signature">${esc(d.signature || '')}</p>
-          </div>
-
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">最搭</h3>
-              <p class="info-body">${matchLink(c.bestMatch || '')}</p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">最怕遇到</h3>
-              <p class="info-body">${matchLink(c.worstMatch || '')}</p>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">为什么像</h3>
-            <ol class="evidence-list">${evidence || '<li>暂无</li>'}
-            </ol>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">角色总结</h3>
-            <p class="info-body">${esc(c.summary || '')}</p>
-          </div>
-        </article>
-
-        <div style="margin-top:20px;text-align:center">
-          <a class="btn-primary" href="/" style="width:100%;max-width:400px">
-            开始测试，看看你像哪个角色
-          </a>
-        </div>
-
-        <nav aria-label="角色导航" style="display:flex;justify-content:space-between;margin-top:16px;padding:12px 0;font-size:14px">
-          ${idx > 0
-            ? `<a href="/characters/${characters[idx - 1].code}/" style="color:var(--accent-dark);text-decoration:none">&larr; ${esc(characters[idx - 1].name)}</a>`
-            : '<span style="color:var(--muted)"></span>'}
-          <a href="/characters/" style="color:var(--muted);text-decoration:none">角色列表</a>
-          ${idx < characters.length - 1
-            ? `<a href="/characters/${characters[idx + 1].code}/" style="color:var(--accent-dark);text-decoration:none">${esc(characters[idx + 1].name)} &rarr;</a>`
-            : '<span style="color:var(--muted)"></span>'}
-        </nav>
+  <div class="shell">
+    ${topbar('<a class="nav-link" href="/characters/">角色图鉴</a>')}
+    <main class="screen active">
+      <div class="quiz-row">
+        <a class="icon-btn" href="/characters/">${BACK_ICON}全部角色</a>
       </div>
-    </section>
 
-    <nav aria-label="breadcrumb" style="font-size:13px;color:var(--muted);text-align:center;padding:16px 0 0">
-      <a href="/">CHTI</a> ›
-      <a href="/characters/">角色列表</a> ›
-      <span>${esc(c.name)}</span>
-    </nav>
+      <div class="r-hero" style="--tint:${safeColor(c.color, '#FFD0A0')}">
+        <div class="r-hero-top">
+          ${artHtml(c, 112, true)}
+          <div class="r-hero-text">
+            <p class="result-eyebrow">${esc(c.sbtI)} · ${esc(c.sbtIFull)}</p>
+            <h1 class="result-name">${esc(c.name)}</h1>
+            <p class="result-title">${esc(c.title)}</p>
+          </div>
+        </div>
+        <p class="result-oneliner">${esc(c.oneLiner)}</p>
+        <div class="chip-row">
+          <span class="chip">${esc(typeCode)}</span>
+          <span class="chip">${esc(c.mbti)}</span>
+          ${c.groupRole ? `<span class="chip">${esc(c.groupRole)}</span>` : ''}
+        </div>
+      </div>
+
+      <article class="detail-list">
+        ${axesHtml(c, c.name + ' 的四维画像')}
+
+        <section class="card">
+          <h2 class="card-label">${esc(c.sbtI)} 是什么</h2>
+          <p class="card-text">${esc(c.sbtIReason || '')}</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">性格</h2>
+          <p class="card-text">${esc(d.personality || '')}</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">名场面</h2>
+          <ol class="num-list">${achievements || '<li>暂无</li>'}
+          </ol>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">搞笑分析</h2>
+          <p class="card-text">${esc(d.funnyAnalysis || '')}</p>
+        </section>
+
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">喜欢</h2><p class="card-text">${esc(d.likes || '')}</p></section>
+          <section class="card"><h2 class="card-label">讨厌</h2><p class="card-text">${esc(d.dislikes || '')}</p></section>
+        </div>
+
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">压力反应</h2><p class="card-text">${esc(d.stressBehavior || '')}</p></section>
+          <section class="card"><h2 class="card-label">电量</h2><p class="card-text">${esc(d.energyLevel || '')}</p></section>
+        </div>
+
+        <section class="card">
+          <h2 class="card-label">口头禅</h2>
+          <p class="quote">${esc(d.signature || '')}</p>
+        </section>
+
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">最搭</h2><span class="match-name">${matchLink(c.bestMatch || '')}</span><p class="match-reason">${esc(c.bestMatchReason || '')}</p></section>
+          <section class="card"><h2 class="card-label">最怕遇到</h2><span class="match-name">${matchLink(c.worstMatch || '')}</span><p class="match-reason">${esc(c.worstMatchReason || '')}</p></section>
+        </div>
+
+        <section class="card">
+          <h2 class="card-label">为什么像</h2>
+          <ol class="num-list">${evidence || '<li>暂无</li>'}
+          </ol>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">角色总结</h2>
+          <p class="card-text">${esc(c.summary || '')}</p>
+        </section>
+      </article>
+
+      <a class="btn btn-primary btn-block" href="/">测测你更像哪个角色</a>
+
+      <nav class="pager" aria-label="角色导航">
+        ${idx > 0
+          ? `<a class="prev" href="/characters/${characters[idx - 1].code}/">← ${esc(characters[idx - 1].name)}</a>`
+          : '<span></span>'}
+        <a href="/characters/">角色列表</a>
+        ${idx < characters.length - 1
+          ? `<a class="next" href="/characters/${characters[idx + 1].code}/">${esc(characters[idx + 1].name)} →</a>`
+          : '<span></span>'}
+      </nav>
+
+      <nav class="crumbs" aria-label="breadcrumb">
+        <a href="/">CHTI</a><span>›</span><a href="/characters/">角色列表</a><span>›</span><span>${esc(c.name)}</span>
+      </nav>
+    </main>
   </div>
 </body>
 </html>`;
@@ -302,6 +317,9 @@ function sharePage(c) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF6F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16120F" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <title>我测出来是 ${esc(c.name)} | CHTI</title>
   <meta name="description" content="${esc(description)}">
   <meta property="og:title" content="我测出来是 ${esc(c.name)} | CHTI">
@@ -332,43 +350,37 @@ function sharePage(c) {
   ${analytics('google,baidu')}
 </head>
 <body>
-  <div class="app-shell">
-    <nav class="topbar">
-      <a class="brand" href="/" style="text-decoration:none">CHTI</a>
-      <a class="ghost-btn" href="/characters/">角色</a>
-    </nav>
-    <section class="screen active" style="display:grid">
-      <div class="detail-shell" style="max-width:720px">
-        <div class="detail-hero" style="background:linear-gradient(145deg, ${safeColor(c.color, '#FFD0A0')}, #FFF2DB)">
-          <div class="detail-hero-img">
-            <img src="/${imgPath(c.code)}" alt="${esc(c.name)}" loading="eager" style="width:100%;height:100%;object-fit:contain">
-          </div>
-          <div class="detail-hero-content">
-            <div class="detail-hero-badges">
-              <span class="detail-hero-badge">${esc(c.typeCode || c.sbtI)}</span>
-              <span class="detail-hero-badge">${esc(c.mbti)}</span>
-            </div>
-            <h1 class="detail-hero-name">我测出来是 ${esc(c.name)}</h1>
-            <p class="detail-hero-title">${esc(c.title)}</p>
-            <p class="detail-hero-oneliner">"${esc(c.oneLiner)}"</p>
+  <div class="shell">
+    ${topbar('<a class="nav-link" href="/characters/">角色图鉴</a>')}
+    <main class="screen active">
+      <div class="r-hero" style="--tint:${safeColor(c.color, '#FFD0A0')}">
+        <div class="r-hero-top">
+          ${artHtml(c, 112, true)}
+          <div class="r-hero-text">
+            <p class="result-eyebrow">好友的测试结果</p>
+            <h1 class="result-name">我测出来是 ${esc(c.name)}</h1>
+            <p class="result-title">${esc(c.title)}</p>
           </div>
         </div>
-
-        <div class="info-card" style="margin-top:16px">
-          <h3 class="info-title">结果总结</h3>
-          <p class="info-body">${esc(c.summary || '')}</p>
-        </div>
-
-        <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-          <a class="btn-primary" href="/?quiz=new" style="flex:1 1 220px">
-            我也测测
-          </a>
-          <a class="btn-secondary" href="/characters/${c.code}/" style="flex:1 1 220px">
-            查看角色详情
-          </a>
+        <p class="result-oneliner">${esc(c.oneLiner)}</p>
+        <div class="chip-row">
+          <span class="chip">${esc(c.typeCode || c.sbtI)}</span>
+          <span class="chip">${esc(c.mbti)}</span>
         </div>
       </div>
-    </section>
+
+      <section class="card">
+        <h2 class="card-label">结果总结</h2>
+        <p class="card-text">${esc(c.summary || '')}</p>
+      </section>
+
+      ${axesHtml(c, c.name + ' 的四维画像')}
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/?quiz=new">我也测测</a>
+        <a class="btn btn-soft" href="/characters/${c.code}/">查看角色详情</a>
+      </div>
+    </main>
   </div>
 </body>
 </html>`;
@@ -376,20 +388,20 @@ function sharePage(c) {
 
 function indexPage() {
   const gridItems = characters.map(c => `
-    <a class="roster-item" href="/characters/${c.code}/" style="text-decoration:none;color:inherit">
-      <div class="roster-avatar">
-        <img src="/${imgPath(c.code)}" alt="${esc(c.name)}" loading="lazy"
-          style="width:100%;height:100%;object-fit:contain">
-      </div>
-      <span class="roster-name">${esc(c.name)}</span>
-      <span style="font-size:10px;color:var(--muted)">${esc(c.mbti)}</span>
-    </a>`).join('\n');
+        <a class="roster-item" href="/characters/${c.code}/">
+          ${artHtml(c, 56)}
+          <span class="roster-name">${esc(c.name)}</span>
+          <span class="roster-mbti">${esc(c.mbti)}</span>
+        </a>`).join('');
 
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF6F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16120F" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <title>Chiikawa 角色大全 | 22个角色分析与MBTI | CHTI</title>
   <meta name="description" content="CHTI 收录 22 个 Chiikawa（吉伊卡哇）角色：${esc(characters.map(c => c.name).join('、'))}。查看每个角色的性格分析、MBTI、名场面和搭配建议。">
   <meta property="og:title" content="Chiikawa 角色大全 | 22个角色分析">
@@ -423,34 +435,25 @@ function indexPage() {
   })}</script>
 </head>
 <body>
-  <div class="app-shell">
-    <nav class="topbar">
-      <a class="brand" href="/" style="text-decoration:none">CHTI</a>
-      <a class="ghost-btn" href="/">首页</a>
-    </nav>
-    <div class="hero" style="margin-bottom:16px">
-      <h1 class="section-title" style="font-size:22px">Chiikawa 角色大全</h1>
-      <p class="hero-desc">收录 ${characters.length} 个 Chiikawa（吉伊卡哇）角色，点击角色查看完整的性格分析、MBTI 类型、名场面和搭配建议。</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-        <a class="btn-primary" href="/" style="min-height:48px;width:auto;font-size:15px">
-          开始性格测试
-        </a>
-      </div>
-    </div>
+  <div class="shell">
+    ${topbar('<a class="nav-link" href="/">开始测试</a>')}
+    <main class="screen active">
+      <header class="hero" style="padding-top:16px">
+        <h1>Chiikawa 角色图鉴</h1>
+        <p class="hero-desc">收录 ${characters.length} 个 Chiikawa（吉伊卡哇）角色，点开看完整的性格分析、MBTI、名场面和搭配建议。</p>
+      </header>
 
-    <div class="roster" style="margin-bottom:16px">
-      <h2 class="section-title">全部角色 (${characters.length})</h2>
-      <div class="roster-grid" style="grid-template-columns:repeat(4,1fr);gap:10px">
+      <div class="roster-grid">
         ${gridItems}
       </div>
-    </div>
 
-    <div class="info-card">
-      <h3 class="info-title">Chiikawa 角色简介</h3>
-      <p class="info-body" style="font-size:14px;line-height:1.7;color:var(--muted)">
-        Chiikawa（ちいかわ，吉伊卡哇）是日本漫画家ナガノ创作的漫画作品及其衍生动画的角色系列。CHTI 收录了包括主角团吉伊卡哇、小八、兔兔、飞鼠等在内的 ${characters.length} 个主要角色，每个角色都有独特的性格特征和 MBTI 类型。通过 CHTI 的 28 道题测试，你可以看到自己在 MBTI 四维偏好和角色风格上最接近哪个角色。
-      </p>
-    </div>
+      <a class="btn btn-primary btn-block" href="/" style="margin-top:8px">测测你更像哪个角色</a>
+
+      <section class="card" style="margin-top:8px">
+        <h2 class="card-label">Chiikawa 角色简介</h2>
+        <p class="card-text">Chiikawa（ちいかわ，吉伊卡哇）是日本漫画家ナガノ创作的漫画作品及其衍生动画的角色系列。CHTI 收录了包括主角团吉伊卡哇、小八、兔兔、飞鼠等在内的 ${characters.length} 个主要角色，每个角色都有独特的性格特征和 MBTI 类型。做一遍 CHTI 测试，就能看到自己在 MBTI 四维偏好和角色风格上最接近哪个角色。</p>
+      </section>
+    </main>
   </div>
 </body>
 </html>`;

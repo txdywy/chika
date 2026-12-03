@@ -5,6 +5,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com https://hm.baidu.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com https://hm.baidu.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://hm.baidu.com; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF6F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16120F" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <title>大强 MBTI 是什么 | 大强性格分析 | GIGA INTJ | CHTI</title>
   <meta name="description" content="大强（INTJ / GIGA）：体型巨大实力强劲且有策略有想法的巨脑强者。查看完整性格分析、名场面和角色搭配。">
   <meta property="og:title" content="大强 MBTI 是什么 | 大强性格分析">
@@ -30,131 +33,138 @@
   <script defer src="/analytics.js" data-providers="google,baidu"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <nav class="topbar">
-      <a class="brand" href="/" style="text-decoration:none">CHTI</a>
-      <a class="ghost-btn" href="/characters/">角色</a>
+  <div class="shell">
+    <nav class="topbar" aria-label="主导航">
+      <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>CHTI</a>
+      <a class="nav-link" href="/characters/">角色图鉴</a>
     </nav>
-    <section class="screen active" style="display:grid">
-      <div class="detail-shell">
-        <a class="detail-back" href="/">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-          返回首页
-        </a>
+    <main class="screen active">
+      <div class="quiz-row">
+        <a class="icon-btn" href="/characters/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>全部角色</a>
+      </div>
 
-        <div class="detail-hero" style="background:linear-gradient(145deg, #A8B5C4, #FFF2DB)">
-          <div class="detail-hero-img">
-            <img src="/images/03-Chimera/%E5%A4%A7%E5%BC%BA_deka.webp" alt="大强" loading="eager"
-              style="width:100%;height:100%;object-fit:contain">
-          </div>
-          <div class="detail-hero-content">
-            <div class="detail-hero-badges">
-              <span class="detail-hero-badge">GIGA</span>
-              <span class="detail-hero-badge">INTJ</span>
-              <span class="detail-hero-badge">GIGA · Giga-Chad-Brain · 巨脑强者型</span>
-            </div>
-            <h1 class="detail-hero-name">大强</h1>
-            <p class="detail-hero-title">冷静策略的规划者</p>
-            <p class="detail-hero-oneliner">"看着很能打，心里其实早有规划。"</p>
+      <div class="r-hero" style="--tint:#A8B5C4">
+        <div class="r-hero-top">
+          <span class="art" style="--size:112px;--tint:#A8B5C4"><img src="/images/03-Chimera/%E5%A4%A7%E5%BC%BA_deka.webp" alt="大强" width="112" height="112" fetchpriority="high" decoding="async"></span>
+          <div class="r-hero-text">
+            <p class="result-eyebrow">GIGA · Giga-Chad-Brain · 巨脑强者型</p>
+            <h1 class="result-name">大强</h1>
+            <p class="result-title">冷静策略的规划者</p>
           </div>
         </div>
+        <p class="result-oneliner">看着很能打，心里其实早有规划。</p>
+        <div class="chip-row">
+          <span class="chip">GIGA</span>
+          <span class="chip">INTJ</span>
+          <span class="chip">策略与规划担当</span>
+        </div>
+      </div>
 
-        <article>
-          <div class="info-card detail-sbti-card">
-            <h3 class="info-title">GIGA · Giga-Chad-Brain · 巨脑强者型</h3>
-            <p class="info-body">GIGA = Giga-Chad-Brain 巨脑强者型。INTJ巨大化版本——体型大到没法藏幕后的幕后策划者。GIGA = Gargantuan-Intelligence-Generating-Analysis。名字Dekatsuyo字面意思就是「又大又强」。</p>
+      <article class="detail-list">
+        <section class="card">
+          <h2 class="card-label">大强 的四维画像</h2>
+          <div class="axes">
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="">E 外向</span>
+              <span class="on"><span class="axis-pct">77%</span> 内向 I</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill" style="--v:0.540"></span></div>
           </div>
-
-          <div class="info-card">
-            <h3 class="info-title">性格</h3>
-            <p class="info-body">体型巨大、实力强劲、但内心并非单纯的暴力角色。有策略、有想法，是 Chiikawa 世界里「大个子但大智慧」的代表。</p>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">N 直觉 <span class="axis-pct">81%</span></span>
+              <span class="">实感 S</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.620"></span></div>
           </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">T 思考 <span class="axis-pct">96%</span></span>
+              <span class="">情感 F</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.920"></span></div>
+          </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">J 判断 <span class="axis-pct">91%</span></span>
+              <span class="">知觉 P</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.820"></span></div>
+          </div>
+          </div>
+        </section>
 
-          <div class="info-card">
-            <h3 class="info-title">名场面</h3>
-            <ol class="evidence-list"><li>体型和实力在 Chiikawa 宇宙里都是顶级存在</li>
+        <section class="card">
+          <h2 class="card-label">GIGA 是什么</h2>
+          <p class="card-text">GIGA = Giga-Chad-Brain 巨脑强者型。INTJ巨大化版本——体型大到没法藏幕后的幕后策划者。GIGA = Gargantuan-Intelligence-Generating-Analysis。名字Dekatsuyo字面意思就是「又大又强」。</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">性格</h2>
+          <p class="card-text">体型巨大、实力强劲、但内心并非单纯的暴力角色。有策略、有想法，是 Chiikawa 世界里「大个子但大智慧」的代表。</p>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">名场面</h2>
+          <ol class="num-list"><li>体型和实力在 Chiikawa 宇宙里都是顶级存在</li>
         <li>虽然看起来是纯暴力角色但意外地有策略思维</li>
         <li>和海獭的互动展现了力量与活力的有趣碰撞</li>
         <li>经常被误解为纯反派但实际有更多层次</li>
-            </ol>
-          </div>
+          </ol>
+        </section>
 
-          <div class="info-card detail-funny">
-            <h3 class="info-title">搞笑分析</h3>
-            <p class="info-body">INTJ 的巨大化版本。如果 INTJ 是「幕后策划者」，那大强就是「体型大到没法藏幕后的幕后策划者」。GIGA = Gargantuan-Intelligence-Generating-Analysis。他的名字 Dekatsuyo 字面意思就是「又大有强」。</p>
-          </div>
+        <section class="card">
+          <h2 class="card-label">搞笑分析</h2>
+          <p class="card-text">INTJ 的巨大化版本。如果 INTJ 是「幕后策划者」，那大强就是「体型大到没法藏幕后的幕后策划者」。GIGA = Gargantuan-Intelligence-Generating-Analysis。他的名字 Dekatsuyo 字面意思就是「又大有强」。</p>
+        </section>
 
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">喜欢</h3>
-              <p class="info-body">策略规划、证明自己不只是大块头、和海獭过招</p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">讨厌</h3>
-              <p class="info-body">被当成纯反派、飞鼠把他当道具、别人只注意到他的体型</p>
-            </div>
-          </div>
-
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">压力反应</h3>
-              <p class="info-body">更冷静了。越大的压力越需要更大的计算量来处理。</p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">电量</h3>
-              <p class="info-body">坦克模式。启动慢但一旦动起来就停不下来。</p>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">口头禅</h3>
-            <p class="info-body detail-signature">……（巨大的沉默，但你能感觉到他在算下一步）</p>
-          </div>
-
-          <div class="info-dual">
-            <div class="info-card">
-              <h3 class="info-title">最搭</h3>
-              <p class="info-body"><a href="/characters/RAKK/" style="color:var(--accent-dark);text-decoration:underline;text-underline-offset:2px">海獭</a></p>
-            </div>
-            <div class="info-card">
-              <h3 class="info-title">最怕遇到</h3>
-              <p class="info-body"><a href="/characters/MOMO/" style="color:var(--accent-dark);text-decoration:underline;text-underline-offset:2px">飞鼠</a></p>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">为什么像</h3>
-            <ol class="evidence-list"><li>你经常显得比实际更有策略。</li>
-        <li>你不是情绪路线，你是计算路线。</li>
-        <li>你身上有一种冷静又强大的反差。</li>
-            </ol>
-          </div>
-
-          <div class="info-card">
-            <h3 class="info-title">角色总结</h3>
-            <p class="info-body">你冷静策略、规划能力强、理性压制情绪。你给人的第一感受是体量和强度，但细看会发现你每一步都是算好的。</p>
-          </div>
-        </article>
-
-        <div style="margin-top:20px;text-align:center">
-          <a class="btn-primary" href="/" style="width:100%;max-width:400px">
-            开始测试，看看你像哪个角色
-          </a>
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">喜欢</h2><p class="card-text">策略规划、证明自己不只是大块头、和海獭过招</p></section>
+          <section class="card"><h2 class="card-label">讨厌</h2><p class="card-text">被当成纯反派、飞鼠把他当道具、别人只注意到他的体型</p></section>
         </div>
 
-        <nav aria-label="角色导航" style="display:flex;justify-content:space-between;margin-top:16px;padding:12px 0;font-size:14px">
-          <a href="/characters/ANOK/" style="color:var(--accent-dark);text-decoration:none">&larr; 那个孩子</a>
-          <a href="/characters/" style="color:var(--muted);text-decoration:none">角色列表</a>
-          <a href="/characters/ODEE/" style="color:var(--accent-dark);text-decoration:none">欧德 &rarr;</a>
-        </nav>
-      </div>
-    </section>
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">压力反应</h2><p class="card-text">更冷静了。越大的压力越需要更大的计算量来处理。</p></section>
+          <section class="card"><h2 class="card-label">电量</h2><p class="card-text">坦克模式。启动慢但一旦动起来就停不下来。</p></section>
+        </div>
 
-    <nav aria-label="breadcrumb" style="font-size:13px;color:var(--muted);text-align:center;padding:16px 0 0">
-      <a href="/">CHTI</a> ›
-      <a href="/characters/">角色列表</a> ›
-      <span>大强</span>
-    </nav>
+        <section class="card">
+          <h2 class="card-label">口头禅</h2>
+          <p class="quote">……（巨大的沉默，但你能感觉到他在算下一步）</p>
+        </section>
+
+        <div class="grid-2">
+          <section class="card"><h2 class="card-label">最搭</h2><span class="match-name"><a href="/characters/RAKK/">海獭 →</a></span><p class="match-reason">INTJ的策略大脑遇上ENFP的核动力能量——大强在算，海獭在嗨，一个负责想一个负责带，意外的完美战术组合。</p></section>
+          <section class="card"><h2 class="card-label">最怕遇到</h2><span class="match-name"><a href="/characters/MOMO/">飞鼠 →</a></span><p class="match-reason">飞鼠的抢镜本能和大强的&#x27;别注意到我体型&#x27;痛点精准碰撞。INTJ最怕被当成道具，飞鼠最爱的就是把人当道具。</p></section>
+        </div>
+
+        <section class="card">
+          <h2 class="card-label">为什么像</h2>
+          <ol class="num-list"><li>你经常显得比实际更有策略。</li>
+        <li>你不是情绪路线，你是计算路线。</li>
+        <li>你身上有一种冷静又强大的反差。</li>
+          </ol>
+        </section>
+
+        <section class="card">
+          <h2 class="card-label">角色总结</h2>
+          <p class="card-text">你冷静策略、规划能力强、理性压制情绪。你给人的第一感受是体量和强度，但细看会发现你每一步都是算好的。</p>
+        </section>
+      </article>
+
+      <a class="btn btn-primary btn-block" href="/">测测你更像哪个角色</a>
+
+      <nav class="pager" aria-label="角色导航">
+        <a class="prev" href="/characters/ANOK/">← 那个孩子</a>
+        <a href="/characters/">角色列表</a>
+        <a class="next" href="/characters/ODEE/">欧德 →</a>
+      </nav>
+
+      <nav class="crumbs" aria-label="breadcrumb">
+        <a href="/">CHTI</a><span>›</span><a href="/characters/">角色列表</a><span>›</span><span>大强</span>
+      </nav>
+    </main>
   </div>
 </body>
 </html>

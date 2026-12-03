@@ -5,6 +5,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com https://hm.baidu.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com https://hm.baidu.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://hm.baidu.com; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF6F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16120F" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <title>我测出来是 兔兔 | CHTI</title>
   <meta name="description" content="我测出来最像 兔兔。计划可以没有，但脑洞必须先有。 来测测你像哪个 Chiikawa 角色。">
   <meta property="og:title" content="我测出来是 兔兔 | CHTI">
@@ -28,43 +31,72 @@
   <script defer src="/analytics.js" data-providers="google,baidu"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <nav class="topbar">
-      <a class="brand" href="/" style="text-decoration:none">CHTI</a>
-      <a class="ghost-btn" href="/characters/">角色</a>
+  <div class="shell">
+    <nav class="topbar" aria-label="主导航">
+      <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>CHTI</a>
+      <a class="nav-link" href="/characters/">角色图鉴</a>
     </nav>
-    <section class="screen active" style="display:grid">
-      <div class="detail-shell" style="max-width:720px">
-        <div class="detail-hero" style="background:linear-gradient(145deg, #F5C0D8, #FFF2DB)">
-          <div class="detail-hero-img">
-            <img src="/images/01-Chiikawas/%E5%85%94%E5%85%94_usagi.png" alt="兔兔" loading="eager" style="width:100%;height:100%;object-fit:contain">
-          </div>
-          <div class="detail-hero-content">
-            <div class="detail-hero-badges">
-              <span class="detail-hero-badge">WILD</span>
-              <span class="detail-hero-badge">ENTP</span>
-            </div>
-            <h1 class="detail-hero-name">我测出来是 兔兔</h1>
-            <p class="detail-hero-title">脑洞大开搞怪王</p>
-            <p class="detail-hero-oneliner">"计划可以没有，但脑洞必须先有。"</p>
+    <main class="screen active">
+      <div class="r-hero" style="--tint:#F5C0D8">
+        <div class="r-hero-top">
+          <span class="art" style="--size:112px;--tint:#F5C0D8"><img src="/images/01-Chiikawas/%E5%85%94%E5%85%94_usagi.png" alt="兔兔" width="112" height="112" fetchpriority="high" decoding="async"></span>
+          <div class="r-hero-text">
+            <p class="result-eyebrow">好友的测试结果</p>
+            <h1 class="result-name">我测出来是 兔兔</h1>
+            <p class="result-title">脑洞大开搞怪王</p>
           </div>
         </div>
-
-        <div class="info-card" style="margin-top:16px">
-          <h3 class="info-title">结果总结</h3>
-          <p class="info-body">你脑洞大、自由奔放、跳脱搞怪。别人还在犹豫时，你已经想出了三个完全不按套路出牌的方案。</p>
-        </div>
-
-        <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-          <a class="btn-primary" href="/?quiz=new" style="flex:1 1 220px">
-            我也测测
-          </a>
-          <a class="btn-secondary" href="/characters/USAG/" style="flex:1 1 220px">
-            查看角色详情
-          </a>
+        <p class="result-oneliner">计划可以没有，但脑洞必须先有。</p>
+        <div class="chip-row">
+          <span class="chip">WILD</span>
+          <span class="chip">ENTP</span>
         </div>
       </div>
-    </section>
+
+      <section class="card">
+        <h2 class="card-label">结果总结</h2>
+        <p class="card-text">你脑洞大、自由奔放、跳脱搞怪。别人还在犹豫时，你已经想出了三个完全不按套路出牌的方案。</p>
+      </section>
+
+      <section class="card">
+          <h2 class="card-label">兔兔 的四维画像</h2>
+          <div class="axes">
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">E 外向 <span class="axis-pct">96%</span></span>
+              <span class="">内向 I</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.920"></span></div>
+          </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">N 直觉 <span class="axis-pct">98%</span></span>
+              <span class="">实感 S</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.960"></span></div>
+          </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="on">T 思考 <span class="axis-pct">61%</span></span>
+              <span class="">情感 F</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill left" style="--v:0.220"></span></div>
+          </div>
+          <div class="axis">
+            <div class="axis-labels">
+              <span class="">J 判断</span>
+              <span class="on"><span class="axis-pct">98%</span> 知觉 P</span>
+            </div>
+            <div class="axis-track"><span class="axis-fill" style="--v:0.960"></span></div>
+          </div>
+          </div>
+        </section>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/?quiz=new">我也测测</a>
+        <a class="btn btn-soft" href="/characters/USAG/">查看角色详情</a>
+      </div>
+    </main>
   </div>
 </body>
 </html>
