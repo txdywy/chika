@@ -37,6 +37,39 @@
     return islandChapters[Math.floor(position * islandChapters.length / length)];
   }
 
+  // One illustrated line per question ID, independent from the random sticker deck.
+  // This is decorative dialogue, not part of the question bank or the saved score.
+  const postcards = Object.freeze([
+    [1, "吉伊", "这张请柬上，画了好大一只贝壳。"],
+    [2, "小八", "枕头晒过太阳了，还有一点暖。"],
+    [3, "兔兔", "呀哈！这只海螺能收到消息吗？"],
+    [4, "古本", "地图好大，摊开能坐下四个人。"],
+    [5, "吉伊", "远远那片叶子，好像也在招手。"],
+    [6, "栗子馒头", "清单还是空白的。先放颗石头压住。"],
+    [7, "飞鼠", "等等，我把海螺换到这边耳朵。"],
+    [8, "狮萨", "小篮子提好了。咦，门口有铃铛！"],
+    [9, "小八", "铅笔削好了，拿倒也没关系吧？"],
+    [10, "兔兔", "乌拉……车窗上的云，开得比我们快。"],
+    [11, "古本", "杯子放这儿。你慢慢说，我听着。"],
+    [12, "海獭", "先把桨收起来，听听两边的浪。"],
+    [13, "飞鼠", "这枚贝壳是我画的！你看这个颜色。"],
+    [14, "栗子馒头", "牛奶还没喝完呢，让我想一想。"],
+    [15, "兔兔", "呀哈？两个贝壳都在发光！"],
+    [16, "狮萨", "这粒沙卡住了，后面的还在排队。"],
+    [17, "小八", "刚好带了雨衣。你听，雨点在敲帽子。"],
+    [18, "吉伊", "蓝盒子打开了。原来贝壳都在里面。"],
+    [19, "古本", "行李箱里留了个空格，装路上捡到的。"],
+    [20, "海獭", "风有点急，等指针停稳再看。"],
+    [21, "狮萨", "第一颗饭团捏好了，好像有点太大。"],
+    [22, "海獭", "脚印比小旗还大。大家看见了吗？"],
+    [23, "飞鼠", "等一下！相机里的上一张是什么？"],
+    [24, "吉伊", "灯关了，枕头边还留了一颗星。"],
+  ].map(([id, speaker, line]) => Object.freeze({
+    id, speaker, line, image: `images/quiz-dialogue-v1/q${String(id).padStart(2, "0")}.webp`,
+  })));
+  const postcardById = new Map(postcards.map(card => [card.id, card]));
+  const getQuestionPostcard = id => postcardById.get(id);
+
   const MAX_STICKERS = 96;
   const ART_PLAN_VERSION = 1;
   const stickerPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -126,5 +159,5 @@
     return {version: ART_PLAN_VERSION, ids: value.ids.slice()};
   }
 
-  return {createArtSequence, getQuestionScene, getIslandChapter, stickerPath, normalizeStickerManifest, createStickerPlan, restoreStickerPlan, MAX_STICKERS};
+  return {postcards, getQuestionPostcard, createArtSequence, getQuestionScene, getIslandChapter, stickerPath, normalizeStickerManifest, createStickerPlan, restoreStickerPlan, MAX_STICKERS};
 });

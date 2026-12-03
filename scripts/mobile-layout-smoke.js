@@ -94,6 +94,17 @@ async function run(browser, engine, width, height, scale) {
     }
     for(let n=1;n<=24;n++){
       await page.waitForFunction(i=>document.querySelector('#questionIndex').textContent==='Q'+String(i).padStart(2,'0'), n);
+      if (!baseline) {
+        await page.waitForFunction(() => document.querySelector('#islandQuizProp img.is-ready')?.naturalWidth === 184);
+        const layout = await page.locator('.quiz-companion').evaluate(el => {
+          const bubble = el.querySelector('.progress-tip').getBoundingClientRect();
+          const sticker = el.querySelector('.island-quiz-slot').getBoundingClientRect();
+          const title = document.querySelector('.q-card').getBoundingClientRect();
+          return bubble.width > 0 && bubble.right < sticker.left && sticker.right <= document.documentElement.clientWidth &&
+            bubble.bottom <= title.top && sticker.bottom <= title.top;
+        });
+        assert.ok(layout, 'the postcard belongs between progress and question: ' + n);
+      }
       if([1,7,13,19,24].includes(n)) {
         await result('quiz'+n);
         if(n===19){

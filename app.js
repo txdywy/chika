@@ -42,7 +42,6 @@ const COMPANION_TIPS = {
   USAG: ["呀哈！出发！", "乌拉！继续！", "冲呀，就剩一点啦！", "呀哈！最后几步！"]
 };
 const COMPANION_NAMES = { CHII: "吉伊卡哇", HACH: "小八", USAG: "兔兔" };
-const ISLAND_REACTIONS = { CHII: "嗯。", HACH: "看！", USAG: "呀哈！" };
 const FONT = "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif";
 const FONT_NUM = "'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif";
 const FONT_SERIF = "'Songti SC', 'STSong', 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif";
@@ -97,6 +96,7 @@ const resumeContinueBtn = $("#resumeContinue");
 const resumeRestartBtn  = $("#resumeRestart");
 const progressCount  = $("#progressCount");
 const islandChapterName = $("#islandChapterName");
+const islandSpeaker = $("#islandSpeaker");
 const islandChapterLine = $("#islandChapterLine");
 const islandQuizProp = $("#islandQuizProp");
 const quizCompanion  = $("#quizCompanion");
@@ -465,23 +465,32 @@ function renderQuestionArt(index, id) {
   nextImage();
 }
 
-function renderIslandChapter(index) {
+function renderIslandChapter(index, id) {
   const companion = renderCompanion(quizCompanion);
-  const chapter = window.QuizArt?.getIslandChapter?.(index, totalQuestions);
-  if (!chapter) {
-    const tips = COMPANION_TIPS[companion];
-    islandChapterLine.textContent = tips[Math.floor(index / totalQuestions * tips.length)];
-    return;
-  }
-  islandChapterLine.textContent = ISLAND_REACTIONS[companion] + chapter.line;
-  if (quizCompanion.dataset.chapter === chapter.key) return;
-  quizCompanion.dataset.chapter = chapter.key;
-  screenQuiz.dataset.islandChapter = chapter.key;
-  islandChapterName.textContent = chapter.name;
-  const prop = document.createElement("span");
-  prop.className = "island-sprite";
-  prop.dataset.islandProp = chapter.prop;
-  islandQuizProp.replaceChildren(prop);
+  const art = window.QuizArt;
+  const chapter = art?.getIslandChapter(index, totalQuestions);
+  const postcard = art?.getQuestionPostcard?.(id);
+  const flag = String(id);
+  quizCompanion.classList.remove("is-reacting");
+  if (quizCompanion.dataset.postcard === flag) return;
+  quizCompanion.dataset.postcard = flag;
+  screenQuiz.dataset.islandChapter = chapter?.key || "";
+  islandChapterName.textContent = chapter?.name || "";
+  islandSpeaker.textContent = postcard?.speaker || "";
+  const tips = COMPANION_TIPS[companion];
+  islandChapterLine.textContent = postcard?.line || chapter?.line || tips[Math.floor(index / totalQuestions * tips.length)];
+  islandQuizProp.replaceChildren();
+  const src = safeImagePath(postcard?.image);
+  if (!src) return;
+  const image = document.createElement("img");
+  image.alt = "";
+  image.width = 184;
+  image.height = 184;
+  image.decoding = "async";
+  image.addEventListener("load", () => image.classList.add("is-ready"), {once: true});
+  image.addEventListener("error", () => image.remove(), {once: true});
+  islandQuizProp.appendChild(image);
+  image.src = src;
 }
 
 function renderQuestion(focus = false) {
@@ -494,7 +503,7 @@ function renderQuestion(focus = false) {
   track.setAttribute("aria-valuemax", totalQuestions);
   track.setAttribute("aria-valuenow", idx);
   track.setAttribute("aria-valuetext", `已答 ${idx} 题，共 ${totalQuestions} 题`);
-  renderIslandChapter(idx);
+  renderIslandChapter(idx, q.id);
   const scene = typeof q.scene === "string" ? q.scene.trim() : "";
   questionScene.hidden = !scene;
   questionScene.textContent = scene;
