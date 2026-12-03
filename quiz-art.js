@@ -23,6 +23,20 @@
     return { scene: sceneByQuestion.get(id) || "morning", source: sourceByQuestion.get(id) };
   }
 
+  // Story checkpoints are presentation only: no saved bank, scores or results are changed.
+  const islandChapters = Object.freeze([
+    Object.freeze({key: "dock", name: "码头集合", prop: "film-chiikawa", line: "吉伊把棒棒糖带上了船，出发！"}),
+    Object.freeze({key: "shore", name: "浅滩拾贝", prop: "wave", line: "浪花退去，露出一串贝壳。"}),
+    Object.freeze({key: "reef", name: "珊瑚湾", prop: "film-hachiware", line: "小八指着前面：珊瑚后面还有一条路！"}),
+    Object.freeze({key: "starlight", name: "星光返航", prop: "film-cave-boat", line: "小船穿过蓝洞，顺着星光往回划。"}),
+  ]);
+
+  function getIslandChapter(index, total) {
+    const length = Math.max(1, Math.floor(total) || 1);
+    const position = Math.min(length - 1, Math.max(0, Math.floor(index) || 0));
+    return islandChapters[Math.floor(position * islandChapters.length / length)];
+  }
+
   function createArtSequence(characters, count, seed) {
     const seen = new Set();
     const source = characters.filter(character => {
@@ -54,5 +68,5 @@
     }
     return sequence.slice(0, count);
   }
-  return {createArtSequence, getQuestionScene};
+  return {createArtSequence, getQuestionScene, getIslandChapter};
 });

@@ -111,12 +111,16 @@
     <!-- ========== HOME ========== -->
     <section class="screen home active" id="screenHome" aria-labelledby="homeTitle">
       <div class="hero">
-        <p class="hero-kicker">Chiikawa Type Indicator</p>
-        <div class="art">
-          <img src="images/01-Chiikawas/吉伊卡哇_chii.webp" alt="吉伊卡哇" width="383" height="396" fetchpriority="high" decoding="async">
+        <p class="hero-kicker">Chiikawa Type Indicator · 小岛旅行篇</p>
+        <div class="island-home-illustration">
+          <span class="island-sprite island-home-shell" data-island-prop="film-shore-guest" aria-hidden="true"></span>
+          <div class="art">
+            <img src="images/01-Chiikawas/吉伊卡哇_chii.webp" alt="吉伊卡哇" width="383" height="396" fetchpriority="high" decoding="async">
+          </div>
+          <span class="island-sprite island-home-boat" data-island-prop="film-usagi" aria-hidden="true"></span>
         </div>
         <h1 id="homeTitle">测测你是<br>哪只 <em class="nowrap">Chiikawa</em></h1>
-        <p class="hero-desc">用 MBTI 四维偏好 + 角色风格，几分钟抽出一张属于你的角色卡。</p>
+        <p class="hero-desc">和搭档坐船去小岛。沿途答几道题，用 MBTI 四维偏好和角色风格，带回一张属于你的角色卡。</p>
         <div class="chip-row hero-meta">
           <span class="chip" id="heroLength">约 3 分钟</span>
           <span class="chip">22 个角色</span>
@@ -124,7 +128,7 @@
         </div>
         <div class="hero-actions">
           <fieldset class="companion-picker" id="companionPicker" disabled>
-            <legend>选一位答题搭档</legend>
+            <legend>选一位同行搭档</legend>
             <div class="companion-options">
               <label class="companion-choice">
                 <input type="radio" name="companion" value="CHII" checked>
@@ -206,6 +210,7 @@
             <figcaption><a href="https://sketchfab.com/3d-models/4a81693d72fe4e1eba4c906ffa306e5a" target="_blank" rel="noopener noreferrer">像素三人组 · adiobrick</a></figcaption>
           </figure>
         </div>
+        <a class="section-link" href="/asset-preview/">查看素材观察室与海岛配件 →</a>
         <p class="fan-gallery-credit">Sketchfab 同人模型预览图 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · 搭档头像来自 Liam 的作品，经裁切和 AI 去底。</p>
       </section>
 
@@ -236,6 +241,7 @@
 
         <footer class="footer">
           <p>答题和计分在本机完成；分享链接只包含角色。本站使用访问统计。</p>
+          <p>海岛贴纸改绘自<a href="https://chiikawa.toho-movie.jp/download.html" target="_blank" rel="noopener noreferrer">电影官方日历</a>。Chika 是非官方同人项目。</p>
           <p id="releaseMeta">版本 <strong id="releaseVersion">v2026.04.14.1155</strong> · <time id="releasePublished" datetime="2026-04-14T11:55:00+08:00">2026-04-14 11:55（中国时间）</time></p>
         </footer>
       </div>
@@ -255,7 +261,8 @@
         </div>
         <div class="quiz-companion" id="quizCompanion">
           <img class="companion-avatar" alt="" width="32" height="32" hidden>
-          <p class="progress-tip" id="progressTip"></p>
+          <p class="progress-tip" id="progressTip"><b id="islandChapterName"></b><span id="islandChapterLine"></span></p>
+          <span class="island-quiz-slot" id="islandQuizProp" aria-hidden="true"></span>
         </div>
       </div>
 
@@ -297,7 +304,8 @@
       <div class="r-hero" id="resultCard"></div>
       <p class="result-companion" id="resultCompanion" hidden>
         <img class="companion-avatar" alt="" width="34" height="34">
-        <span></span>
+        <span class="island-sprite island-result-stamp" data-island-prop="film-shore-pair" aria-hidden="true"></span>
+        <span id="resultCompanionText"></span>
         <a class="companion-credit" href="https://sketchfab.com/3d-models/ba9d7c0fe9dc4a4cbfcc57a9bb6e5e18" target="_blank" rel="noopener noreferrer">立体图 · Liam</a>
       </p>
 

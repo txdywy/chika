@@ -42,6 +42,7 @@ const COMPANION_TIPS = {
   USAG: ["呀哈！出发！", "乌拉！继续！", "冲呀，就剩一点啦！", "呀哈！最后几步！"]
 };
 const COMPANION_NAMES = { CHII: "吉伊卡哇", HACH: "小八", USAG: "兔兔" };
+const ISLAND_REACTIONS = { CHII: "嗯。", HACH: "看！", USAG: "呀哈！" };
 const FONT = "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif";
 const FONT_NUM = "'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif";
 const FONT_SERIF = "'Songti SC', 'STSong', 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif";
@@ -91,7 +92,9 @@ const resumeFill   = $("#resumeFill");
 const resumeContinueBtn = $("#resumeContinue");
 const resumeRestartBtn  = $("#resumeRestart");
 const progressCount  = $("#progressCount");
-const progressTip    = $("#progressTip");
+const islandChapterName = $("#islandChapterName");
+const islandChapterLine = $("#islandChapterLine");
+const islandQuizProp = $("#islandQuizProp");
 const quizCompanion  = $("#quizCompanion");
 const progressFill   = $("#progressFill");
 const questionScene  = $("#questionScene");
@@ -244,7 +247,11 @@ function init() {
   backBtn.addEventListener("click", goBack);
   startButton.addEventListener("click", onStart);
   companionPicker.addEventListener("change", saveState);
-  quizCompanion.addEventListener("animationend", () => quizCompanion.classList.remove("is-reacting"));
+  quizCompanion.addEventListener("animationend", (event) => {
+    if (event.animationName === "companion-reaction" && event.target.matches(".companion-avatar")) {
+      quizCompanion.classList.remove("is-reacting");
+    }
+  });
   restartTop.addEventListener("click", startFresh);
   restartButton.addEventListener("click", startFresh);
   copyButton.addEventListener("click", copyResult);
@@ -411,6 +418,25 @@ function renderQuestionArt(index, id) {
   questionArt.appendChild(image);
 }
 
+function renderIslandChapter(index) {
+  const companion = renderCompanion(quizCompanion);
+  const chapter = window.QuizArt?.getIslandChapter?.(index, totalQuestions);
+  if (!chapter) {
+    const tips = COMPANION_TIPS[companion];
+    islandChapterLine.textContent = tips[Math.floor(index / totalQuestions * tips.length)];
+    return;
+  }
+  islandChapterLine.textContent = ISLAND_REACTIONS[companion] + chapter.line;
+  if (quizCompanion.dataset.chapter === chapter.key) return;
+  quizCompanion.dataset.chapter = chapter.key;
+  screenQuiz.dataset.islandChapter = chapter.key;
+  islandChapterName.textContent = chapter.name;
+  const prop = document.createElement("span");
+  prop.className = "island-sprite";
+  prop.dataset.islandProp = chapter.prop;
+  islandQuizProp.replaceChildren(prop);
+}
+
 function renderQuestion(focus = false) {
   cancelPendingPick();
   const idx = state.answers.length;
@@ -421,8 +447,7 @@ function renderQuestion(focus = false) {
   track.setAttribute("aria-valuemax", totalQuestions);
   track.setAttribute("aria-valuenow", idx);
   track.setAttribute("aria-valuetext", `已答 ${idx} 题，共 ${totalQuestions} 题`);
-  const tips = COMPANION_TIPS[renderCompanion(quizCompanion)];
-  progressTip.textContent = tips[Math.floor(idx / totalQuestions * tips.length)];
+  renderIslandChapter(idx);
   const scene = typeof q.scene === "string" ? q.scene.trim() : "";
   questionScene.hidden = !scene;
   questionScene.textContent = scene;
@@ -628,7 +653,7 @@ function computeAndShow() {
     setScreenTint(screenResult, primary);
     resultCard.innerHTML = heroHtml(primary, { eyebrow: "你的角色卡", pre: "你是", name: primary.name, score: matchRate, headingId: "resultName" });
     const companion = renderCompanion(resultCompanion);
-    resultCompanion.querySelector("span").textContent = `${COMPANION_NAMES[companion]}陪你答完了 ${totalQuestions} 题`;
+    $("#resultCompanionText").textContent = `${COMPANION_NAMES[companion]}陪你答完了 ${totalQuestions} 题。岛上的小伙伴挥挥手，你带回了一张角色卡。`;
     resultCompanion.hidden = false;
     renderAxes(axes, "你的四维倾向", mbtiGuess);
     renderStyleTags(styleTags);

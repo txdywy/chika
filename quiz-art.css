@@ -222,3 +222,76 @@
 @keyframes companion-reaction {
   40% { transform: translateY(var(--companion-bounce)) rotate(var(--companion-tilt)); }
 }
+
+/* Island trip: one local 3×2 sprite; every prop owns a fixed square. */
+.island-sprite {
+  --island-prop-size: 36px;
+  display: block;
+  width: var(--island-prop-size);
+  height: var(--island-prop-size);
+  flex: none;
+  border-radius: 50%;
+  background-image: url("images/scenes/island-props-v1.webp");
+  background-repeat: no-repeat;
+  background-size: 300% 200%;
+  background-position: var(--island-prop-x, 0%) var(--island-prop-y, 0%);
+  pointer-events: none;
+}
+[data-island-prop="wave"] { --island-prop-x: 0%; --island-prop-y: 0%; }
+[data-island-prop="shell"] { --island-prop-x: 50%; --island-prop-y: 0%; }
+[data-island-prop="star"] { --island-prop-x: 100%; --island-prop-y: 0%; }
+[data-island-prop="coral"] { --island-prop-x: 0%; --island-prop-y: 100%; }
+[data-island-prop="pearl"] { --island-prop-x: 50%; --island-prop-y: 100%; }
+[data-island-prop="boat"] { --island-prop-x: 100%; --island-prop-y: 100%; }
+
+.island-home-illustration { position: relative; min-width: 0; }
+.island-home-illustration .island-sprite { position: absolute; z-index: 1; }
+.island-home-shell { --island-prop-size: clamp(37px, 11vw, 58px); top: 6%; right: calc(100% - 7px); }
+.island-home-boat { --island-prop-size: clamp(46px, 12vw, 72px); top: 52%; left: calc(100% - 10px); }
+
+.island-quiz-slot { display: block; width: 34px; height: 34px; flex: none; }
+.island-quiz-slot .island-sprite { --island-prop-size: 34px; }
+.quiz-companion .progress-tip { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#islandChapterName { margin-inline-end: .5em; color: var(--ink); font-weight: 750; }
+#islandChapterName:empty { display: none; }
+[data-island-chapter="dock"] { --island-edge: #bc8149; }
+[data-island-chapter="shore"] { --island-edge: #4d8e86; }
+[data-island-chapter="reef"] { --island-edge: #9f739e; }
+[data-island-chapter="starlight"] { --island-edge: #8577ad; }
+[data-island-chapter] .q-card { box-shadow: inset 0 0 0 1px var(--rule-2), inset 3px 0 0 var(--island-edge); }
+.island-result-stamp { --island-prop-size: 42px; }
+#resultCompanionText { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+
+@media (prefers-color-scheme: dark) {
+  [data-island-chapter="dock"] { --island-edge: #d59b64; }
+  [data-island-chapter="shore"] { --island-edge: #78b6a8; }
+  [data-island-chapter="reef"] { --island-edge: #c195c0; }
+  [data-island-chapter="starlight"] { --island-edge: #b1a1d4; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .island-quiz-slot .island-sprite, #screenResult.active .island-result-stamp { animation: island-stamp 270ms ease-out both; }
+  .home.active .island-home-boat { animation: island-stamp 300ms ease-out both; }
+}
+/* Film-inspired sticker cutouts use individually cropped, transparent WebPs. */
+[data-island-prop^="film-"] {
+  background-position: center;
+  background-size: contain;
+  border-radius: 0;
+  filter: drop-shadow(0 2px 1px #33271f38);
+}
+[data-island-prop="film-shore-guest"] { background-image: url("images/scenes/film/shore-guest.webp"); }
+[data-island-prop="film-usagi"] { background-image: url("images/scenes/film/usagi.webp"); }
+[data-island-prop="film-chiikawa"] { background-image: url("images/scenes/film/chiikawa.webp"); }
+[data-island-prop="film-hachiware"] { background-image: url("images/scenes/film/hachiware.webp"); }
+[data-island-prop="film-cave-boat"] { background-image: url("images/scenes/film/cave-boat.webp"); }
+[data-island-prop="film-shore-pair"] { background-image: url("images/scenes/film/shore-pair.webp"); }
+.island-quiz-slot, .island-quiz-slot .island-sprite { width: 42px; }
+#screenQuiz[data-island-chapter="starlight"] .quiz-companion {
+  background: linear-gradient(110deg, transparent, #bdd3fe47);
+  border-radius: var(--r-md);
+}
+@keyframes island-stamp {
+  0% { transform: translateY(3px) scale(.92); opacity: .68; }
+  65% { transform: translateY(-2px) scale(1.02); }
+  100% { transform: none; opacity: 1; }
+}
