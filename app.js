@@ -376,15 +376,10 @@ function renderQuestion(focus = false, direction = 0) {
     qStage.classList.add(direction > 0 ? "enter" : "enter-back");
   }
   if (focus) {
-    // Tapping the last choice on a short screen can leave the new title above view.
-    const bounds = questionTitle.getBoundingClientRect();
-    const view = window.visualViewport;
-    const top = view ? view.offsetTop : 0;
-    const bottom = top + (view ? view.height : window.innerHeight);
-    if (bounds.top < top || bounds.bottom > bottom) {
-      screenQuiz.scrollIntoView({ block: "start", behavior: "auto" });
-    }
     focusHeading(screenQuiz);
+    // After answering below the fold, always reveal the new question and progress.
+    // Do not depend on pre-layout element bounds while WebKit settles the new frame.
+    if (window.scrollY > 12) window.scrollTo(0, 0);
   }
 }
 

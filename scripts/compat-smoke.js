@@ -107,6 +107,12 @@ async function probe(browser, engine, name, device, colorScheme) {
     const originalTitle = await p.locator('#questionTitle').evaluate(el => el.getBoundingClientRect().top);
     await lower.click();
     await p.locator('#progressCount').filter({ hasText: /第 2\s*\// }).waitFor();
+    if (!baseline) {
+      await p.waitForFunction(() => {
+        const r = document.querySelector('#questionTitle').getBoundingClientRect();
+        return r.top >= -1 && r.bottom <= window.innerHeight + 1;
+      }, undefined, { timeout: 3000 });
+    }
     const next = await p.locator('#questionTitle').evaluate(el => {
       const r = el.getBoundingClientRect();
       return { top: Math.round(r.top), bottom: Math.round(r.bottom), viewport: window.innerHeight };
