@@ -300,3 +300,8 @@
   65% { transform: translateY(-2px) scale(1.02); }
   100% { transform: none; opacity: 1; }
 }
+
+@media (max-width: 359px) {
+  #resultCompanionText { flex-basis: calc(100% - 96px); }
+  .result-companion .companion-credit { flex-basis: 100%; text-align: end; }
+}

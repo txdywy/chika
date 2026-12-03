@@ -103,6 +103,10 @@ async function run(browser, engine, width, height, scale) {
     }
     await page.locator('#screenResult.active #resultName').waitFor();
     await result('result');
+    if (!baseline && width < 360) {
+      const artWidth = await page.locator('#resultCard .art').evaluate(el=>el.getBoundingClientRect().width);
+      assert.ok(artWidth >= 64 && artWidth <= 82, 'compact result art should leave space for its text');
+    }
     await page.locator('#shareCopy').focus();
     await result('copy');
     assert.ok(await page.locator('#shareCopy').evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=16));

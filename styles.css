@@ -962,7 +962,12 @@ p, li, dd { text-wrap: pretty; }
   .dock .btn:last-child { grid-column: 1 / -1; }
   .hero h1 .nowrap { white-space: normal; }
   .r-hero { gap: 12px; padding: 16px; }
-  .r-hero .art { --size: clamp(64px, 23vw, 82px); }
+  .r-hero .art {
+    --compact-art: clamp(64px, 23vw, 82px);
+    width: var(--compact-art);
+    height: var(--compact-art);
+    padding: calc(var(--compact-art) * .11);
+  }
   .r-hero-top { gap: 10px; }
   .r-hero-text { flex: 1; overflow-wrap: anywhere; }
   .r-hero-foot { flex-wrap: wrap; }
