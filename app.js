@@ -36,12 +36,12 @@ const AXIS_LABELS = {
   tf: [["T", "思考"], ["F", "情感"]],
   jp: [["J", "判断"], ["P", "知觉"]]
 };
-const PROGRESS_TIPS = [
-  "先凭第一反应答，别想太久。",
-  "进度过半，你的四维轮廓开始成形。",
-  "快到终点了，风格差异正在拉开。",
-  "最后几题，别回头修人设。"
-];
+const COMPANION_TIPS = {
+  CHII: ["一起慢慢来。", "已经走了不少啦。", "快到啦，我还在这里。", "最后几题，选你心里那个。"],
+  HACH: ["跟着第一感觉选就好。", "进度不错，一起往下走吧！", "越来越接近角色卡啦！", "马上就能看到结果了。"],
+  USAG: ["呀哈！出发！", "乌拉！继续！", "冲呀，就剩一点啦！", "呀哈！最后几步！"]
+};
+const COMPANION_NAMES = { CHII: "吉伊卡哇", HACH: "小八", USAG: "兔兔" };
 const FONT = "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif";
 const FONT_NUM = "'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif";
 const FONT_SERIF = "'Songti SC', 'STSong', 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif";
@@ -84,12 +84,15 @@ const restartTop   = $("#restartTop");
 const startButton  = $("#startButton");
 const heroLength   = $("#heroLength");
 const heroResume   = $("#heroResume");
+const companionPicker = $("#companionPicker");
+const companionChoices = [...companionPicker.querySelectorAll("input")];
 const resumeCount  = $("#resumeCount");
 const resumeFill   = $("#resumeFill");
 const resumeContinueBtn = $("#resumeContinue");
 const resumeRestartBtn  = $("#resumeRestart");
 const progressCount  = $("#progressCount");
 const progressTip    = $("#progressTip");
+const quizCompanion  = $("#quizCompanion");
 const progressFill   = $("#progressFill");
 const questionScene  = $("#questionScene");
 const questionIndex  = $("#questionIndex");
@@ -100,6 +103,7 @@ const questionPhoto   = $("#questionPhoto");
 const answersEl      = $("#answers");
 const backBtn        = $("#backBtn");
 const resultCard     = $("#resultCard");
+const resultCompanion = $("#resultCompanion");
 const axesCard       = $("#axesCard");
 const axesTitle      = $("#axesTitle");
 const axesList       = $("#axesList");
@@ -170,6 +174,23 @@ function artEl(c, size, eager = false) {
   return `<span class="art" style="--size:${size}px;--tint:${safeColor(c.color, "#FFD0A0")}">${imgEl(c, size, eager)}</span>`;
 }
 
+function selectedCompanion() {
+  return companionChoices.find(choice => choice.checked) || companionChoices[0];
+}
+
+function renderCompanion(element) {
+  const choice = selectedCompanion();
+  const name = COMPANION_NAMES[choice.value];
+  if (element.dataset.code !== choice.value) {
+    const image = element.querySelector("img");
+    image.src = choice.parentElement.querySelector("img").src;
+    if (element === quizCompanion) image.alt = `答题搭档：${name}`;
+    image.hidden = false;
+    element.dataset.code = choice.value;
+  }
+  return choice.value;
+}
+
 function replaceFailedImage(event) {
   const image = event.target;
   if (!(image instanceof HTMLImageElement) || !image.matches(".character-art")) return;
@@ -222,6 +243,8 @@ function init() {
   resumeRestartBtn.addEventListener("click", startFresh);
   backBtn.addEventListener("click", goBack);
   startButton.addEventListener("click", onStart);
+  companionPicker.addEventListener("change", saveState);
+  quizCompanion.addEventListener("animationend", () => quizCompanion.classList.remove("is-reacting"));
   restartTop.addEventListener("click", startFresh);
   restartButton.addEventListener("click", startFresh);
   copyButton.addEventListener("click", copyResult);
@@ -258,7 +281,7 @@ async function loadAndOpen() {
     ready = false;
     showScreen(screenError);
   } finally {
-    startButton.disabled = !ready;
+    companionPicker.disabled = startButton.disabled = !ready;
     errorRetry.disabled = false;
     loading = false;
   }
@@ -393,8 +416,8 @@ function renderQuestion(focus = false) {
   track.setAttribute("aria-valuemax", totalQuestions);
   track.setAttribute("aria-valuenow", idx);
   track.setAttribute("aria-valuetext", `已答 ${idx} 题，共 ${totalQuestions} 题`);
-  const tipIdx = Math.min(PROGRESS_TIPS.length - 1, Math.floor(idx / totalQuestions * PROGRESS_TIPS.length));
-  progressTip.textContent = PROGRESS_TIPS[tipIdx];
+  const tips = COMPANION_TIPS[renderCompanion(quizCompanion)];
+  progressTip.textContent = tips[Math.floor(idx / totalQuestions * tips.length)];
   const scene = typeof q.scene === "string" ? q.scene.trim() : "";
   questionScene.hidden = !scene;
   questionScene.textContent = scene;
@@ -432,6 +455,7 @@ function tapAnswer(button) {
     return;
   }
   button.classList.add("is-picked");
+  quizCompanion.classList.add("is-reacting");
   answersEl.classList.add("is-busy");
   vibrate();
   pendingPick = setTimeout(() => {
@@ -598,6 +622,9 @@ function computeAndShow() {
 
     setScreenTint(screenResult, primary);
     resultCard.innerHTML = heroHtml(primary, { eyebrow: "你的角色卡", pre: "你是", name: primary.name, score: matchRate, headingId: "resultName" });
+    const companion = renderCompanion(resultCompanion);
+    resultCompanion.querySelector("span").textContent = `${COMPANION_NAMES[companion]}陪你答完了 ${totalQuestions} 题`;
+    resultCompanion.hidden = false;
     renderAxes(axes, "你的四维倾向", mbtiGuess);
     renderStyleTags(styleTags);
     renderCommon(primary);
@@ -628,6 +655,7 @@ function createResultView() {
   clearPoster();
   latestResult = null;
   deputyCard.hidden = false;
+  resultCompanion.hidden = true;
   evidenceTitle.textContent = "为什么像";
   copyButton.disabled = downloadButton.disabled = false;
   restartButton.textContent = "再测一次";
@@ -1110,7 +1138,9 @@ function forgetSaved() {
 
 function saveState() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({version: 3, bank: questionBank, answers: state.answers, artSeed: quizArtSeed}));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      version: 3, bank: questionBank, answers: state.answers, artSeed: quizArtSeed, companion: selectedCompanion().value
+    }));
   } catch {}
 }
 
@@ -1137,6 +1167,8 @@ function restoreState() {
         throw new Error("Stale or invalid answers");
       }
       state.answers = saved.answers;
+      const choice = companionChoices.find(input => input.value === saved.companion);
+      if (choice) choice.checked = true;
       if (Number.isInteger(saved.artSeed) && saved.artSeed >= 0 && saved.artSeed <= 0xffffffff) {
         quizArtSeed = saved.artSeed;
       }

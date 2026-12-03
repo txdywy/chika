@@ -34,3 +34,11 @@ GitHub Pages 应选择 **GitHub Actions** 为发布来源。PR 运行构建和�
 - `images/scenes/{meadow,night,market,morning}.webp` 是为本站生成的场景插画，使用内置 ImageGen。提示词为「2×2 无边框场景图，采用奶油色纸张上的彩铅与不透明水彩。四格分别为三叶草草地和野餐垫、紫色星空和新月、桃色黄昏市集和三角旗、暖黄色晨间山路。每格中心留给角色贴纸，无文字、人物与标志。」切分后各缩小为 392 × 392 WebP。
 - `images/scenes/hong-kong-light-rail.webp` 摄影为 km30192002，采用 CC BY 4.0。旅行题内署名。原图等比缩小并转为 WebP，保持完整构图。共享资源的许可页单独标明了车身角色插画的权利范围。[原图和署名](https://commons.wikimedia.org/wiki/File:MTR_Light_Rail_1133_CRRC_CHiiKAWA_DAYS_theme_tram.jpg) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - 漫画、动画与原作角色资料由用户点击前往原发布站点。新增转载素材应记录权利人和刊登许可。[讲谈社漫画试读](https://news.kodansha.co.jp/comics/9007) · [ナガノ的连载账号](https://x.com/ngnchiikawa) · [官方动画预告](https://www.youtube.com/watch?v=TET5lDDhetM) · [官方角色介绍](https://www.chiikawaofficial.com/characters) · [角色官网使用条款](https://www.chiikawaofficial.com/privacy-policy-1)
+
+### 搭档和角色插画展
+
+吉伊卡哇、小八和兔兔可作为答题搭档。选择随答题记录保存在本机，旧记录默认搭档为吉伊卡哇。搭档参与页面反馈，与计分及分享数据无关。
+
+- `images/companions/trio.webp` 来自 Liam（liamdotarts）的同人模型预览图，网页版已缩放。搭档头像 `chiikawa.webp`、`hachiware.webp`、`usagi.webp` 从该图裁切。[原作与署名](https://sketchfab.com/3d-models/ba9d7c0fe9dc4a4cbfcc57a9bb6e5e18) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- `images/companions/chii.webp` 来自 x2w-soda 的立体吉伊卡哇同人模型预览图，网页版已缩放。[原作与署名](https://sketchfab.com/3d-models/67171ba268ce4ab6a7f3f94db9c9a8eb) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- `images/companions/voxel.webp` 来自 adiobrick 的像素三人组同人模型预览图，网页版已缩放。角色由ナガノ创作，许可针对上述作者的同人作品。[原作与署名](https://sketchfab.com/3d-models/4a81693d72fe4e1eba4c906ffa306e5a) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

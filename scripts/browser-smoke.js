@@ -103,15 +103,34 @@ async function main() {
     assert.ok(pinned.length >= 7 && pinned.every(url => /\?v=[0-9a-f]{10}$/.test(url)), pinned.join(', '));
     passes.push('code and data URLs are content-pinned against CDN version skew');
     assert.equal(await p.locator('#heroResume').isVisible(), false);
+    const picker = p.locator('#companionPicker');
+    const guide = p.locator('#quizCompanion');
+    const companionResult = p.locator('#resultCompanion');
+    if (!live) {
+      const gallery = await p.locator('.fan-gallery-grid img').all();
+      assert.equal(gallery.length, 3);
+      for (const image of gallery) {
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate(el => el.decode());
+        assert.match(await image.getAttribute('src'), /\.webp\?v=[0-9a-f]{10}$/);
+      }
+    }
+    await picker.locator('label').filter({ hasText: '兔兔' }).click();
+    assert.equal(await picker.locator('input:checked').inputValue(), 'USAG');
     await press(p, 'startButton');
+    assert.equal(await guide.getAttribute('data-code'), 'USAG');
+    await guide.getByRole('img', { name: /兔兔/ }).evaluate(el => el.decode());
+    assert.match(await guide.textContent(), /呀哈/);
     assert.equal(await p.locator('#backBtn').isVisible(), false);
     await answer(p, 1, 2);
     await progress(p, 3);
     await p.reload();
     await p.locator('#heroResume').waitFor();
     assert.equal((await p.locator('#resumeCount').textContent()).trim(), '2');
+    assert.equal(await picker.locator('input:checked').inputValue(), 'USAG');
     await press(p, 'resumeContinue');
     await progress(p, 3);
+    assert.equal(await guide.getAttribute('data-code'), 'USAG');
     await p.evaluate(() => {
       const old = document.querySelectorAll('.answer-btn')[1];
       document.querySelector('#backBtn').click();
@@ -159,8 +178,11 @@ async function main() {
     assert.match(own, /^你是 \S/);
     assert.doesNotMatch(own, /暂未生成结果/);
     assert.equal(await p.locator('#axesList .axis').count(), 4);
+    assert.match(await companionResult.textContent(), new RegExp('兔兔陪你答完了 ' + total + ' 题'));
+    assert.ok(await companionResult.isVisible());
     assert.equal(new URL(p.url()).hash, '');
     passes.push('fresh attempt, resume, previous question and a full-length result with four axis meters');
+    passes.push('a selected companion stays with the quiz across reload and appears on the personal result');
     await press(p, 'downloadButton');
     await p.locator('#posterImage[src^="blob:"]').waitFor();
     const [download] = await Promise.all([p.waitForEvent('download'), press(p, 'posterDownload')]);
@@ -172,6 +194,7 @@ async function main() {
     await p.goto(base + '/#share/' + requested);
     await p.locator('.result-name').filter({ hasText: expected }).waitFor();
     assert.equal(await p.locator('#deputyCard').isVisible(), false);
+    assert.equal(await companionResult.isVisible(), false);
     passes.push('incoming friend preview is independent of the saved quiz');
     assert.equal((await p.goto(base + '/share/' + requested + '/')).status(), 200);
     await p.getByRole('link', { name: '我也测测' }).click();

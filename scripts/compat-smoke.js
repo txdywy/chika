@@ -122,7 +122,10 @@ async function probe(browser, engine, name, device, colorScheme) {
         const stage = document.querySelector('#qStage');
         const status = document.querySelector('#progressCount');
         const origin = stage.getBoundingClientRect().left;
-        window.__quizMotion = { origin, worstX: 0, worstOverflow: 0, scale: 1, frames: 0, transform: false, done: false };
+        window.__quizMotion = { origin, worstX: 0, worstOverflow: 0, scale: 1, frames: 0, transform: false, reacted: false, done: false };
+        document.querySelector('#quizCompanion').addEventListener('animationstart', event => {
+          if (event.animationName === 'companion-reaction') window.__quizMotion.reacted = true;
+        }, { once: true });
         let first;
         function frame(t) {
           const report = window.__quizMotion;
@@ -157,6 +160,7 @@ async function probe(browser, engine, name, device, colorScheme) {
       const motion = await p.evaluate(() => window.__quizMotion);
       assert.ok(motion.frames > 1 && motion.worstX <= 1 && motion.worstOverflow <= 1 && !motion.transform,
         label + ': transient question drift ' + JSON.stringify(motion));
+      assert.ok(motion.reacted, label + ': companion did not react to an answer');
       if (device.isMobile) assert.ok(motion.scale <= 1.01, label + ': unexpected zoom ' + JSON.stringify(motion));
       assert.equal(await p.evaluate(() => document.activeElement.id), 'questionTitle', label + ': next question focus');
       assert.notEqual(await quizArt.getAttribute('data-code'), firstArt, label + ': repeated adjacent art');

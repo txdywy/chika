@@ -18,6 +18,8 @@ const rootFiles = [
 ];
 const sceneImages = ['meadow', 'night', 'market', 'morning'].map(name => `images/scenes/${name}.webp`);
 const quizPhoto = 'images/scenes/hong-kong-light-rail.webp';
+const companionImages = ['chiikawa', 'hachiware', 'usagi', 'trio', 'chii', 'voxel']
+  .map(name => `images/companions/${name}.webp`);
 
 function git(args) {
   return execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
@@ -77,7 +79,7 @@ try {
   const map = require('../image-map.json');
   const canonical = new Set(Object.values(map));
   for (const name of canonical) copyImage(imagePath(root, name), imagePath(stage, name));
-  for (const name of [...sceneImages, quizPhoto]) copyImage(imagePath(root, name), imagePath(stage, name));
+  for (const name of [...sceneImages, quizPhoto, ...companionImages]) copyImage(imagePath(root, name), imagePath(stage, name));
 
   // Previously published image URLs remain reachable for cached HTML and old embeds.
   // Copy the canonical bytes; only new URLs advertise the accurate type on Pages.
@@ -108,7 +110,7 @@ try {
   const pinnedApp = pin(app, data);
   if (data.some(name => !pinnedApp.includes(name + '?v='))) throw new Error('Unpinned data fetch in app.js');
   fs.writeFileSync(appFile, pinnedApp);
-  const assets = [...data, 'app.js', 'scoring-core.js', 'analytics.js', 'styles.css', 'quiz-art.js', 'quiz-art.css', quizPhoto];
+  const assets = [...data, 'app.js', 'scoring-core.js', 'analytics.js', 'styles.css', 'quiz-art.js', 'quiz-art.css', quizPhoto, ...companionImages];
 
   const files = list(stage);
   for (const f of files.filter(f => f.endsWith('.html'))) {

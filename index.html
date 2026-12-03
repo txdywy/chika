@@ -122,6 +122,23 @@
           <span class="chip">本机计分 · 无需登录</span>
         </div>
         <div class="hero-actions">
+          <fieldset class="companion-picker" id="companionPicker" disabled>
+            <legend>选一位答题搭档</legend>
+            <div class="companion-options">
+              <label class="companion-choice">
+                <input type="radio" name="companion" value="CHII" checked>
+                <span><img src="images/companions/chiikawa.webp" alt="" width="48" height="48">吉伊卡哇</span>
+              </label>
+              <label class="companion-choice">
+                <input type="radio" name="companion" value="HACH">
+                <span><img src="images/companions/hachiware.webp" alt="" width="48" height="48">小八</span>
+              </label>
+              <label class="companion-choice">
+                <input type="radio" name="companion" value="USAG">
+                <span><img src="images/companions/usagi.webp" alt="" width="48" height="48">兔兔</span>
+              </label>
+            </div>
+          </fieldset>
           <button class="btn btn-primary btn-block" type="button" id="startButton" disabled>开始测试</button>
           <div class="resume" id="heroResume" hidden>
             <div class="resume-top">
@@ -134,6 +151,7 @@
               <button class="btn btn-text" type="button" id="resumeRestart">重新开始</button>
             </div>
           </div>
+          <a class="companion-credit hero-companion-credit" href="#characterArtTitle">立体角色图与署名</a>
         </div>
       </div>
 
@@ -169,6 +187,25 @@
           </a>
         </div>
         <a class="section-link field-guide-extra" href="https://x.com/ngnchiikawa" target="_blank" rel="noopener noreferrer">去 X 看ナガノ发布的漫画 ↗</a>
+      </section>
+
+      <section class="fan-gallery" aria-labelledby="characterArtTitle">
+        <h2 class="section-title" id="characterArtTitle">角色插画展</h2>
+        <div class="fan-gallery-grid">
+          <figure>
+            <img src="images/companions/trio.webp" width="720" height="405" loading="lazy" decoding="async" alt="粉色背景上并排站着的方块风格小八、吉伊卡哇和兔兔">
+            <figcaption><a href="https://sketchfab.com/3d-models/ba9d7c0fe9dc4a4cbfcc57a9bb6e5e18" target="_blank" rel="noopener noreferrer">方块搭档 · Liam</a></figcaption>
+          </figure>
+          <figure>
+            <img src="images/companions/chii.webp" width="720" height="405" loading="lazy" decoding="async" alt="张开小手的圆润立体吉伊卡哇">
+            <figcaption><a href="https://sketchfab.com/3d-models/67171ba268ce4ab6a7f3f94db9c9a8eb" target="_blank" rel="noopener noreferrer">立体吉伊卡哇 · x2w-soda</a></figcaption>
+          </figure>
+          <figure>
+            <img src="images/companions/voxel.webp" width="720" height="405" loading="lazy" decoding="async" alt="由细小立体像素构成的小八、吉伊卡哇和兔兔">
+            <figcaption><a href="https://sketchfab.com/3d-models/4a81693d72fe4e1eba4c906ffa306e5a" target="_blank" rel="noopener noreferrer">像素三人组 · adiobrick</a></figcaption>
+          </figure>
+        </div>
+        <p class="fan-gallery-credit">Sketchfab 同人模型预览图 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · 网页版已缩放，搭档头像裁自 Liam 的作品。</p>
       </section>
 
       <div class="seo">
@@ -215,7 +252,10 @@
         <div class="progress-track" role="progressbar" aria-label="答题进度" aria-valuemin="0" aria-valuenow="0">
           <div class="progress-fill" id="progressFill"></div>
         </div>
-        <p class="progress-tip" id="progressTip"></p>
+        <div class="quiz-companion" id="quizCompanion">
+          <img class="companion-avatar" alt="" width="32" height="32" hidden>
+          <p class="progress-tip" id="progressTip"></p>
+        </div>
       </div>
 
       <div class="q-stage" id="qStage">
@@ -254,6 +294,11 @@
     <!-- ========== RESULT ========== -->
     <section class="screen" id="screenResult" aria-labelledby="resultName">
       <div class="r-hero" id="resultCard"></div>
+      <p class="result-companion" id="resultCompanion" hidden>
+        <img class="companion-avatar" alt="" width="34" height="34">
+        <span></span>
+        <a class="companion-credit" href="https://sketchfab.com/3d-models/ba9d7c0fe9dc4a4cbfcc57a9bb6e5e18" target="_blank" rel="noopener noreferrer">立体图 · Liam</a>
+      </p>
 
       <section class="card sheet" id="axesCard">
         <h3 class="card-label" id="axesTitle">你的四维倾向</h3>
