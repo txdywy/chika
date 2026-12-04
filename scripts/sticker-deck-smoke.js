@@ -23,7 +23,7 @@ const types={'.html':'text/html','.js':'text/javascript','.json':'application/js
   const u=new URL(r.request().url());if(u.origin!==base)return r.abort();
   const n=decodeURIComponent(u.pathname);
   if(n==='/quiz-stickers-v1.json')return failManifest?r.abort():r.fulfill({json:inventory});
-  if (n.startsWith('/images/quiz-dialogue-v1/')) {
+  if (n.startsWith('/images/quiz-dialogue-v2/')) {
     assert.ok(dialogueAllowed.has(n), n);
     requestedDialogue.push(n);
     if (failDialogue && n.endsWith('/q01.webp')) return r.fulfill({status:404,body:'not found'});

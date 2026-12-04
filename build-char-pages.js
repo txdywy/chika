@@ -374,7 +374,7 @@ function sharePage(c) {
       ${axesHtml(c, c.name + ' 的四维画像')}
 
       <div class="cta-row">
-        <a class="btn btn-primary" href="/?quiz=new">我也测测</a>
+        <a class="btn btn-primary" href="/?quiz=try">我也测测</a>
         <a class="btn btn-soft" href="/characters/${c.code}/">查看角色详情</a>
       </div>
     </main>

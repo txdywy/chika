@@ -201,6 +201,12 @@ function renderCompanion(element) {
 function replaceFailedImage(event) {
   const image = event.target;
   if (!(image instanceof HTMLImageElement) || !image.matches(".character-art")) return;
+  if (image.dataset.originalImage) {
+    const original = image.dataset.originalImage;
+    delete image.dataset.originalImage;
+    image.src = original;
+    return;
+  }
   const fallback = document.createElement("span");
   fallback.className = "character-fallback";
   fallback.style.setProperty("--character-fallback-size", image.style.getPropertyValue("--character-fallback-size"));
@@ -260,7 +266,13 @@ function init() {
     });
   }
   restartTop.addEventListener("click", startFresh);
-  restartButton.addEventListener("click", startFresh);
+  restartButton.addEventListener("click", () => {
+    if (!sharedCode) { startFresh(); return; }
+    try { history.replaceState(null, "", HOME_PATH); } catch {}
+    hashReturnScreen = null;
+    onHashChange();
+    if (!state.answers.length) onStart();
+  });
   copyButton.addEventListener("click", copyResult);
   downloadButton.addEventListener("click", exportPoster);
   posterShare.addEventListener("click", sharePoster);
@@ -279,15 +291,22 @@ async function loadAndOpen() {
   void loadStickerInventory();
   startButton.disabled = errorRetry.disabled = true;
   try {
+    const cutouts = readCutoutInventory();
     await loadData();
     renderRoster();
+    void cutouts.then(applyCutoutInventory);
     ready = true;
     if (new URLSearchParams(location.search).get("quiz") === "new") {
       restoreCompanionChoice();
       startFresh();
     } else {
+      const fromFriend = new URLSearchParams(location.search).get("quiz") === "try";
       restoreState();
+      if (fromFriend) {
+        try { history.replaceState(null, "", HOME_PATH); } catch {}
+      }
       if (!handleHash()) {
+        if (fromFriend && !state.answers.length) { onStart(); return; }
         if (state.answers.length === totalQuestions) showPersonalResult();
         else showScreen(screenHome, false);
       }
@@ -338,6 +357,34 @@ function upgradeRoleOnlyPlan() {
   saveState();
 }
 
+async function readCutoutInventory() {
+  const controller = new AbortController();
+  const deadline = setTimeout(() => controller.abort(), 4500);
+  try {
+    const response = await fetch("image-cutouts.json", {signal: controller.signal});
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(deadline);
+  }
+}
+
+function applyCutoutInventory(cutouts) {
+  if (!cutouts || typeof cutouts !== "object" || Array.isArray(cutouts)) return;
+  for (const c of characters) {
+    const src = safeImagePath(cutouts[c.code]);
+    if (!src) continue;
+    c.image = src;
+    const portrait = rosterGrid.querySelector(`a[data-code="${c.code}"] img`);
+    if (portrait) {
+      // Preserve focus and the existing link instead of replacing the roster.
+      if (c.originalImage && c.originalImage !== src) portrait.dataset.originalImage = c.originalImage;
+      portrait.src = src;
+    }
+  }
+}
+
 async function loadData() {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
@@ -347,9 +394,8 @@ async function loadData() {
     return response.json();
   };
   try {
-    const [qData, cData, imageMap, cutouts] = await Promise.all([
-      read("quiz-questions.json"), read("quiz-characters.json"), read("image-map.json"),
-      read("image-cutouts.json").catch(() => ({}))
+    const [qData, cData, imageMap] = await Promise.all([
+      read("quiz-questions.json"), read("quiz-characters.json"), read("image-map.json")
     ]);
     if (!Array.isArray(qData?.questions) || !qData.questions.length ||
         !qData.questions.every(q => q && typeof q.title === "string" && Array.isArray(q.answers) &&
@@ -367,7 +413,7 @@ async function loadData() {
     characters = cData.characters.map(c => ({
       ...c,
       typeCode: c.typeCode || c.sbtI,
-      image: safeImagePath(cutouts?.[c.code]) || safeImagePath(imageMap[c.code]),
+      image: safeImagePath(imageMap[c.code]),
       originalImage: safeImagePath(imageMap[c.code])
     }));
     heroLength.textContent = `${totalQuestions} 题 · 约 ${Math.max(2, Math.round(totalQuestions * 8 / 60))} 分钟`;
@@ -456,7 +502,7 @@ function renderQuestionArt(index, id) {
   questionArt.dataset.artIndex = String(index);
   const role = idForSlot.startsWith("r:") ? characters.find(c => c.code === idForSlot.slice(2)) : quizArtSequence[index];
   questionArt.dataset.code = role?.code || "";
-  const curated = idForSlot.startsWith("s:") ? safeImagePath(art.stickerPath(idForSlot.slice(2))) : "";
+  const curated = idForSlot.startsWith("s:") ? safeImagePath(art.displayStickerPath(idForSlot.slice(2))) : "";
   const choices = [...new Set([curated, role?.image, role?.originalImage].filter(Boolean))];
 
   function nextImage() {
@@ -492,7 +538,9 @@ function renderIslandChapter(index, id) {
   if (quizCompanion.dataset.postcard === flag) return;
   quizCompanion.dataset.postcard = flag;
   screenQuiz.dataset.islandChapter = chapter?.key || "";
-  islandChapterName.textContent = chapter?.name || "";
+  const chapters = ["dock", "shore", "reef", "starlight"];
+  const ordinal = chapter ? chapters.indexOf(chapter.key) + 1 : 0;
+  islandChapterName.textContent = ordinal > 0 ? `岛上第 ${ordinal} 站 · ${chapter.name}` : "";
   islandSpeaker.textContent = postcard?.speaker || "";
   const tips = COMPANION_TIPS[companion];
   // Postcards carry the story; companion tips only fill a question without one.
@@ -606,9 +654,11 @@ function onKey(e) {
   const letter = "abcd".indexOf(e.key.toLowerCase());
   const index = n >= 0 ? n : letter;
   if (index >= 0) {
+    if (e.repeat) { e.preventDefault(); return; }
     const button = answersEl.querySelectorAll(".answer-btn")[index];
     if (button) { e.preventDefault(); button.focus({preventScroll: true}); tapAnswer(button); }
   } else if (e.key === "Backspace" || e.key === "ArrowLeft") {
+    if (e.repeat) { e.preventDefault(); return; }
     if (!backBtn.hidden) { e.preventDefault(); goBack(); }
   }
 }
@@ -711,7 +761,7 @@ function renderTripKeepsake() {
   const stamp = resultCompanion.querySelector(".island-result-stamp");
   const cards = quizArtPlan?.ids.filter(id => id.startsWith("s:")) || [];
   const pick = cards.length ? cards[quizArtSeed % cards.length].slice(2) : "";
-  const src = safeImagePath(window.QuizArt?.stickerPath(pick));
+  const src = safeImagePath(window.QuizArt?.displayStickerPath(pick));
   if (stamp.dataset.keepsake === pick) return;
   stamp.dataset.keepsake = pick;
   stamp.classList.remove("is-custom-keepsake");
@@ -750,7 +800,7 @@ function computeAndShow() {
     setScreenTint(screenResult, primary);
     resultCard.innerHTML = heroHtml(primary, { eyebrow: "你的角色卡", pre: "你是", name: primary.name, score: matchRate, headingId: "resultName" });
     const companion = renderCompanion(resultCompanion);
-    $("#resultCompanionText").textContent = `${COMPANION_NAMES[companion]}陪你答完了 ${totalQuestions} 题。岛上的小伙伴挥挥手，你带回了一张角色卡。`;
+    $("#resultCompanionText").textContent = `${COMPANION_NAMES[companion]}陪你答完了 ${totalQuestions} 题。小船靠岸啦，把这张角色卡和岛上的回忆一起带回家。`;
     renderTripKeepsake();
     resultCompanion.hidden = false;
     renderAxes(axes, "你的四维倾向", mbtiGuess);

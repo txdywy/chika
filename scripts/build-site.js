@@ -12,6 +12,8 @@ const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'dist');
 const stage = fs.mkdtempSync(path.join(root, '.site-stage-'));
 const stickerManifest = 'quiz-stickers-v1.json';
+const nativeArt = require('../native-art-v2.json');
+const nativeImages = Object.keys(nativeArt.assets);
 const data = ['quiz-questions.json', 'quiz-characters.json', 'image-map.json', 'image-cutouts.json', stickerManifest];
 const rootFiles = [
   'index.html', '404.html', 'CNAME', 'robots.txt', 'app.js', 'analytics.js',
@@ -120,6 +122,31 @@ try {
     stickerDigests.add(sha);
     copyImage(from, imagePath(stage, image));
   }
+  if (nativeArt.version !== 2 || JSON.stringify(nativeArt.retiredStickerAliases) !== JSON.stringify(art.removedStickerArtwork)) {
+    throw new Error('Native art inventory and saved-attempt migration must stay in sync');
+  }
+  for (const [before, after] of Object.entries(nativeArt.retiredStickerAliases)) {
+    if (stickers.some(s => s.id === before) || !stickers.some(s => s.id === after)) {
+      throw new Error('Invalid retired-sticker replacement: ' + before);
+    }
+    const archived = art.stickerPath(before);
+    copyImage(imagePath(root, archived), imagePath(stage, archived));
+  }
+  for (const f of nativeImages) {
+    const credit = nativeArt.assets[f];
+    const recognizedSource = url => ['chiikawa.toho-movie.jp','www.anime-chiikawa.jp','www.chiikawaofficial.com'].includes(new URL(url).hostname) && new URL(url).protocol === 'https:';
+    if (!recognizedSource(credit.page) || !recognizedSource(credit.source)) throw new Error('Unexpected art source: ' + f);
+    const bytes = fs.readFileSync(imagePath(root, f));
+    if (bytes.length < 30 || bytes.length > 26 * 1024 ||
+        bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.toString('ascii', 8, 16) !== 'WEBPVP8X' || (bytes[20] & 0x10) === 0) {
+      throw new Error('Official art extraction must be a small transparent WebP: ' + f);
+    }
+    copyImage(imagePath(root, f), imagePath(stage, f));
+  }
+  if (art.postcards.some(postcard => !Object.hasOwn(nativeArt.assets, postcard.image))) {
+    throw new Error('Every active dialogue illustration needs a documented source');
+  }
+
   const map = require('../image-map.json');
   const canonical = new Set(Object.values(map));
   for (const name of canonical) copyImage(imagePath(root, name), imagePath(stage, name));
@@ -153,13 +180,13 @@ try {
     new RegExp('(["\'(/])' + name.replace(/[.]/g, '\\.') + '(?=["\')])', 'g'),
     '$1' + name + '?v=' + digest(name)), text);
   const artCss = path.join(stage, 'quiz-art.css');
-  fs.writeFileSync(artCss, pin(fs.readFileSync(artCss, 'utf8'), [...sceneImages, islandProps, ...filmStickers]));
+  fs.writeFileSync(artCss, pin(fs.readFileSync(artCss, 'utf8'), [...sceneImages, islandProps, ...filmStickers, ...nativeImages]));
   const appFile = path.join(stage, 'app.js');
   const app = fs.readFileSync(appFile, 'utf8');
   const pinnedApp = pin(app, data);
   if (data.some(name => !pinnedApp.includes(name + '?v='))) throw new Error('Unpinned data fetch in app.js');
   fs.writeFileSync(appFile, pinnedApp);
-  const assets = [...data, 'app.js', 'scoring-core.js', 'analytics.js', 'styles.css', 'quiz-art.js', 'quiz-art.css', quizPhoto, islandProps, ...filmStickers, ...companionImages];
+  const assets = [...data, 'app.js', 'scoring-core.js', 'analytics.js', 'styles.css', 'quiz-art.js', 'quiz-art.css', quizPhoto, islandProps, ...filmStickers, ...companionImages, ...nativeImages.filter(f => !f.startsWith("images/quiz-dialogue"))];
 
   const files = list(stage);
   for (const f of files.filter(f => f.endsWith('.html'))) {
