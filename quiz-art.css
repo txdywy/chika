@@ -345,12 +345,12 @@
   border-radius: 0;
   filter: drop-shadow(0 2px 1px #33271f38);
 }
-[data-island-prop="film-shore-guest"] { background-image: url("images/scenes/film/shore-guest.webp"); }
-[data-island-prop="film-usagi"] { background-image: url("images/scenes/film/usagi.webp"); }
-[data-island-prop="film-chiikawa"] { background-image: url("images/scenes/film/chiikawa.webp"); }
-[data-island-prop="film-hachiware"] { background-image: url("images/scenes/film/hachiware.webp"); }
+[data-island-prop="film-shore-guest"] { background-image: url("images/native-v2/shimi-movie.webp"); }
+[data-island-prop="film-usagi"] { background-image: url("images/native-v2/usa-movie.webp"); }
+[data-island-prop="film-chiikawa"] { background-image: url("images/native-v2/chii-movie.webp"); }
+[data-island-prop="film-hachiware"] { background-image: url("images/native-v2/hachi-movie.webp"); }
 [data-island-prop="film-cave-boat"] { background-image: url("images/scenes/film/cave-boat.webp"); }
-[data-island-prop="film-shore-pair"] { background-image: url("images/scenes/film/shore-pair.webp"); }
+[data-island-prop="film-shore-pair"] { background-image: url("images/native-v2/mermaid-movie.webp"); }
 @keyframes island-stamp {
   0% { transform: translateY(3px) scale(.92); opacity: .68; }
   65% { transform: translateY(-2px) scale(1.02); }
@@ -361,3 +361,47 @@
   #resultCompanionText { flex-basis: calc(100% - 96px); }
   .result-companion .companion-credit { flex-basis: 100%; text-align: end; }
 }
+
+/* A little island album, without adding weight or controls to each question. */
+.island-album {
+  min-width: 0;
+  display: grid;
+  gap: 13px;
+  margin-block: 7px;
+  padding: clamp(13px, 4vw, 24px);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  background: linear-gradient(150deg, color-mix(in srgb, #ffc78f 16%, var(--card)), var(--card) 64%);
+}
+.island-album-intro { display: grid; gap: 4px; }
+.island-album-intro p:not(.island-album-kicker) { color: var(--ink-2); font-size: var(--fs-13); }
+.island-album-kicker {
+  justify-self: start; margin: 0; padding: 3px 8px; border-radius: 999px;
+  background: var(--accent-wash); color: var(--accent-text, var(--ink)); font-size: var(--fs-12); font-weight: 750;
+}
+.island-album-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(4px, 2vw, 12px); }
+.island-album-grid figure {
+  margin: 0; min-width: 0; display: grid; align-content: start;
+  border: 1px solid var(--rule-2); border-radius: var(--r-md); padding: 4px;
+  background: color-mix(in srgb, #f6abc6 13%, var(--card));
+}
+.island-album-grid figure:nth-child(2) { background: color-mix(in srgb, #f3d48e 17%, var(--card)); }
+.island-album-grid figure:nth-child(3) { background: color-mix(in srgb, #9ddbd8 18%, var(--card)); }
+.island-album-grid img { width: 100%; height: auto; max-height: 128px; object-fit: contain; }
+.island-album-grid figcaption { text-align: center; font-size: var(--fs-13); font-weight: 700; overflow-wrap: anywhere; }
+.island-album-grid figcaption small { display: block; color: var(--ink-2); font-size: var(--fs-12); font-weight: 500; }
+.island-album-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--fs-13); }
+.island-album-links a { display: inline-flex; min-height: 38px; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
+.quiz-companion { border-radius: var(--r-md); }
+.quiz-companion .progress-tip { border-radius: 12px 16px 16px 12px; }
+.result-companion.island-return-ticket {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: 10px clamp(9px, 2.5vw, 15px);
+  background: var(--card);
+  background: linear-gradient(100deg, color-mix(in srgb, #f6ca93 20%, var(--card)), var(--card) 85%);
+  border: 1px dashed var(--rule);
+}
+.island-ticket-copy { min-width: 0; }
+.island-ticket-copy strong { color: var(--ink); font-size: var(--fs-13); }
+.island-ticket-copy p { margin: 2px 0 0; color: var(--ink-2); }

@@ -10,36 +10,8 @@
       "image": "images/quiz-stickers/firelight-hachiware.webp"
     },
     {
-      "id": "firelight-islander",
-      "image": "images/quiz-stickers/firelight-islander.webp"
-    },
-    {
       "id": "firelight-usagi",
       "image": "images/quiz-stickers/firelight-usagi.webp"
-    },
-    {
-      "id": "fruit-blueberry",
-      "image": "images/quiz-stickers/fruit-blueberry.webp"
-    },
-    {
-      "id": "fruit-peach",
-      "image": "images/quiz-stickers/fruit-peach.webp"
-    },
-    {
-      "id": "fruit-banana",
-      "image": "images/quiz-stickers/fruit-banana.webp"
-    },
-    {
-      "id": "pan-green-cap",
-      "image": "images/quiz-stickers/pan-green-cap.webp"
-    },
-    {
-      "id": "pan-winged-usagi",
-      "image": "images/quiz-stickers/pan-winged-usagi.webp"
-    },
-    {
-      "id": "pan-pink-nightcap",
-      "image": "images/quiz-stickers/pan-pink-nightcap.webp"
     },
     {
       "id": "winter-santa-torch",
@@ -148,6 +120,50 @@
     {
       "id": "island-usagi",
       "image": "images/quiz-stickers/island-usagi.webp"
+    },
+    {
+      "id": "native-leaves-movie",
+      "image": "images/quiz-stickers/native-leaves-movie.webp"
+    },
+    {
+      "id": "native-siren-movie",
+      "image": "images/quiz-stickers/native-siren-movie.webp"
+    },
+    {
+      "id": "native-mermaid-movie",
+      "image": "images/quiz-stickers/native-mermaid-movie.webp"
+    },
+    {
+      "id": "native-shimi-movie",
+      "image": "images/quiz-stickers/native-shimi-movie.webp"
+    },
+    {
+      "id": "native-poch-anime",
+      "image": "images/quiz-stickers/native-poch-anime.webp"
+    },
+    {
+      "id": "native-labor-anime",
+      "image": "images/quiz-stickers/native-labor-anime.webp"
+    },
+    {
+      "id": "native-ramen-anime",
+      "image": "images/quiz-stickers/native-ramen-anime.webp"
+    },
+    {
+      "id": "native-pajamas-anime",
+      "image": "images/quiz-stickers/native-pajamas-anime.webp"
+    },
+    {
+      "id": "native-hachi-anime",
+      "image": "images/quiz-stickers/native-hachi-anime.webp"
+    },
+    {
+      "id": "native-usa-anime",
+      "image": "images/quiz-stickers/native-usa-anime.webp"
+    },
+    {
+      "id": "native-kuri-roster",
+      "image": "images/quiz-stickers/native-kuri-roster.webp"
     }
   ]
 }

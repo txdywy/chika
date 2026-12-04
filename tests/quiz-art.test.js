@@ -86,6 +86,6 @@ test('every question has unique dialogue and an independent cutout', () => {
   assert.equal(new Set(cards.map(c => c.line)).size, questions.length);
   assert.equal(new Set(cards.map(c => c.image)).size, questions.length);
   assert.ok(cards.every((c, i) => c.speaker && c.id === questions[i].id &&
-    !stickerImages.has(c.image) && c.image.startsWith('images/quiz-dialogue-v1/')));
+    !stickerImages.has(c.image) && c.image.startsWith('images/quiz-dialogue-v2/')));
   assert.equal(art.getQuestionPostcard(-1), undefined);
 });

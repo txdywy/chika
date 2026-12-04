@@ -35,18 +35,31 @@ test('previously public image aliases preserve their bytes and are not active im
   }
 });
 
-test('the six film stickers are small transparent WebPs used by the quiz stylesheet', () => {
-  const stickers = ['cave-boat', 'chiikawa', 'hachiware', 'shore-guest', 'shore-pair', 'usagi'];
-  const css = read('quiz-art.css').toString('utf8');
-  let totalSize = 0;
-  for (const name of stickers) {
-    const asset = `images/scenes/film/${name}.webp`;
+test('official source inventory covers every new cutout and active decoration', () => {
+  const native = require('../native-art-v2.json');
+  const css = read('quiz-art.css').toString();
+  const html = read('index.html').toString();
+  for (const [asset, {page,source}] of Object.entries(native.assets)) {
     const bytes = read(asset);
     assert.equal(format(bytes), '.webp', asset);
     assert.equal(bytes.subarray(12, 16).toString(), 'VP8X', asset);
     assert.ok(bytes[20] & 0x10, `missing alpha: ${asset}`);
-    assert.ok(css.includes(asset), asset);
-    totalSize += bytes.length;
+    assert.ok(bytes.length < 26 * 1024, asset);
+    assert.match(page, /^https:\/\//);
+    assert.match(source, /^https:\/\//);
   }
-  assert.ok(totalSize < 85_000, `film sticker weight: ${totalSize}`);
+  for (const src of `${css}\n${html}`.matchAll(/images\/(?:native-v2\/[^"')]+|companions\/[^"')]+-native-v2)\.webp/g)) {
+    assert.ok(Object.hasOwn(native.assets, src[0]), src[0]);
+  }
+});
+
+test('archived inputs cannot silently return to the current sticker deck', () => {
+  const art = require('../quiz-art');
+  const native = require('../native-art-v2.json');
+  const deck = require('../quiz-stickers-v1.json');
+  const active = new Set(art.normalizeStickerManifest(deck).map(s => s.id));
+  for (const [id, replacement] of Object.entries(native.retiredStickerAliases)) {
+    assert.equal(art.displayStickerPath(id), art.stickerPath(replacement));
+    assert.ok(!active.has(id) && active.has(replacement));
+  }
 });

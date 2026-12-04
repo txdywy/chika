@@ -1,0 +1,202 @@
+{
+  "version": 2,
+  "retiredStickerAliases": {
+    "firelight-islander": "native-leaves-movie",
+    "fruit-blueberry": "native-siren-movie",
+    "fruit-peach": "native-mermaid-movie",
+    "fruit-banana": "native-shimi-movie",
+    "pan-green-cap": "native-poch-anime",
+    "pan-winged-usagi": "native-labor-anime",
+    "pan-pink-nightcap": "native-ramen-anime"
+  },
+  "assets": {
+    "images/quiz-dialogue-v2/q01.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_chii.webp"
+    },
+    "images/quiz-dialogue-v2/q02.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/characters/bt_chara_02.png"
+    },
+    "images/quiz-dialogue-v2/q03.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/characters/bt_chara_03.png"
+    },
+    "images/quiz-dialogue-v2/q04.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_furuhon.webp"
+    },
+    "images/quiz-dialogue-v2/q05.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/characters/bt_chara_01.png"
+    },
+    "images/quiz-dialogue-v2/q06.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/characters/bt_chara_05.png"
+    },
+    "images/quiz-dialogue-v2/q07.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_momo.webp"
+    },
+    "images/quiz-dialogue-v2/q08.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/characters/bt_chara_10.png"
+    },
+    "images/quiz-dialogue-v2/q09.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_hachi.webp"
+    },
+    "images/quiz-dialogue-v2/q10.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_usagi.webp"
+    },
+    "images/quiz-dialogue-v2/q11.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/characters/bt_chara_12.png"
+    },
+    "images/quiz-dialogue-v2/q12.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/characters/bt_chara_09.png"
+    },
+    "images/quiz-dialogue-v2/q13.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/characters/bt_chara_04.png"
+    },
+    "images/quiz-dialogue-v2/q14.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_kuri.webp"
+    },
+    "images/quiz-dialogue-v2/q15.webp": {
+      "page": "https://www.chiikawaofficial.com/characters",
+      "source": "https://www.chiikawaofficial.com/characters"
+    },
+    "images/quiz-dialogue-v2/q16.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_shisa.webp"
+    },
+    "images/quiz-dialogue-v2/q17.webp": {
+      "page": "https://www.chiikawaofficial.com/characters",
+      "source": "https://www.chiikawaofficial.com/characters"
+    },
+    "images/quiz-dialogue-v2/q18.webp": {
+      "page": "https://www.chiikawaofficial.com/characters",
+      "source": "https://www.chiikawaofficial.com/characters"
+    },
+    "images/quiz-dialogue-v2/q19.webp": {
+      "page": "https://www.chiikawaofficial.com/characters",
+      "source": "https://www.chiikawaofficial.com/characters"
+    },
+    "images/quiz-dialogue-v2/q20.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_rakko.webp"
+    },
+    "images/quiz-dialogue-v2/q21.webp": {
+      "page": "https://www.chiikawaofficial.com/characters",
+      "source": "https://www.chiikawaofficial.com/characters"
+    },
+    "images/quiz-dialogue-v2/q22.webp": {
+      "page": "https://www.chiikawaofficial.com/characters",
+      "source": "https://www.chiikawaofficial.com/characters"
+    },
+    "images/quiz-dialogue-v2/q23.webp": {
+      "page": "https://www.chiikawaofficial.com/characters",
+      "source": "https://www.chiikawaofficial.com/characters"
+    },
+    "images/quiz-dialogue-v2/q24.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/loading/chiikawa.png"
+    },
+    "images/companions/chiikawa-native-v2.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/loading/chiikawa.png"
+    },
+    "images/companions/hachiware-native-v2.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/loading/hachiware.png"
+    },
+    "images/companions/usagi-native-v2.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/loading/usagi.png"
+    },
+    "images/native-v2/chii-movie.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_chii.webp"
+    },
+    "images/native-v2/hachi-movie.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_hachi.webp"
+    },
+    "images/native-v2/usa-movie.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_usagi.webp"
+    },
+    "images/native-v2/leaves-movie.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_leaves_v2.webp"
+    },
+    "images/native-v2/siren-movie.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_siren.webp"
+    },
+    "images/native-v2/mermaid-movie.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_mermaid.webp"
+    },
+    "images/native-v2/shimi-movie.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_shima.webp"
+    },
+    "images/native-v2/furu-movie.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_furuhon.webp"
+    },
+    "images/native-v2/rakko-movie.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_rakko.webp"
+    },
+    "images/quiz-stickers/native-leaves-movie.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_leaves_v2.webp"
+    },
+    "images/quiz-stickers/native-siren-movie.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_siren.webp"
+    },
+    "images/quiz-stickers/native-mermaid-movie.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_mermaid.webp"
+    },
+    "images/quiz-stickers/native-shimi-movie.webp": {
+      "page": "https://chiikawa.toho-movie.jp/atm/characters.html",
+      "source": "https://chiikawa.toho-movie.jp/atm/img/ch_shima.webp"
+    },
+    "images/quiz-stickers/native-poch-anime.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/characters/bt_chara_06.png"
+    },
+    "images/quiz-stickers/native-labor-anime.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/characters/bt_chara_07.png"
+    },
+    "images/quiz-stickers/native-ramen-anime.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/characters/bt_chara_08.png"
+    },
+    "images/quiz-stickers/native-pajamas-anime.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/characters/bt_chara_11.png"
+    },
+    "images/quiz-stickers/native-hachi-anime.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/loading/hachiware.png"
+    },
+    "images/quiz-stickers/native-usa-anime.webp": {
+      "page": "https://www.anime-chiikawa.jp/chara.html",
+      "source": "https://www.anime-chiikawa.jp/images/loading/usagi.png"
+    },
+    "images/quiz-stickers/native-kuri-roster.webp": {
+      "page": "https://www.chiikawaofficial.com/characters",
+      "source": "https://www.chiikawaofficial.com/characters"
+    }
+  }
+}

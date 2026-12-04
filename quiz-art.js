@@ -65,7 +65,7 @@
     [23, "飞鼠", "等一下！相机里的上一张是什么？"],
     [24, "吉伊", "灯关了，枕头边还留了一颗星。"],
   ].map(([id, speaker, line]) => Object.freeze({
-    id, speaker, line, image: `images/quiz-dialogue-v1/q${String(id).padStart(2, "0")}.webp`,
+    id, speaker, line, image: `images/quiz-dialogue-v2/q${String(id).padStart(2, "0")}.webp`,
   })));
   const postcardById = new Map(postcards.map(card => [card.id, card]));
   const getQuestionPostcard = id => postcardById.get(id);
@@ -79,6 +79,9 @@
     return typeof id === "string" && id.length <= 56 && stickerPattern.test(id)
       ? `images/quiz-stickers/${id}.webp` : "";
   }
+
+  const removedStickerArtwork = Object.freeze({"firelight-islander": "native-leaves-movie", "fruit-blueberry": "native-siren-movie", "fruit-peach": "native-mermaid-movie", "fruit-banana": "native-shimi-movie", "pan-green-cap": "native-poch-anime", "pan-winged-usagi": "native-labor-anime", "pan-pink-nightcap": "native-ramen-anime"});
+  const displayStickerPath = id => stickerPath(Object.prototype.hasOwnProperty.call(removedStickerArtwork, id) ? removedStickerArtwork[id] : id);
 
   function normalizeStickerManifest(manifest) {
     if (manifest?.version !== ART_PLAN_VERSION || !Array.isArray(manifest.stickers) ||
@@ -159,5 +162,5 @@
     return {version: ART_PLAN_VERSION, ids: value.ids.slice()};
   }
 
-  return {postcards, getQuestionPostcard, createArtSequence, getQuestionScene, getIslandChapter, stickerPath, normalizeStickerManifest, createStickerPlan, restoreStickerPlan, MAX_STICKERS};
+  return {postcards, getQuestionPostcard, createArtSequence, getQuestionScene, getIslandChapter, stickerPath, displayStickerPath, removedStickerArtwork, normalizeStickerManifest, createStickerPlan, restoreStickerPlan, MAX_STICKERS};
 });

@@ -104,6 +104,7 @@ async function main() {
     passes.push('code and data URLs are content-pinned against CDN version skew');
     const cutout = p.locator('#rosterGrid [data-code="KABU"] img');
     await cutout.scrollIntoViewIfNeeded();
+    await p.waitForFunction(() => document.querySelector('#rosterGrid [data-code="KABU"] img')?.src.includes("/cutouts/kabu-v1.webp"));
     assert.match(await cutout.getAttribute('src'), /\/images\/cutouts\/kabu-v1\.webp$/);
     const matte = await cutout.evaluate(async image => {
       await image.decode();
@@ -125,7 +126,7 @@ async function main() {
     const guide = p.locator('#quizCompanion');
     const companionResult = p.locator('#resultCompanion');
     if (!live) {
-      const gallery = await p.locator('.fan-gallery-grid img').all();
+      const gallery = await p.locator('.island-album-grid img').all();
       assert.equal(gallery.length, 3);
       for (const image of gallery) {
         await image.scrollIntoViewIfNeeded();
@@ -139,7 +140,7 @@ async function main() {
     assert.equal(await guide.getAttribute('data-code'), 'USAG');
     const guideArt = guide.getByRole('img', { name: /兔兔/ });
     await guideArt.evaluate(el => el.decode());
-    assert.match(await guideArt.getAttribute('src'), /\/images\/companions\/usagi-cutout\.webp\?v=[0-9a-f]{10}$/);
+    assert.match(await guideArt.getAttribute('src'), /\/images\/companions\/usagi-native-v2\.webp\?v=[0-9a-f]{10}$/);
     const { getQuestionPostcard } = require('../quiz-art.js');
     assert.equal(await guide.locator('#islandChapterLine').textContent(), getQuestionPostcard(1).line);
     assert.equal(await guide.locator('#islandSpeaker').textContent(), getQuestionPostcard(1).speaker);
@@ -224,12 +225,49 @@ async function main() {
     passes.push('incoming friend preview is independent of the saved quiz');
     assert.equal((await p.goto(base + '/share/' + requested + '/')).status(), 200);
     await p.getByRole('link', { name: '我也测测' }).click();
-    await p.locator('#screenQuiz.active').waitFor();
-    await progress(p, 1);
+    await p.locator('#screenResult.active .result-name').filter({ hasText: own }).waitFor();
+    assert.equal(await p.locator('#deputyCard').isVisible(), true);
+    const partial = (await context()).page;
+    await startPage(partial);
+    await press(partial, 'startButton');
+    await progress(partial, 1);
+    await partial.keyboard.press('1');
+    await progress(partial, 2);
+    await partial.evaluate(() => {
+      for (const key of ['1', 'ArrowLeft']) {
+        document.dispatchEvent(new KeyboardEvent('keydown', {key, repeat:true, bubbles:true, cancelable:true}));
+      }
+    });
+    await progress(partial, 2);
+    await partial.goto(base + '/share/' + requested + '/');
+    await partial.getByRole('link', { name: '我也测测' }).click();
+    await partial.locator('#heroResume').waitFor({state:'visible'});
+    assert.equal((await partial.locator('#resumeCount').textContent()).trim(), '1');
+    await press(partial, 'resumeContinue');
+    await progress(partial, 2);
+    passes.push('held answer shortcuts do not repeat and friend links preserve a partial quiz');
+    await partial.close();
+
+    const optional = (await context()).page;
+    let releaseCutouts;
+    const optionalPending = new Promise(r => { releaseCutouts = r; });
+    await optional.route('**/image-cutouts.json*', async route => {
+      await optionalPending;
+      await route.abort();
+    });
+    try {
+      await optional.goto(base, {waitUntil:'domcontentloaded'});
+      await press(optional, 'startButton');
+      await progress(optional, 1);
+      passes.push('optional images cannot block starting the quiz');
+    } finally {
+      releaseCutouts();
+      await optional.close();
+    }
     assert.deepEqual(errors, []);
     assert.deepEqual(violations, []);
     assert.ok(attemptedExternal.every(h => ['hm.baidu.com', 'www.googletagmanager.com'].includes(h)), attemptedExternal.join(', '));
-    passes.push('static sharing CTA starts a new quiz and page code satisfies CSP');
+    passes.push('static sharing CTA preserves the owner result and page code satisfies CSP');
 
     const retry = await context();
     retry.failOnce();
