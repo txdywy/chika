@@ -180,7 +180,9 @@ function imgEl(c, size, eager = false) {
   const style = `--character-fallback-size:${Math.round(size * 0.3)}px`;
   if (!c.image) return `<span class="character-fallback" style="${style}">${text}</span>`;
   const thumb = size <= 80 ? thumbPath(c) : "";
-  const fallback = thumb ? ` data-original-image="${esc(c.image)}"` : "";
+  // Thumbnails fall back to the full image, cutouts to the original artwork.
+  const backup = thumb ? c.image : c.originalImage !== c.image ? c.originalImage : "";
+  const fallback = backup ? ` data-original-image="${esc(backup)}"` : "";
   return `<img class="character-art" src="${esc(thumb || c.image)}"${fallback} alt="${esc(c.name)}" width="${size}" height="${size}" ` +
     `${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" style="${style}" data-fallback="${text}">`;
 }
@@ -301,8 +303,13 @@ async function loadAndOpen() {
   try {
     const cutouts = readCutoutInventory();
     await loadData();
+    // image-cutouts.json is preloaded, so it is normally in hand by now. Apply it
+    // before anything renders; a late copy updates already rendered images.
+    const pending = Symbol("pending");
+    const early = await Promise.race([cutouts, new Promise(resolve => setTimeout(resolve, 400, pending))]);
+    if (early === pending) void cutouts.then(applyCutoutInventory);
+    else applyCutoutInventory(early);
     renderRoster();
-    void cutouts.then(applyCutoutInventory);
     ready = true;
     if (new URLSearchParams(location.search).get("quiz") === "new") {
       restoreCompanionChoice();
@@ -384,14 +391,14 @@ function applyCutoutInventory(cutouts) {
     const src = safeImagePath(cutouts[c.code]);
     if (!src) continue;
     c.image = src;
-    const portrait = rosterGrid.querySelector(`a[data-code="${c.code}"] img`);
-    if (portrait?.src.includes("/images/thumbs/")) {
-      // The thumbnail already shows the cutout; only its fallback changes.
-      if (portrait.dataset.originalImage) portrait.dataset.originalImage = src;
-    } else if (portrait) {
-      // Preserve focus and the existing link instead of replacing the roster.
-      if (c.originalImage && c.originalImage !== src) portrait.dataset.originalImage = c.originalImage;
-      portrait.src = src;
+    // Update images already on screen in place (roster, result, preview, detail).
+    for (const image of document.querySelectorAll("img.character-art")) {
+      if (image.getAttribute("src") === c.originalImage) {
+        if (c.originalImage !== src) image.dataset.originalImage = c.originalImage;
+        image.src = src;
+      } else if (image.dataset.originalImage === c.originalImage && thumbPath(c) === image.getAttribute("src")) {
+        image.dataset.originalImage = src; // A thumbnail already shows the cutout.
+      }
     }
   }
 }
