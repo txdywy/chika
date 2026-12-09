@@ -25,6 +25,20 @@ test('canonical images use an extension that matches their content', () => {
   }
 });
 
+test('every character has a small transparent thumbnail for roster slots', () => {
+  for (const code of Object.keys(images)) {
+    const file = `images/thumbs/${code.toLowerCase()}-v1.webp`;
+    const bytes = read(file);
+    assert.equal(bytes.subarray(12, 16).toString(), 'VP8X', file);
+    assert.ok(bytes[20] & 0x10, `missing alpha: ${file}`);
+    // VP8X canvas size is stored as 24-bit (value - 1) little-endian.
+    const width = bytes.readUIntLE(24, 3) + 1;
+    const height = bytes.readUIntLE(27, 3) + 1;
+    assert.equal(Math.max(width, height), 192, file);
+    assert.ok(bytes.length < 12 * 1024, file);
+  }
+});
+
 test('previously public image aliases preserve their bytes and are not active image paths', () => {
   const html = read('index.html').toString('utf8');
   for (const [old, code] of Object.entries(legacy)) {

@@ -74,7 +74,9 @@ function topbar(right) {
 }
 
 function artHtml(c, size, eager = false) {
-  return `<span class="art" style="--size:${size}px;--tint:${safeColor(c.color, '#FFD0A0')}"><img src="/${imgPath(c.code)}" alt="${eager ? esc(c.name) : ''}" width="${size}" height="${size}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></span>`;
+  // Small slots use the 192 px thumbnail from scripts/make-thumbs.py.
+  const src = size <= 80 ? `images/thumbs/${c.code.toLowerCase()}-v1.webp` : imgPath(c.code);
+  return `<span class="art" style="--size:${size}px;--tint:${safeColor(c.color, '#FFD0A0')}"><img src="/${src}" alt="${eager ? esc(c.name) : ''}" width="${size}" height="${size}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></span>`;
 }
 
 function tintStyle(c) {

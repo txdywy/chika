@@ -157,6 +157,11 @@ try {
     copyImage(imagePath(root, name), imagePath(stage, name));
   }
   for (const name of [...sceneImages, quizPhoto, islandProps, ...filmStickers, ...companionImages]) copyImage(imagePath(root, name), imagePath(stage, name));
+  // Small-slot thumbnails (scripts/make-thumbs.py); app.js derives each path from the code.
+  for (const code of Object.keys(map)) {
+    const thumb = `images/thumbs/${code.toLowerCase()}-v1.webp`;
+    copyImage(imagePath(root, thumb), imagePath(stage, thumb));
+  }
 
   // Previously published image URLs remain reachable for cached HTML and old embeds.
   // Copy the canonical bytes; only new URLs advertise the accurate type on Pages.

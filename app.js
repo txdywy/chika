@@ -169,11 +169,19 @@ function safeImagePath(path) {
   return "/" + parts.map(encodeURIComponent).join("/");
 }
 
+// 192 px thumbnails of each character's displayed art (scripts/make-thumbs.py),
+// for slots up to 80 px; a failed thumbnail falls back to the full image.
+function thumbPath(c) {
+  return /^[A-Z0-9]{4}$/.test(c?.code || "") ? safeImagePath(`images/thumbs/${c.code.toLowerCase()}-v1.webp`) : "";
+}
+
 function imgEl(c, size, eager = false) {
   const text = esc(String(c.name).slice(0, 2));
   const style = `--character-fallback-size:${Math.round(size * 0.3)}px`;
   if (!c.image) return `<span class="character-fallback" style="${style}">${text}</span>`;
-  return `<img class="character-art" src="${esc(c.image)}" alt="${esc(c.name)}" width="${size}" height="${size}" ` +
+  const thumb = size <= 80 ? thumbPath(c) : "";
+  const fallback = thumb ? ` data-original-image="${esc(c.image)}"` : "";
+  return `<img class="character-art" src="${esc(thumb || c.image)}"${fallback} alt="${esc(c.name)}" width="${size}" height="${size}" ` +
     `${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" style="${style}" data-fallback="${text}">`;
 }
 
@@ -377,7 +385,10 @@ function applyCutoutInventory(cutouts) {
     if (!src) continue;
     c.image = src;
     const portrait = rosterGrid.querySelector(`a[data-code="${c.code}"] img`);
-    if (portrait) {
+    if (portrait?.src.includes("/images/thumbs/")) {
+      // The thumbnail already shows the cutout; only its fallback changes.
+      if (portrait.dataset.originalImage) portrait.dataset.originalImage = src;
+    } else if (portrait) {
       // Preserve focus and the existing link instead of replacing the roster.
       if (c.originalImage && c.originalImage !== src) portrait.dataset.originalImage = c.originalImage;
       portrait.src = src;
@@ -503,7 +514,7 @@ function renderQuestionArt(index, id) {
   const role = idForSlot.startsWith("r:") ? characters.find(c => c.code === idForSlot.slice(2)) : quizArtSequence[index];
   questionArt.dataset.code = role?.code || "";
   const curated = idForSlot.startsWith("s:") ? safeImagePath(art.displayStickerPath(idForSlot.slice(2))) : "";
-  const choices = [...new Set([curated, role?.image, role?.originalImage].filter(Boolean))];
+  const choices = [...new Set([curated, thumbPath(role), role?.image, role?.originalImage].filter(Boolean))];
 
   function nextImage() {
     const src = choices.shift();

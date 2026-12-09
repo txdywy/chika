@@ -104,8 +104,9 @@ async function main() {
     passes.push('code and data URLs are content-pinned against CDN version skew');
     const cutout = p.locator('#rosterGrid [data-code="KABU"] img');
     await cutout.scrollIntoViewIfNeeded();
-    await p.waitForFunction(() => document.querySelector('#rosterGrid [data-code="KABU"] img')?.src.includes("/cutouts/kabu-v1.webp"));
-    assert.match(await cutout.getAttribute('src'), /\/images\/cutouts\/kabu-v1\.webp$/);
+    // The roster shows a small thumbnail of the cutout; the full cutout stays its fallback.
+    await p.waitForFunction(() => document.querySelector('#rosterGrid [data-code="KABU"] img')?.dataset.originalImage?.includes("/cutouts/kabu-v1.webp"));
+    assert.match(await cutout.getAttribute('src'), /\/images\/thumbs\/kabu-v1\.webp$/);
     const matte = await cutout.evaluate(async image => {
       await image.decode();
       const canvas = document.createElement('canvas');
@@ -120,7 +121,7 @@ async function main() {
       };
     });
     assert.deepEqual(matte, { corner: 0, center: 255, blend: 'normal' });
-    passes.push('character cutouts load with real transparent edges and opaque fill');
+    passes.push('roster thumbnails of the cutouts load with real transparent edges and opaque fill');
     assert.equal(await p.locator('#heroResume').isVisible(), false);
     const picker = p.locator('#companionPicker');
     const guide = p.locator('#quizCompanion');
