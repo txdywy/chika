@@ -223,6 +223,10 @@ async function main() {
     await p.locator('.result-name').filter({ hasText: expected }).waitFor();
     assert.equal(await p.locator('#deputyCard').isVisible(), false);
     assert.equal(await companionResult.isVisible(), false);
+    assert.equal(await p.locator('#restartTop').isVisible(), false);
+    await press(p, 'restartButton');
+    await p.locator('#screenResult.active .result-name').filter({ hasText: own }).waitFor();
+    assert.equal(await p.locator('#restartTop').isVisible(), true);
     passes.push('incoming friend preview is independent of the saved quiz');
     assert.equal((await p.goto(base + '/share/' + requested + '/')).status(), 200);
     await p.getByRole('link', { name: '我也测测' }).click();
@@ -240,6 +244,12 @@ async function main() {
       }
     });
     await progress(partial, 2);
+    await partial.goto(base + '/#share/' + requested);
+    await partial.getByRole('button', {name: '我也测测'}).waitFor();
+    assert.equal(await partial.locator('#restartTop').isVisible(), false, 'legacy share must not expose a destructive reset');
+    await press(partial, 'restartButton');
+    await partial.locator('#heroResume').waitFor({state:'visible'});
+    assert.equal((await partial.locator('#resumeCount').textContent()).trim(), '1');
     await partial.goto(base + '/share/' + requested + '/');
     await partial.getByRole('link', { name: '我也测测' }).click();
     await partial.locator('#heroResume').waitFor({state:'visible'});

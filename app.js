@@ -275,7 +275,7 @@ function init() {
       }
     });
   }
-  restartTop.addEventListener("click", startFresh);
+  restartTop.addEventListener("click", () => { if (!sharedCode) startFresh(); });
   restartButton.addEventListener("click", () => {
     if (!sharedCode) { startFresh(); return; }
     try { history.replaceState(null, "", HOME_PATH); } catch {}
@@ -1480,7 +1480,8 @@ function showSharePreview(primary) {
     `好友分享来了一个 ${primary.name} 的角色卡。\n` +
     `你也去测测，看你会抽到谁：${shareUrl}`;
 
-  restartTop.hidden = false;
+  // A shared card is not the current attempt. Only its non-destructive CTA is available.
+  restartTop.hidden = true;
   showScreen(screenResult);
 }
 
